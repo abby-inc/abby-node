@@ -4080,6 +4080,9 @@ export const zReadCatalogCollectionDto = z.object({
 });
 
 export const zUpdateLineDto = z.object({
+    id: z.string().max(64).register(z.globalRegistry, {
+        description: 'Identifier of the line, as returned by a previous read or write. Sent back, it is kept; omitted, a new one is generated. Two lines of one request cannot share it.'
+    }).optional(),
     generatedId: z.string().register(z.globalRegistry, {
         description: 'Warning: Client-side generated line id. This field will be deprecated and will be removed in the future.'
     }).optional(),
