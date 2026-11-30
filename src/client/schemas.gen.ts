@@ -13315,6 +13315,12 @@ export const UpdateInvoiceTimelineDtoSchema = {
 export const UpdateLineDtoSchema = {
     type: 'object',
     properties: {
+        id: {
+            type: 'string',
+            example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b',
+            maxLength: 64,
+            description: 'Identifier of the line, as returned by a previous read or write. Sent back, it is kept; omitted, a new one is generated. Two lines of one request cannot share it.'
+        },
         generatedId: {
             type: 'string',
             example: '123e4567-e89b-12d3-a456-426614174000',

@@ -4666,6 +4666,10 @@ export type UpdateInvoiceTimelineDto = {
 
 export type UpdateLineDto = {
     /**
+     * Identifier of the line, as returned by a previous read or write. Sent back, it is kept; omitted, a new one is generated. Two lines of one request cannot share it.
+     */
+    id?: string;
+    /**
      * Warning: Client-side generated line id. This field will be deprecated and will be removed in the future.
      */
     generatedId?: string;
