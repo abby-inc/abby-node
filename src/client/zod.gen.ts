@@ -48,6 +48,67 @@ export const zAnnotateEntryDto = z.object({
     amount: z.number()
 });
 
+export const zAnyVatMention = z.enum([
+    'not_subject',
+    'second_hand_good',
+    'art_object',
+    'collection_antique',
+    'travel_agency',
+    'vat_not_applicable',
+    'vat_not_applicable_2',
+    'vat_exemption',
+    'vat_exemption_eu_sale',
+    'vat_exemption_eu_service',
+    'vat_construction',
+    'vat_psychologist',
+    'vat_psychologist_2',
+    'vat_reverse_charge',
+    'vat_reverse_charge_2',
+    'vat_reverse_charge_3',
+    'vat_reverse_charge_4',
+    'vat_reduced_rate',
+    'vat_reduced_rate_2',
+    'vat_article_261c_cgi',
+    'vat_exemption_294_cgi',
+    'cibs_franchise_in_base',
+    'cibs_health_regulated_professions',
+    'cibs_health_therapists',
+    'cibs_health_medical_biology',
+    'cibs_health_dental_prostheses',
+    'cibs_education_private_lessons',
+    'cibs_education_continuing_training',
+    'cibs_education_training_related',
+    'cibs_education_apprenticeship',
+    'cibs_education_school',
+    'cibs_education_university',
+    'cibs_education_agricultural',
+    'cibs_education_related_services',
+    'cibs_finance_insurance',
+    'cibs_finance_credit',
+    'cibs_finance_credit_brokerage',
+    'cibs_finance_guarantees',
+    'cibs_finance_payments',
+    'cibs_finance_currencies',
+    'cibs_finance_securities',
+    'cibs_finance_fund_management',
+    'cibs_finance_gold',
+    'cibs_finance_stamps',
+    'cibs_international_service_outside_france',
+    'cibs_international_intangible_service_outside_eu',
+    'cibs_international_eu_goods_delivery',
+    'cibs_international_export',
+    'cibs_international_drom_delivery',
+    'cibs_margin_second_hand_good',
+    'cibs_margin_art_object',
+    'cibs_margin_collection_antique',
+    'cibs_margin_travel_agency',
+    'cibs_reverse_charge_eu_service',
+    'cibs_reverse_charge_eu_service_directive',
+    'cibs_reverse_charge_construction',
+    'cibs_reduced_rate_housing_works',
+    'cibs_reduced_rate_home_help'
+]);
+
 export const zAssociatedInvoicesDto = z.object({
     id: z.string(),
     number: z.string()
@@ -757,7 +818,10 @@ export const zDisplayBillingSettingsDto = z.object({
     displayAbbyLogo: z.boolean(),
     displayTitle: z.boolean(),
     displayGoodForApproval: z.boolean().optional(),
-    displayEstimateNumber: z.boolean().optional()
+    displayEstimateNumber: z.boolean().optional(),
+    displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
+        description: 'Afficher le sous-total de chaque section'
+    }).optional()
 });
 
 export const zDisplaySettingsDto = z.object({
@@ -770,7 +834,10 @@ export const zDisplaySettingsDto = z.object({
     displayGoodForApproval: z.boolean().optional(),
     displayMemberOfAnApprovedAssociation: z.boolean(),
     displayAbbyLogo: z.boolean(),
-    displayTitle: z.boolean()
+    displayTitle: z.boolean(),
+    displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
+        description: 'Afficher le sous-total de chaque section'
+    }).optional()
 });
 
 export const zDocumentType = z.enum([
@@ -1997,6 +2064,12 @@ export const zReadBillingEmitterDto = z.object({
     hasVat: z.boolean().optional()
 });
 
+export const zReadBillingSectionDto = z.object({
+    id: z.string(),
+    title: z.string().max(120),
+    description: z.string().nullish()
+});
+
 export const zReadBillingStatisticsDto = z.object({
     countWithoutFilter: z.number().register(z.globalRegistry, {
         description: 'Total count of billings without filters'
@@ -2466,6 +2539,23 @@ export const zReadPaymentAccountDto = z.object({
 export const zReadPaymentMethodUsed = z.object({
     value: zPaymentMethodLegacy,
     other: z.string().optional()
+});
+
+export const zReadIncomeBookItemDto = z.object({
+    _id: z.string(),
+    billing: z.record(z.string(), z.unknown()).optional(),
+    transactionId: z.string().optional(),
+    transactionIds: z.array(z.string()).optional(),
+    billingObject: z.record(z.string(), z.unknown()).optional(),
+    paymentMethodUsed: zReadPaymentMethodUsed,
+    priceTotalTax: z.number(),
+    priceWithoutTax: z.number(),
+    productType: zLegacyProductType,
+    reference: z.string(),
+    vatAmount: z.number(),
+    vatId: z.number().optional(),
+    vatMention: zAnyVatMention.nullish(),
+    isTaxIncluded: z.boolean().optional()
 });
 
 export const zReadProviderDto = z.object({
@@ -3444,6 +3534,9 @@ export const zUpdateBillingDisplaySettingsDto = z.object({
     }).optional(),
     displayEstimateNumber: z.boolean().register(z.globalRegistry, {
         description: 'Afficher le numéro du devis ou du bon de commande'
+    }).optional(),
+    displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
+        description: 'Afficher le sous-total de chaque section'
     }).optional()
 });
 
@@ -3986,6 +4079,9 @@ export const zReadBillingDetailsLineDto = z.object({
     convertedAmounts: zConvertedAmountsLineDto.optional(),
     isTaxIncluded: z.boolean().register(z.globalRegistry, {
         description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT)'
+    }).optional(),
+    sectionId: z.string().register(z.globalRegistry, {
+        description: 'Id de la section de la ligne, absent si la ligne est hors section'
     }).optional()
 });
 
@@ -4256,23 +4352,6 @@ export const zBillingLegalsDto = z.object({
     otherPaymentMethod: z.string().register(z.globalRegistry, {
         description: 'Other payment method'
     }).optional()
-});
-
-export const zReadIncomeBookItemDto = z.object({
-    _id: z.string(),
-    billing: z.record(z.string(), z.unknown()).optional(),
-    transactionId: z.string().optional(),
-    transactionIds: z.array(z.string()).optional(),
-    billingObject: z.record(z.string(), z.unknown()).optional(),
-    paymentMethodUsed: zReadPaymentMethodUsed,
-    priceTotalTax: z.number(),
-    priceWithoutTax: z.number(),
-    productType: zLegacyProductType,
-    reference: z.string(),
-    vatAmount: z.number(),
-    vatId: z.number().optional(),
-    vatMention: zVatMention.nullish(),
-    isTaxIncluded: z.boolean().optional()
 });
 
 export const zUpdateAdvanceGeneralInformationsDto = z.object({
@@ -4578,6 +4657,9 @@ export const zReadAssetDto = z.object({
         description: 'ID of the theme applied to this document when set'
     }).optional(),
     lines: z.array(zReadBillingDetailsLineDto),
+    sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
+        description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
+    }).optional(),
     total: zReadInvoiceTotalDto,
     discount: zDiscountDto.optional(),
     parent: z.union([
@@ -4776,6 +4858,9 @@ export const zReadEstimateDto = z.object({
     refusedAt: z.number().optional(),
     signedAt: z.number().optional(),
     lines: z.array(zReadBillingDetailsLineDto),
+    sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
+        description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
+    }).optional(),
     total: zEstimateTotalDto,
     discount: zDiscountDto.optional(),
     latePenalty: zLatePenaltyDto.optional(),
@@ -4837,6 +4922,9 @@ export const zReadInvoiceDto = z.object({
     isOnlinePaymentActivated: z.boolean(),
     isFinalInvoice: z.boolean(),
     lines: z.array(zReadBillingDetailsLineDto),
+    sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
+        description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
+    }).optional(),
     total: zReadInvoiceTotalDto,
     reminder: zReminderDto.optional(),
     discount: zDiscountDto.optional(),

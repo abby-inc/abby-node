@@ -86,6 +86,8 @@ export type AnnotateEntryDto = {
     amount: number;
 };
 
+export type AnyVatMention = 'not_subject' | 'second_hand_good' | 'art_object' | 'collection_antique' | 'travel_agency' | 'vat_not_applicable' | 'vat_not_applicable_2' | 'vat_exemption' | 'vat_exemption_eu_sale' | 'vat_exemption_eu_service' | 'vat_construction' | 'vat_psychologist' | 'vat_psychologist_2' | 'vat_reverse_charge' | 'vat_reverse_charge_2' | 'vat_reverse_charge_3' | 'vat_reverse_charge_4' | 'vat_reduced_rate' | 'vat_reduced_rate_2' | 'vat_article_261c_cgi' | 'vat_exemption_294_cgi' | 'cibs_franchise_in_base' | 'cibs_health_regulated_professions' | 'cibs_health_therapists' | 'cibs_health_medical_biology' | 'cibs_health_dental_prostheses' | 'cibs_education_private_lessons' | 'cibs_education_continuing_training' | 'cibs_education_training_related' | 'cibs_education_apprenticeship' | 'cibs_education_school' | 'cibs_education_university' | 'cibs_education_agricultural' | 'cibs_education_related_services' | 'cibs_finance_insurance' | 'cibs_finance_credit' | 'cibs_finance_credit_brokerage' | 'cibs_finance_guarantees' | 'cibs_finance_payments' | 'cibs_finance_currencies' | 'cibs_finance_securities' | 'cibs_finance_fund_management' | 'cibs_finance_gold' | 'cibs_finance_stamps' | 'cibs_international_service_outside_france' | 'cibs_international_intangible_service_outside_eu' | 'cibs_international_eu_goods_delivery' | 'cibs_international_export' | 'cibs_international_drom_delivery' | 'cibs_margin_second_hand_good' | 'cibs_margin_art_object' | 'cibs_margin_collection_antique' | 'cibs_margin_travel_agency' | 'cibs_reverse_charge_eu_service' | 'cibs_reverse_charge_eu_service_directive' | 'cibs_reverse_charge_construction' | 'cibs_reduced_rate_housing_works' | 'cibs_reduced_rate_home_help';
+
 export type AssociatedInvoicesDto = {
     id: string;
     number: string;
@@ -813,6 +815,10 @@ export type DisplayBillingSettingsDto = {
     displayTitle: boolean;
     displayGoodForApproval?: boolean;
     displayEstimateNumber?: boolean;
+    /**
+     * Afficher le sous-total de chaque section
+     */
+    displaySectionSubtotals?: boolean;
 };
 
 export type DisplaySettingsDto = {
@@ -826,6 +832,10 @@ export type DisplaySettingsDto = {
     displayMemberOfAnApprovedAssociation: boolean;
     displayAbbyLogo: boolean;
     displayTitle: boolean;
+    /**
+     * Afficher le sous-total de chaque section
+     */
+    displaySectionSubtotals?: boolean;
 };
 
 export type DocumentType = 'INVOICE' | 'CORRECTED_INVOICE' | 'ASSET';
@@ -1858,6 +1868,10 @@ export type ReadAssetDto = {
      */
     themeId?: string;
     lines: Array<ReadBillingDetailsLineDto>;
+    /**
+     * Sections du document, dans l'ordre d'affichage. Vide si le document n'a pas de section.
+     */
+    sections?: Array<ReadBillingSectionDto>;
     total: ReadInvoiceTotalDto;
     discount?: DiscountDto;
     parent?: ReadInvoiceDto | ReadAdvanceDto;
@@ -2084,6 +2098,10 @@ export type ReadBillingDetailsLineDto = {
      * Indicates whether the unit price includes tax (TTC) or excludes tax (HT)
      */
     isTaxIncluded?: boolean;
+    /**
+     * Id de la section de la ligne, absent si la ligne est hors section
+     */
+    sectionId?: string;
 };
 
 export type ReadBillingEmailDto = {
@@ -2120,6 +2138,12 @@ export type ReadBillingPaymentDto = {
     receivedAt: number;
     transactionId?: string;
     regulations: ReadRegulationsDto;
+};
+
+export type ReadBillingSectionDto = {
+    id: string;
+    title: string;
+    description?: string | null;
 };
 
 export type ReadBillingStatisticsDto = {
@@ -2903,6 +2927,10 @@ export type ReadEstimateDto = {
     refusedAt?: number;
     signedAt?: number;
     lines: Array<ReadBillingDetailsLineDto>;
+    /**
+     * Sections du document, dans l'ordre d'affichage. Vide si le document n'a pas de section.
+     */
+    sections?: Array<ReadBillingSectionDto>;
     total: EstimateTotalDto;
     discount?: DiscountDto;
     latePenalty?: LatePenaltyDto;
@@ -3008,7 +3036,7 @@ export type ReadIncomeBookItemDto = {
     reference: string;
     vatAmount: number;
     vatId?: number;
-    vatMention?: VatMention | null;
+    vatMention?: AnyVatMention | null;
     isTaxIncluded?: boolean;
 };
 
@@ -3094,6 +3122,10 @@ export type ReadInvoiceDto = {
     isOnlinePaymentActivated: boolean;
     isFinalInvoice: boolean;
     lines: Array<ReadBillingDetailsLineDto>;
+    /**
+     * Sections du document, dans l'ordre d'affichage. Vide si le document n'a pas de section.
+     */
+    sections?: Array<ReadBillingSectionDto>;
     total: ReadInvoiceTotalDto;
     reminder?: ReminderDto;
     discount?: DiscountDto;
@@ -4401,6 +4433,10 @@ export type UpdateBillingDisplaySettingsDto = {
      * Afficher le numéro du devis ou du bon de commande
      */
     displayEstimateNumber?: boolean;
+    /**
+     * Afficher le sous-total de chaque section
+     */
+    displaySectionSubtotals?: boolean;
 };
 
 export type UpdateBillingDocumentThemeDto = {

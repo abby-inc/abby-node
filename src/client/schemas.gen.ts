@@ -215,6 +215,70 @@ export const AnnotateEntryDtoSchema = {
     ]
 } as const;
 
+export const AnyVatMentionSchema = {
+    type: 'string',
+    enum: [
+        'not_subject',
+        'second_hand_good',
+        'art_object',
+        'collection_antique',
+        'travel_agency',
+        'vat_not_applicable',
+        'vat_not_applicable_2',
+        'vat_exemption',
+        'vat_exemption_eu_sale',
+        'vat_exemption_eu_service',
+        'vat_construction',
+        'vat_psychologist',
+        'vat_psychologist_2',
+        'vat_reverse_charge',
+        'vat_reverse_charge_2',
+        'vat_reverse_charge_3',
+        'vat_reverse_charge_4',
+        'vat_reduced_rate',
+        'vat_reduced_rate_2',
+        'vat_article_261c_cgi',
+        'vat_exemption_294_cgi',
+        'cibs_franchise_in_base',
+        'cibs_health_regulated_professions',
+        'cibs_health_therapists',
+        'cibs_health_medical_biology',
+        'cibs_health_dental_prostheses',
+        'cibs_education_private_lessons',
+        'cibs_education_continuing_training',
+        'cibs_education_training_related',
+        'cibs_education_apprenticeship',
+        'cibs_education_school',
+        'cibs_education_university',
+        'cibs_education_agricultural',
+        'cibs_education_related_services',
+        'cibs_finance_insurance',
+        'cibs_finance_credit',
+        'cibs_finance_credit_brokerage',
+        'cibs_finance_guarantees',
+        'cibs_finance_payments',
+        'cibs_finance_currencies',
+        'cibs_finance_securities',
+        'cibs_finance_fund_management',
+        'cibs_finance_gold',
+        'cibs_finance_stamps',
+        'cibs_international_service_outside_france',
+        'cibs_international_intangible_service_outside_eu',
+        'cibs_international_eu_goods_delivery',
+        'cibs_international_export',
+        'cibs_international_drom_delivery',
+        'cibs_margin_second_hand_good',
+        'cibs_margin_art_object',
+        'cibs_margin_collection_antique',
+        'cibs_margin_travel_agency',
+        'cibs_reverse_charge_eu_service',
+        'cibs_reverse_charge_eu_service_directive',
+        'cibs_reverse_charge_construction',
+        'cibs_reduced_rate_housing_works',
+        'cibs_reduced_rate_home_help'
+    ]
+} as const;
+
 export const AssociatedInvoicesDtoSchema = {
     type: 'object',
     properties: {
@@ -2330,6 +2394,11 @@ export const DisplayBillingSettingsDtoSchema = {
         displayEstimateNumber: {
             type: 'boolean',
             example: true
+        },
+        displaySectionSubtotals: {
+            type: 'boolean',
+            example: true,
+            description: 'Afficher le sous-total de chaque section'
         }
     },
     required: [
@@ -2387,6 +2456,11 @@ export const DisplaySettingsDtoSchema = {
         displayTitle: {
             type: 'boolean',
             example: true
+        },
+        displaySectionSubtotals: {
+            type: 'boolean',
+            example: true,
+            description: 'Afficher le sous-total de chaque section'
         }
     },
     required: [
@@ -5614,6 +5688,13 @@ export const ReadAssetDtoSchema = {
                 $ref: '#/components/schemas/ReadBillingDetailsLineDto'
             }
         },
+        sections: {
+            description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ReadBillingSectionDto'
+            }
+        },
         total: {
             $ref: '#/components/schemas/ReadInvoiceTotalDto'
         },
@@ -6283,6 +6364,11 @@ export const ReadBillingDetailsLineDtoSchema = {
             type: 'boolean',
             example: false,
             description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT)'
+        },
+        sectionId: {
+            type: 'string',
+            example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
+            description: 'Id de la section de la ligne, absent si la ligne est hors section'
         }
     },
     required: [
@@ -6414,6 +6500,30 @@ export const ReadBillingPaymentDtoSchema = {
         'paymentMethod',
         'receivedAt',
         'regulations'
+    ]
+} as const;
+
+export const ReadBillingSectionDtoSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string',
+            example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21'
+        },
+        title: {
+            type: 'string',
+            example: 'Gros œuvre',
+            maxLength: 120
+        },
+        description: {
+            type: 'string',
+            example: 'Travaux de maçonnerie',
+            nullable: true
+        }
+    },
+    required: [
+        'id',
+        'title'
     ]
 } as const;
 
@@ -8364,6 +8474,13 @@ export const ReadEstimateDtoSchema = {
                 $ref: '#/components/schemas/ReadBillingDetailsLineDto'
             }
         },
+        sections: {
+            description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ReadBillingSectionDto'
+            }
+        },
         total: {
             $ref: '#/components/schemas/EstimateTotalDto'
         },
@@ -8785,7 +8902,7 @@ export const ReadIncomeBookItemDtoSchema = {
             nullable: true,
             allOf: [
                 {
-                    $ref: '#/components/schemas/VatMention'
+                    $ref: '#/components/schemas/AnyVatMention'
                 }
             ]
         },
@@ -9140,6 +9257,13 @@ export const ReadInvoiceDtoSchema = {
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadBillingDetailsLineDto'
+            }
+        },
+        sections: {
+            description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ReadBillingSectionDto'
             }
         },
         total: {
@@ -12593,6 +12717,11 @@ export const UpdateBillingDisplaySettingsDtoSchema = {
         displayEstimateNumber: {
             type: 'boolean',
             description: 'Afficher le numéro du devis ou du bon de commande',
+            example: true
+        },
+        displaySectionSubtotals: {
+            type: 'boolean',
+            description: 'Afficher le sous-total de chaque section',
             example: true
         }
     },
