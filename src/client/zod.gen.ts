@@ -2064,10 +2064,18 @@ export const zReadBillingEmitterDto = z.object({
     hasVat: z.boolean().optional()
 });
 
+export const zReadBillingSectionConvertedAmountsDto = z.object({
+    subtotalAmountWithoutTax: z.number()
+});
+
 export const zReadBillingSectionDto = z.object({
     id: z.string(),
     title: z.string().max(120),
-    description: z.string().nullish()
+    description: z.string().nullish(),
+    subtotalAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.'
+    }).optional(),
+    convertedAmounts: zReadBillingSectionConvertedAmountsDto.optional()
 });
 
 export const zReadBillingStatisticsDto = z.object({
@@ -3550,6 +3558,14 @@ export const zUpdateBillingLocaleDto = z.object({
     locale: zBillingLocale
 });
 
+export const zUpdateBillingSectionDto = z.object({
+    id: z.string().nullish(),
+    title: z.string().max(120).register(z.globalRegistry, {
+        description: 'Title of the section'
+    }),
+    description: z.string().max(5000).nullish()
+});
+
 export const zUpdateBillingThemeDecorationDto = z.object({
     decoration: zDecorationDto.nullable()
 });
@@ -4210,13 +4226,15 @@ export const zUpdateLineDto = z.object({
     }).optional(),
     isTaxIncluded: z.boolean().register(z.globalRegistry, {
         description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT). Requires the tax included unit price feature to be enabled.'
-    }).optional().default(false)
+    }).optional().default(false),
+    sectionId: z.string().nullish()
 });
 
 export const zUpdateBillingLinesDto = z.object({
     lines: z.array(zUpdateLineDto).register(z.globalRegistry, {
         description: 'Array of billing lines, each representing a product or service'
     }),
+    sections: z.array(zUpdateBillingSectionDto).max(100).nullish(),
     discount: zDiscountDto.optional()
 });
 
