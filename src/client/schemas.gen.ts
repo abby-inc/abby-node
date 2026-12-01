@@ -6503,6 +6503,19 @@ export const ReadBillingPaymentDtoSchema = {
     ]
 } as const;
 
+export const ReadBillingSectionConvertedAmountsDtoSchema = {
+    type: 'object',
+    properties: {
+        subtotalAmountWithoutTax: {
+            type: 'number',
+            example: 10845
+        }
+    },
+    required: [
+        'subtotalAmountWithoutTax'
+    ]
+} as const;
+
 export const ReadBillingSectionDtoSchema = {
     type: 'object',
     properties: {
@@ -6519,6 +6532,19 @@ export const ReadBillingSectionDtoSchema = {
             type: 'string',
             example: 'Travaux de maçonnerie',
             nullable: true
+        },
+        subtotalAmountWithoutTax: {
+            type: 'number',
+            example: 10000,
+            description: 'Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.'
+        },
+        convertedAmounts: {
+            description: 'Sous-total converti une fois dans la devise du document, comme les totaux. Présent hors EUR.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingSectionConvertedAmountsDto'
+                }
+            ]
         }
     },
     required: [
@@ -12762,6 +12788,25 @@ export const UpdateBillingLinesDtoSchema = {
                 $ref: '#/components/schemas/UpdateLineDto'
             }
         },
+        sections: {
+            description: 'Ordered sections of the document. Sent, they replace the document sections in the same write as the lines: a section left out is deleted, a section without id is created. Lines follow the order of their sections. Creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company, otherwise 403. Omitted or null, the document sections are kept: each sent line is matched to a stored line (by id, generatedId, then productId and designation) and keeps its section and its id (an id or generatedId repeated on stored lines is not copied). A line without productId and with an empty designation has no content match (only its id, its generatedId or its position). Between two matched lines, unmatched lines in equal number on both sides are paired by position and keep the section of the stored line, and its id unless another sent line sends back that id or generatedId; any other unmatched line takes the section of the line above it. A matched line that would break the section order is unmatched. A line cannot then carry a sectionId (400). On a document with sections, a request without sections that matches no stored line is refused (409). Send `sections: []` to remove the structure. At most 100 sections.',
+            nullable: true,
+            maxItems: 100,
+            example: [
+                {
+                    id: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
+                    title: 'Gros œuvre',
+                    description: 'Travaux de maçonnerie'
+                },
+                {
+                    title: 'Finitions'
+                }
+            ],
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/UpdateBillingSectionDto'
+            }
+        },
         discount: {
             description: 'Optional discount to be applied to the entire billing',
             allOf: [
@@ -12791,6 +12836,34 @@ export const UpdateBillingLocaleDtoSchema = {
     },
     required: [
         'locale'
+    ]
+} as const;
+
+export const UpdateBillingSectionDtoSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string',
+            example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
+            description: 'UUID of the section. Sent back, it is kept; omitted, the server generates one. Two sections of one document cannot share it.',
+            nullable: true
+        },
+        title: {
+            type: 'string',
+            example: 'Gros œuvre',
+            maxLength: 120,
+            description: 'Title of the section'
+        },
+        description: {
+            type: 'string',
+            example: 'Travaux de maçonnerie',
+            nullable: true,
+            maxLength: 5000,
+            description: 'Description of the section (HTML)'
+        }
+    },
+    required: [
+        'title'
     ]
 } as const;
 
@@ -13539,6 +13612,12 @@ export const UpdateLineDtoSchema = {
             type: 'boolean',
             description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT). Requires the tax included unit price feature to be enabled.',
             default: false
+        },
+        sectionId: {
+            type: 'string',
+            example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
+            description: 'Id of the section the line belongs to, among the `sections` of the same request. Omitted, the line is outside any section: such lines come before the first section. Requires `sections` in the request. To put lines in a new section, send that section with its id (UUID).',
+            nullable: true
         }
     },
     required: [

@@ -2140,10 +2140,22 @@ export type ReadBillingPaymentDto = {
     regulations: ReadRegulationsDto;
 };
 
+export type ReadBillingSectionConvertedAmountsDto = {
+    subtotalAmountWithoutTax: number;
+};
+
 export type ReadBillingSectionDto = {
     id: string;
     title: string;
     description?: string | null;
+    /**
+     * Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.
+     */
+    subtotalAmountWithoutTax?: number;
+    /**
+     * Sous-total converti une fois dans la devise du document, comme les totaux. Présent hors EUR.
+     */
+    convertedAmounts?: ReadBillingSectionConvertedAmountsDto;
 };
 
 export type ReadBillingStatisticsDto = {
@@ -4452,6 +4464,10 @@ export type UpdateBillingLinesDto = {
      */
     lines: Array<UpdateLineDto>;
     /**
+     * Ordered sections of the document. Sent, they replace the document sections in the same write as the lines: a section left out is deleted, a section without id is created. Lines follow the order of their sections. Creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company, otherwise 403. Omitted or null, the document sections are kept: each sent line is matched to a stored line (by id, generatedId, then productId and designation) and keeps its section and its id (an id or generatedId repeated on stored lines is not copied). A line without productId and with an empty designation has no content match (only its id, its generatedId or its position). Between two matched lines, unmatched lines in equal number on both sides are paired by position and keep the section of the stored line, and its id unless another sent line sends back that id or generatedId; any other unmatched line takes the section of the line above it. A matched line that would break the section order is unmatched. A line cannot then carry a sectionId (400). On a document with sections, a request without sections that matches no stored line is refused (409). Send `sections: []` to remove the structure. At most 100 sections.
+     */
+    sections?: Array<UpdateBillingSectionDto> | null;
+    /**
      * Optional discount to be applied to the entire billing
      */
     discount?: DiscountDto;
@@ -4462,6 +4478,21 @@ export type UpdateBillingLocaleDto = {
      * The locale of the billing document
      */
     locale: BillingLocale;
+};
+
+export type UpdateBillingSectionDto = {
+    /**
+     * UUID of the section. Sent back, it is kept; omitted, the server generates one. Two sections of one document cannot share it.
+     */
+    id?: string | null;
+    /**
+     * Title of the section
+     */
+    title: string;
+    /**
+     * Description of the section (HTML)
+     */
+    description?: string | null;
 };
 
 export type UpdateBillingThemeDecorationDto = {
@@ -4761,6 +4792,10 @@ export type UpdateLineDto = {
      * Indicates whether the unit price includes tax (TTC) or excludes tax (HT). Requires the tax included unit price feature to be enabled.
      */
     isTaxIncluded?: boolean;
+    /**
+     * Id of the section the line belongs to, among the `sections` of the same request. Omitted, the line is outside any section: such lines come before the first section. Requires `sections` in the request. To put lines in a new section, send that section with its id (UUID).
+     */
+    sectionId?: string | null;
 };
 
 export type UpdateOpportunityDto = {
@@ -5988,13 +6023,25 @@ export type InvoiceControllerUpdateInvoiceLinesV2Data = {
 
 export type InvoiceControllerUpdateInvoiceLinesV2Errors = {
     /**
+     * Bad request - duplicated section id, unknown section or lines out of section order
+     */
+    400: unknown;
+    /**
      * Unauthorized
      */
     401: unknown;
     /**
+     * Forbidden - creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company
+     */
+    403: unknown;
+    /**
      * Invoice not found
      */
     404: unknown;
+    /**
+     * Conflict - `LINES_REWRITE_WITHOUT_COMMON_LINE`: the document has sections and the request, without `sections`, shares no line with it (empty `lines` included). Send `sections`, or `sections: []` to remove the structure. The document is unchanged.
+     */
+    409: unknown;
 };
 
 export type InvoiceControllerUpdateInvoiceLinesV2Responses = {
@@ -7025,13 +7072,25 @@ export type BillingControllerUpdateLinesV2Data = {
 
 export type BillingControllerUpdateLinesV2Errors = {
     /**
+     * Bad request - duplicated section id, unknown section or lines out of section order
+     */
+    400: unknown;
+    /**
      * Unauthorized
      */
     401: unknown;
     /**
+     * Forbidden - creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company
+     */
+    403: unknown;
+    /**
      * Billing not found
      */
     404: unknown;
+    /**
+     * Conflict - `LINES_REWRITE_WITHOUT_COMMON_LINE`: the document has sections and the request, without `sections`, shares no line with it (empty `lines` included). Send `sections`, or `sections: []` to remove the structure. The document is unchanged.
+     */
+    409: unknown;
 };
 
 export type BillingControllerUpdateLinesV2Responses = {
