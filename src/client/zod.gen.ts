@@ -2,6 +2,33 @@
 
 import * as z from 'zod';
 
+/**
+ * File extension
+ */
+export const zArticleImageAllowedExtensions = z.enum([
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'heic',
+    'heif'
+]).register(z.globalRegistry, {
+    description: 'File extension'
+});
+
+/**
+ * Declared MIME type; the confirm step reads the stored bytes and never trusts it
+ */
+export const zArticleImageAllowedMimeTypes = z.enum([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/heic',
+    'image/heif'
+]).register(z.globalRegistry, {
+    description: 'Declared MIME type; the confirm step reads the stored bytes and never trusts it'
+});
+
 export const zAccountingAccountDto = z.object({
     id: z.string(),
     name: z.string(),
@@ -567,6 +594,17 @@ export const zCreateAdvanceDto = z.object({
     percentage: z.number().register(z.globalRegistry, {
         description: 'Advance percentage of the estimate (30 = 30%), greater than 0 and at most 100. Required when mode is PERCENTAGE, forbidden otherwise.'
     }).optional()
+});
+
+export const zCreateArticleImageUploadUrlDto = z.object({
+    fileName: z.string().max(255).register(z.globalRegistry, {
+        description: 'File name'
+    }),
+    mimeType: zArticleImageAllowedMimeTypes,
+    extension: zArticleImageAllowedExtensions,
+    size: z.number().register(z.globalRegistry, {
+        description: 'Declared size in bytes'
+    })
 });
 
 export const zCreateBillingThemeDto = z.object({
@@ -1962,6 +2000,43 @@ export const zReadAdvanceItemLineTotalsDto = z.object({
     }),
     remainingTotalAmountWithTax: z.number().register(z.globalRegistry, {
         description: 'Remaining total amount with tax'
+    })
+});
+
+export const zReadArticleImageDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the normalized original'
+    }),
+    fileName: z.string(),
+    size: z.number().register(z.globalRegistry, {
+        description: 'Size of the normalized original, in bytes'
+    }),
+    thumbnailFileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the line thumbnail file'
+    }),
+    thumbnailUrl: z.string().register(z.globalRegistry, {
+        description: 'Signed URL of the line thumbnail'
+    }),
+    width: z.number().register(z.globalRegistry, {
+        description: 'Width of the normalized original, in pixels'
+    }),
+    height: z.number().register(z.globalRegistry, {
+        description: 'Height of the normalized original, in pixels'
+    })
+});
+
+export const zReadArticleImageUploadUrlDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the file row to confirm after the upload'
+    }),
+    signedUrl: z.string().register(z.globalRegistry, {
+        description: 'S3 URL of the signed POST policy, valid 5 minutes: send a multipart POST with `uploadFields` first and the file last'
+    }),
+    uploadFields: z.record(z.string(), z.string()).register(z.globalRegistry, {
+        description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty on mock S3'
+    }),
+    isMockS3: z.boolean().register(z.globalRegistry, {
+        description: 'True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT'
     })
 });
 
@@ -5437,6 +5512,14 @@ export const zBillingThemeAssetControllerDeleteV2Path = z.object({
     })
 });
 
+export const zArticleImageControllerCreateUploadUrlV2Body = zCreateArticleImageUploadUrlDto;
+
+export const zArticleImageControllerConfirmV2Path = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID returned by upload-url'
+    })
+});
+
 export const zCatalogControllerPaginateV2Query = z.object({
     page: z.number().gte(1).register(z.globalRegistry, {
         description: 'The page number to retrieve'
@@ -6940,6 +7023,18 @@ export const zBillingThemeAssetControllerListV2Data = z.object({
 export const zBillingThemeAssetControllerDeleteV2Data = z.object({
     body: z.never().optional(),
     path: zBillingThemeAssetControllerDeleteV2Path,
+    query: z.never().optional()
+});
+
+export const zArticleImageControllerCreateUploadUrlV2Data = z.object({
+    body: zArticleImageControllerCreateUploadUrlV2Body,
+    path: z.never().optional(),
+    query: z.never().optional()
+});
+
+export const zArticleImageControllerConfirmV2Data = z.object({
+    body: z.never().optional(),
+    path: zArticleImageControllerConfirmV2Path,
     query: z.never().optional()
 });
 

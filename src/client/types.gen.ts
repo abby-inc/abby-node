@@ -4,6 +4,16 @@ export type ClientOptions = {
     baseUrl: 'https://api.abby.fr' | (string & {});
 };
 
+/**
+ * File extension
+ */
+export type ArticleImageAllowedExtensions = 'jpg' | 'jpeg' | 'png' | 'webp' | 'heic' | 'heif';
+
+/**
+ * Declared MIME type; the confirm step reads the stored bytes and never trusts it
+ */
+export type ArticleImageAllowedMimeTypes = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/heic' | 'image/heif';
+
 export type AccountingAccountDto = {
     id: string;
     name: string;
@@ -414,6 +424,25 @@ export type CreateAdvanceDto = {
      * Advance percentage of the estimate (30 = 30%), greater than 0 and at most 100. Required when mode is PERCENTAGE, forbidden otherwise.
      */
     percentage?: number;
+};
+
+export type CreateArticleImageUploadUrlDto = {
+    /**
+     * File name
+     */
+    fileName: string;
+    /**
+     * Declared MIME type; the confirm step reads the stored bytes and never trusts it
+     */
+    mimeType: ArticleImageAllowedMimeTypes;
+    /**
+     * File extension
+     */
+    extension: ArticleImageAllowedExtensions;
+    /**
+     * Declared size in bytes
+     */
+    size: number;
 };
 
 export type CreateBillingThemeDto = {
@@ -1826,6 +1855,55 @@ export type ReadAdvanceItemLineTotalsDto = {
      * Remaining total amount with tax
      */
     remainingTotalAmountWithTax: number;
+};
+
+export type ReadArticleImageDto = {
+    /**
+     * ID of the normalized original
+     */
+    fileId: string;
+    fileName: string;
+    /**
+     * Size of the normalized original, in bytes
+     */
+    size: number;
+    /**
+     * ID of the line thumbnail file
+     */
+    thumbnailFileId: string;
+    /**
+     * Signed URL of the line thumbnail
+     */
+    thumbnailUrl: string;
+    /**
+     * Width of the normalized original, in pixels
+     */
+    width: number;
+    /**
+     * Height of the normalized original, in pixels
+     */
+    height: number;
+};
+
+export type ReadArticleImageUploadUrlDto = {
+    /**
+     * ID of the file row to confirm after the upload
+     */
+    fileId: string;
+    /**
+     * S3 URL of the signed POST policy, valid 5 minutes: send a multipart POST with `uploadFields` first and the file last
+     */
+    signedUrl: string;
+    /**
+     * Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty on mock S3
+     */
+    uploadFields: {
+        [key: string]: string;
+    };
+    /**
+     * True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT
+     */
+    isMockS3: boolean;
 };
 
 export type ReadAssetDto = {
@@ -8471,6 +8549,63 @@ export type BillingThemeAssetControllerDeleteV2Responses = {
 };
 
 export type BillingThemeAssetControllerDeleteV2Response = BillingThemeAssetControllerDeleteV2Responses[keyof BillingThemeAssetControllerDeleteV2Responses];
+
+export type ArticleImageControllerCreateUploadUrlV2Data = {
+    body: CreateArticleImageUploadUrlDto;
+    path?: never;
+    query?: never;
+    url: '/v2/billing/article-images/upload-url';
+};
+
+export type ArticleImageControllerCreateUploadUrlV2Errors = {
+    /**
+     * Type not allowed, or declared size above 5 MB
+     */
+    400: unknown;
+    /**
+     * Feature disabled for the company
+     */
+    403: unknown;
+};
+
+export type ArticleImageControllerCreateUploadUrlV2Responses = {
+    201: ReadArticleImageUploadUrlDto;
+};
+
+export type ArticleImageControllerCreateUploadUrlV2Response = ArticleImageControllerCreateUploadUrlV2Responses[keyof ArticleImageControllerCreateUploadUrlV2Responses];
+
+export type ArticleImageControllerConfirmV2Data = {
+    body?: never;
+    path: {
+        /**
+         * ID returned by upload-url
+         */
+        fileId: string;
+    };
+    query?: never;
+    url: '/v2/billing/article-images/{fileId}/confirm';
+};
+
+export type ArticleImageControllerConfirmV2Errors = {
+    /**
+     * Image refused, `data.reason` is format, size, dimensions or not_uploaded; the file is deleted
+     */
+    400: unknown;
+    /**
+     * Feature disabled for the company
+     */
+    403: unknown;
+    /**
+     * No article image file of the company has this ID
+     */
+    404: unknown;
+};
+
+export type ArticleImageControllerConfirmV2Responses = {
+    200: ReadArticleImageDto;
+};
+
+export type ArticleImageControllerConfirmV2Response = ArticleImageControllerConfirmV2Responses[keyof ArticleImageControllerConfirmV2Responses];
 
 export type CompanyControllerGetMeV2Data = {
     body?: never;
