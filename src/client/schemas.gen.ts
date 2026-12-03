@@ -5290,6 +5290,12 @@ export const ReadAdvanceDtoSchema = {
             type: 'number',
             example: 1617360000
         },
+        offeredUsageConsumedAt: {
+            type: 'string',
+            nullable: true,
+            example: '2026-12-02T10:00:00.000Z',
+            description: 'When this document took an offered send by email; null when it took none.'
+        },
         opportunity: {
             $ref: '#/components/schemas/OpportunityDto'
         },
@@ -5718,6 +5724,12 @@ export const ReadAssetDtoSchema = {
         archivedAt: {
             type: 'number',
             example: 1617360000
+        },
+        offeredUsageConsumedAt: {
+            type: 'string',
+            nullable: true,
+            example: '2026-12-02T10:00:00.000Z',
+            description: 'When this document took an offered send by email; null when it took none.'
         },
         opportunity: {
             $ref: '#/components/schemas/OpportunityDto'
@@ -6507,6 +6519,21 @@ export const ReadBillingDetailsLineDtoSchema = {
             type: 'string',
             example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
             description: 'Id de la section de la ligne, absent si la ligne est hors section'
+        },
+        image: {
+            nullable: true,
+            description: 'Image of the line, null without image',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingLineImageDto'
+                }
+            ]
+        },
+        showImage: {
+            type: 'boolean',
+            example: true,
+            description: 'Whether the image is shown on the document. True by default; only meaningful with an image'
         }
     },
     required: [
@@ -6601,6 +6628,26 @@ export const ReadBillingEmitterDtoSchema = {
             example: true
         }
     }
+} as const;
+
+export const ReadBillingLineImageDtoSchema = {
+    type: 'object',
+    properties: {
+        fileId: {
+            type: 'string',
+            example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b',
+            description: 'File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm'
+        },
+        thumbnailUrl: {
+            type: 'string',
+            nullable: true,
+            description: 'The line only stores the original file, which is not linked to its thumbnail: always null for now. Read the file with GET /file/info/{fileId}.'
+        }
+    },
+    required: [
+        'fileId',
+        'thumbnailUrl'
+    ]
 } as const;
 
 export const ReadBillingPaymentDtoSchema = {
@@ -8511,6 +8558,12 @@ export const ReadEstimateDtoSchema = {
             type: 'number',
             example: 1617360000
         },
+        offeredUsageConsumedAt: {
+            type: 'string',
+            nullable: true,
+            example: '2026-12-02T10:00:00.000Z',
+            description: 'When this document took an offered send by email; null when it took none.'
+        },
         opportunity: {
             $ref: '#/components/schemas/OpportunityDto'
         },
@@ -9283,6 +9336,12 @@ export const ReadInvoiceDtoSchema = {
         archivedAt: {
             type: 'number',
             example: 1617360000
+        },
+        offeredUsageConsumedAt: {
+            type: 'string',
+            nullable: true,
+            example: '2026-12-02T10:00:00.000Z',
+            description: 'When this document took an offered send by email; null when it took none.'
         },
         opportunity: {
             $ref: '#/components/schemas/OpportunityDto'
@@ -12370,7 +12429,13 @@ export const ThemeStructureSchema = {
         'minimal',
         'advanced',
         'aurore_bay_1',
-        'basti_ui_1'
+        'basti_ui_1',
+        'cubi_1',
+        'amelie_breuil_1',
+        'laurianne_terfas_1',
+        'delphine_brossier_1',
+        'heliocast_1',
+        'adrien_ka_1'
     ],
     description: 'Template type'
 } as const;
@@ -12997,7 +13062,7 @@ export const UpdateBillingSectionDtoSchema = {
             example: 'Travaux de maçonnerie',
             nullable: true,
             maxLength: 5000,
-            description: 'Description of the section (HTML)'
+            description: 'Description of the section, plain text: tags are removed, the rest is stored as typed'
         }
     },
     required: [
@@ -13756,6 +13821,22 @@ export const UpdateLineDtoSchema = {
             example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
             description: 'Id of the section the line belongs to, among the `sections` of the same request. Omitted, the line is outside any section: such lines come before the first section. Requires `sections` in the request. To put lines in a new section, send that section with its id (UUID).',
             nullable: true
+        },
+        imageFileId: {
+            type: 'string',
+            example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b',
+            description: 'Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): null does not remove it, use `removeImage`.',
+            nullable: true
+        },
+        showImage: {
+            type: 'boolean',
+            example: true,
+            description: 'Whether the image is shown on the document. Omitted, the stored choice is kept, true for a new image. Ignored on a line without image.'
+        },
+        removeImage: {
+            type: 'boolean',
+            example: true,
+            description: 'Takes the image off the line; only `true` is accepted. Not with `imageFileId` (400).'
         }
     },
     required: [
