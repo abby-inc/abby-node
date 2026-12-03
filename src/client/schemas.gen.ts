@@ -2385,6 +2385,9 @@ export const DismissPreferencesDtoSchema = {
         },
         TRIAL_RETRY_INVITATION: {
             $ref: '#/components/schemas/DismissStateDto'
+        },
+        NUMBERING_2027_ANNOUNCEMENT: {
+            $ref: '#/components/schemas/DismissStateDto'
         }
     }
 } as const;

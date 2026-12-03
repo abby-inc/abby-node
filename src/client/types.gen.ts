@@ -819,6 +819,7 @@ export type DismissPreferencesDto = {
     PRO_ACCOUNT_INTERNATIONAL_WIRES?: DismissStateDto;
     PRO_ACCOUNT_GROUPED_WIRES?: DismissStateDto;
     TRIAL_RETRY_INVITATION?: DismissStateDto;
+    NUMBERING_2027_ANNOUNCEMENT?: DismissStateDto;
 };
 
 export type DismissStateDto = {
