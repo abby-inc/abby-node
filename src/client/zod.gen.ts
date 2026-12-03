@@ -2140,6 +2140,13 @@ export const zReadBillingEmitterDto = z.object({
     hasVat: z.boolean().optional()
 });
 
+export const zReadBillingLineImageDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm'
+    }),
+    thumbnailUrl: z.string().nullable()
+});
+
 export const zReadBillingSectionConvertedAmountsDto = z.object({
     subtotalAmountWithoutTax: z.number()
 });
@@ -3420,7 +3427,13 @@ export const zThemeStructure = z.enum([
     'minimal',
     'advanced',
     'aurore_bay_1',
-    'basti_ui_1'
+    'basti_ui_1',
+    'cubi_1',
+    'amelie_breuil_1',
+    'laurianne_terfas_1',
+    'delphine_brossier_1',
+    'heliocast_1',
+    'adrien_ka_1'
 ]).register(z.globalRegistry, {
     description: 'Template type'
 });
@@ -4174,6 +4187,10 @@ export const zReadBillingDetailsLineDto = z.object({
     }).optional(),
     sectionId: z.string().register(z.globalRegistry, {
         description: 'Id de la section de la ligne, absent si la ligne est hors section'
+    }).optional(),
+    image: zReadBillingLineImageDto.nullish(),
+    showImage: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the image is shown on the document. True by default; only meaningful with an image'
     }).optional()
 });
 
@@ -4303,7 +4320,14 @@ export const zUpdateLineDto = z.object({
     isTaxIncluded: z.boolean().register(z.globalRegistry, {
         description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT). Requires the tax included unit price feature to be enabled.'
     }).optional().default(false),
-    sectionId: z.string().nullish()
+    sectionId: z.string().nullish(),
+    imageFileId: z.string().nullish(),
+    showImage: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the image is shown on the document. Omitted, the stored choice is kept, true for a new image. Ignored on a line without image.'
+    }).optional(),
+    removeImage: z.boolean().register(z.globalRegistry, {
+        description: 'Takes the image off the line; only `true` is accepted. Not with `imageFileId` (400).'
+    }).optional()
 });
 
 export const zUpdateBillingLinesDto = z.object({
@@ -4660,6 +4684,7 @@ export const zReadAdvanceDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -4725,6 +4750,7 @@ export const zReadAssetDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -4922,6 +4948,7 @@ export const zReadEstimateDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -4983,6 +5010,7 @@ export const zReadInvoiceDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),

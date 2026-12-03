@@ -1764,6 +1764,10 @@ export type ReadAdvanceDto = {
     locale: BillingLocale;
     emittedAt: number;
     archivedAt?: number;
+    /**
+     * When this document took an offered send by email; null when it took none.
+     */
+    offeredUsageConsumedAt?: string | null;
     opportunity?: OpportunityDto;
     locked?: boolean;
     finalizable: boolean;
@@ -1920,6 +1924,10 @@ export type ReadAssetDto = {
     locale: BillingLocale;
     emittedAt: number;
     archivedAt?: number;
+    /**
+     * When this document took an offered send by email; null when it took none.
+     */
+    offeredUsageConsumedAt?: string | null;
     opportunity?: OpportunityDto;
     locked?: boolean;
     finalizable: boolean;
@@ -2181,6 +2189,14 @@ export type ReadBillingDetailsLineDto = {
      * Id de la section de la ligne, absent si la ligne est hors section
      */
     sectionId?: string;
+    /**
+     * Image of the line, null without image
+     */
+    image?: ReadBillingLineImageDto | null;
+    /**
+     * Whether the image is shown on the document. True by default; only meaningful with an image
+     */
+    showImage?: boolean;
 };
 
 export type ReadBillingEmailDto = {
@@ -2207,6 +2223,17 @@ export type ReadBillingEmitterDto = {
     legalStatus?: LegalStatus;
     sapAgreementNumber?: string;
     hasVat?: boolean;
+};
+
+export type ReadBillingLineImageDto = {
+    /**
+     * File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm
+     */
+    fileId: string;
+    /**
+     * The line only stores the original file, which is not linked to its thumbnail: always null for now. Read the file with GET /file/info/{fileId}.
+     */
+    thumbnailUrl: string | null;
 };
 
 export type ReadBillingPaymentDto = {
@@ -2987,6 +3014,10 @@ export type ReadEstimateDto = {
     locale: BillingLocale;
     emittedAt: number;
     archivedAt?: number;
+    /**
+     * When this document took an offered send by email; null when it took none.
+     */
+    offeredUsageConsumedAt?: string | null;
     opportunity?: OpportunityDto;
     locked?: boolean;
     finalizable: boolean;
@@ -3179,6 +3210,10 @@ export type ReadInvoiceDto = {
     locale: BillingLocale;
     emittedAt: number;
     archivedAt?: number;
+    /**
+     * When this document took an offered send by email; null when it took none.
+     */
+    offeredUsageConsumedAt?: string | null;
     opportunity?: OpportunityDto;
     locked?: boolean;
     finalizable: boolean;
@@ -4298,7 +4333,7 @@ export type ThemeHorizontalAlignment = 'left' | 'center' | 'right';
 /**
  * Template type
  */
-export type ThemeStructure = 'standard' | 'right' | 'minimal' | 'advanced' | 'aurore_bay_1' | 'basti_ui_1';
+export type ThemeStructure = 'standard' | 'right' | 'minimal' | 'advanced' | 'aurore_bay_1' | 'basti_ui_1' | 'cubi_1' | 'amelie_breuil_1' | 'laurianne_terfas_1' | 'delphine_brossier_1' | 'heliocast_1' | 'adrien_ka_1';
 
 export type ThirdPartyType = 'provider' | 'customer';
 
@@ -4569,7 +4604,7 @@ export type UpdateBillingSectionDto = {
      */
     title: string;
     /**
-     * Description of the section (HTML)
+     * Description of the section, plain text: tags are removed, the rest is stored as typed
      */
     description?: string | null;
 };
@@ -4875,6 +4910,18 @@ export type UpdateLineDto = {
      * Id of the section the line belongs to, among the `sections` of the same request. Omitted, the line is outside any section: such lines come before the first section. Requires `sections` in the request. To put lines in a new section, send that section with its id (UUID).
      */
     sectionId?: string | null;
+    /**
+     * Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): null does not remove it, use `removeImage`.
+     */
+    imageFileId?: string | null;
+    /**
+     * Whether the image is shown on the document. Omitted, the stored choice is kept, true for a new image. Ignored on a line without image.
+     */
+    showImage?: boolean;
+    /**
+     * Takes the image off the line; only `true` is accepted. Not with `imageFileId` (400).
+     */
+    removeImage?: boolean;
 };
 
 export type UpdateOpportunityDto = {
@@ -6102,7 +6149,7 @@ export type InvoiceControllerUpdateInvoiceLinesV2Data = {
 
 export type InvoiceControllerUpdateInvoiceLinesV2Errors = {
     /**
-     * Bad request - duplicated section id, unknown section or lines out of section order
+     * Bad request - duplicated section id, unknown section or lines out of section order, `imageFileId` that is not a confirmed image of the company, or `imageFileId` with `removeImage`
      */
     400: unknown;
     /**
@@ -6110,7 +6157,7 @@ export type InvoiceControllerUpdateInvoiceLinesV2Errors = {
      */
     401: unknown;
     /**
-     * Forbidden - creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company
+     * Forbidden - creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company; putting a new image on a line requires the billing-article-images feature
      */
     403: unknown;
     /**
@@ -7151,7 +7198,7 @@ export type BillingControllerUpdateLinesV2Data = {
 
 export type BillingControllerUpdateLinesV2Errors = {
     /**
-     * Bad request - duplicated section id, unknown section or lines out of section order
+     * Bad request - duplicated section id, unknown section or lines out of section order, `imageFileId` that is not a confirmed image of the company, or `imageFileId` with `removeImage`
      */
     400: unknown;
     /**
@@ -7159,7 +7206,7 @@ export type BillingControllerUpdateLinesV2Errors = {
      */
     401: unknown;
     /**
-     * Forbidden - creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company
+     * Forbidden - creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company; putting a new image on a line requires the billing-article-images feature
      */
     403: unknown;
     /**
