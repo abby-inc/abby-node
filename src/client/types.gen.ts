@@ -4441,9 +4441,9 @@ export type UpdateAdvanceGeneralInformationsDto = {
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing
+     * Vat mention applicable for a billing, null for no mention
      */
-    vatMention?: VatMention;
+    vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
@@ -4502,9 +4502,9 @@ export type UpdateAssetGeneralInformationsDto = {
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing
+     * Vat mention applicable for a billing, null for no mention
      */
-    vatMention?: VatMention;
+    vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
@@ -4763,9 +4763,9 @@ export type UpdateEstimateGeneralInformationsDto = {
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing
+     * Vat mention applicable for a billing, null for no mention
      */
-    vatMention?: VatMention;
+    vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
@@ -4842,9 +4842,9 @@ export type UpdateInvoiceGeneralInformationsDto = {
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing
+     * Vat mention applicable for a billing, null for no mention
      */
-    vatMention?: VatMention;
+    vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
