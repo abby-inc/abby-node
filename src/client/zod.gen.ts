@@ -3585,6 +3585,35 @@ export const zUpdateAdvanceAmountDto = z.object({
     mode: zAdvanceMode
 });
 
+export const zUpdateAdvanceGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
+    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
+        description: 'Indicates if online payment is activated for this invoice'
+    }).optional(),
+    reminder: zBillingReminderDto.optional()
+});
+
 export const zUpdateAdvanceTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'The timestamp when the invoice was emitted, in seconds'
@@ -3594,6 +3623,31 @@ export const zUpdateAdvanceTimelineDto = z.object({
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
     }).optional(),
     deliveryDate: z.number().gte(0).lte(4102444800).nullish()
+});
+
+export const zUpdateAssetGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
 });
 
 export const zUpdateAssetTimelineDto = z.object({
@@ -3761,6 +3815,31 @@ export const zUpdateEstimateAdvanceLinesDto = z.object({
     })
 });
 
+export const zUpdateEstimateGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
+});
+
 export const zUpdateEstimateTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'The timestamp when the invoice was emitted, in seconds'
@@ -3794,6 +3873,35 @@ export const zUpdateInvoiceFrequencyDto = z.object({
     finalizeInvoice: z.boolean(),
     sendByMail: z.boolean(),
     inCopy: z.boolean()
+});
+
+export const zUpdateInvoiceGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
+    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
+        description: 'Indicates if online payment is activated for this invoice'
+    }).optional(),
+    reminder: zBillingReminderDto.optional()
 });
 
 export const zUpdateInvoicePaymentRequestDto = z.object({
@@ -4495,114 +4603,6 @@ export const zBillingLegalsDto = z.object({
     otherPaymentMethod: z.string().register(z.globalRegistry, {
         description: 'Other payment method'
     }).optional()
-});
-
-export const zUpdateAdvanceGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
-    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if online payment is activated for this invoice'
-    }).optional(),
-    reminder: zBillingReminderDto.optional()
-});
-
-export const zUpdateAssetGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
-});
-
-export const zUpdateEstimateGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
-});
-
-export const zUpdateInvoiceGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
-    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if online payment is activated for this invoice'
-    }).optional(),
-    reminder: zBillingReminderDto.optional()
 });
 
 /**

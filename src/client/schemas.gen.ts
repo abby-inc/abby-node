@@ -12692,11 +12692,12 @@ export const UpdateAdvanceGeneralInformationsDtoSchema = {
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing',
+            description: 'Vat mention applicable for a billing, null for no mention',
             example: 'vat_not_applicable',
+            nullable: true,
             allOf: [
                 {
-                    $ref: '#/components/schemas/VatMention'
+                    $ref: '#/components/schemas/AnyVatMention'
                 }
             ]
         },
@@ -12833,11 +12834,12 @@ export const UpdateAssetGeneralInformationsDtoSchema = {
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing',
+            description: 'Vat mention applicable for a billing, null for no mention',
             example: 'vat_not_applicable',
+            nullable: true,
             allOf: [
                 {
-                    $ref: '#/components/schemas/VatMention'
+                    $ref: '#/components/schemas/AnyVatMention'
                 }
             ]
         },
@@ -13481,11 +13483,12 @@ export const UpdateEstimateGeneralInformationsDtoSchema = {
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing',
+            description: 'Vat mention applicable for a billing, null for no mention',
             example: 'vat_not_applicable',
+            nullable: true,
             allOf: [
                 {
-                    $ref: '#/components/schemas/VatMention'
+                    $ref: '#/components/schemas/AnyVatMention'
                 }
             ]
         },
@@ -13690,11 +13693,12 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing',
+            description: 'Vat mention applicable for a billing, null for no mention',
             example: 'vat_not_applicable',
+            nullable: true,
             allOf: [
                 {
-                    $ref: '#/components/schemas/VatMention'
+                    $ref: '#/components/schemas/AnyVatMention'
                 }
             ]
         },
