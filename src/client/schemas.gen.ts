@@ -304,6 +304,24 @@ export const AnyVatMentionSchema = {
     ]
 } as const;
 
+export const ArticleImageSizeDtoSchema = {
+    type: 'object',
+    properties: {
+        articleImageSize: {
+            example: 'medium',
+            description: 'Article thumbnail size in the items table',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ThemeArticleImageSize'
+                }
+            ]
+        }
+    },
+    required: [
+        'articleImageSize'
+    ]
+} as const;
+
 export const AssociatedInvoicesDtoSchema = {
     type: 'object',
     properties: {
@@ -1862,6 +1880,12 @@ export const CreateProductDtoSchema = {
             type: 'number',
             description: 'The stock quantity',
             example: 20
+        },
+        imageFileId: {
+            type: 'string',
+            nullable: true,
+            format: 'uuid',
+            description: 'ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm), behind the billing-article-images flag. Omitted: keeps the image on update. Null: removes it.'
         }
     },
     required: [
@@ -6955,6 +6979,13 @@ export const ReadBillingThemeDtoSchema = {
                 }
             ]
         },
+        articleImageSize: {
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ThemeArticleImageSize'
+                }
+            ]
+        },
         documentTypes: {
             type: 'array',
             items: {
@@ -10519,6 +10550,16 @@ export const ReadProductDtoSchema = {
         stock: {
             type: 'number',
             description: 'Stock'
+        },
+        image: {
+            nullable: true,
+            description: 'Article image attached to the product',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadProductImageDto'
+                }
+            ]
         }
     },
     required: [
@@ -10534,6 +10575,33 @@ export const ReadProductDtoSchema = {
         'vatAmount',
         'priceWithTaxes',
         'stock'
+    ]
+} as const;
+
+export const ReadProductImageDtoSchema = {
+    type: 'object',
+    properties: {
+        fileId: {
+            type: 'string',
+            description: 'ID of the article image file'
+        },
+        fileName: {
+            type: 'string'
+        },
+        size: {
+            type: 'number',
+            description: 'Size of the image, in bytes'
+        },
+        thumbnailUrl: {
+            type: 'string',
+            description: 'Signed URL of the line thumbnail'
+        }
+    },
+    required: [
+        'fileId',
+        'fileName',
+        'size',
+        'thumbnailUrl'
     ]
 } as const;
 
@@ -10616,6 +10684,16 @@ export const ReadProductListItemDtoSchema = {
         stock: {
             type: 'number',
             description: 'Stock'
+        },
+        image: {
+            nullable: true,
+            description: 'Article image attached to the product',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadProductImageDto'
+                }
+            ]
         }
     },
     required: [
@@ -12320,6 +12398,14 @@ export const TaxSystemSchema = {
     ]
 } as const;
 
+export const ThemeArticleImageSizeSchema = {
+    type: 'string',
+    enum: [
+        'small',
+        'medium'
+    ]
+} as const;
+
 export const ThemeAssetCategorySchema = {
     type: 'string',
     enum: [
@@ -13162,6 +13248,13 @@ export const UpdateBillingThemeDtoSchema = {
                 }
             ]
         },
+        articleImageSize: {
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ThemeArticleImageSize'
+                }
+            ]
+        },
         documentTypes: {
             type: 'array',
             description: 'Additive: assigns these document types to this theme (cannot remove)',
@@ -13825,7 +13918,7 @@ export const UpdateLineDtoSchema = {
         imageFileId: {
             type: 'string',
             example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b',
-            description: 'Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): null does not remove it, use `removeImage`.',
+            description: 'Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): on a line `null` does not remove it, use `removeImage: true` (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image).',
             nullable: true
         },
         showImage: {
@@ -13836,7 +13929,7 @@ export const UpdateLineDtoSchema = {
         removeImage: {
             type: 'boolean',
             example: true,
-            description: 'Takes the image off the line; only `true` is accepted. Not with `imageFileId` (400).'
+            description: 'Takes the image off the line; only `true` is accepted. The only way to remove a line image: `imageFileId: null` is an omission, the image is kept (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image). Not with `imageFileId` (400).'
         }
     },
     required: [
@@ -14027,6 +14120,12 @@ export const UpdateProductDtoSchema = {
         },
         stock: {
             type: 'number'
+        },
+        imageFileId: {
+            type: 'string',
+            nullable: true,
+            format: 'uuid',
+            description: 'ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm), behind the billing-article-images flag. Omitted: keeps the image on update. Null: removes it.'
         }
     },
     required: [

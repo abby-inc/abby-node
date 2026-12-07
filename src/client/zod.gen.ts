@@ -2649,6 +2649,19 @@ export const zReadIncomeBookItemDto = z.object({
     isTaxIncluded: z.boolean().optional()
 });
 
+export const zReadProductImageDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the article image file'
+    }),
+    fileName: z.string(),
+    size: z.number().register(z.globalRegistry, {
+        description: 'Size of the image, in bytes'
+    }),
+    thumbnailUrl: z.string().register(z.globalRegistry, {
+        description: 'Signed URL of the line thumbnail'
+    })
+});
+
 export const zReadProviderDto = z.object({
     id: z.string().register(z.globalRegistry, {
         description: 'The id of the provider'
@@ -3232,6 +3245,12 @@ export const zTaxSystem = z.enum([
     'association_non_lucratif'
 ]);
 
+export const zThemeArticleImageSize = z.enum(['small', 'medium']);
+
+export const zArticleImageSizeDto = z.object({
+    articleImageSize: zThemeArticleImageSize
+});
+
 export const zThemeAssetCategory = z.enum([
     'logo',
     'decoration',
@@ -3458,6 +3477,7 @@ export const zReadBillingThemeDto = z.object({
     footer: zReadFooterDto.nullable(),
     margins: zReadMarginsDto,
     links: zReadLinksDto.nullable(),
+    articleImageSize: zThemeArticleImageSize.optional(),
     documentTypes: z.array(zBillingType),
     createdAt: z.number(),
     updatedAt: z.number(),
@@ -3675,6 +3695,7 @@ export const zUpdateBillingThemeDto = z.object({
     footer: zFooterDto.nullish(),
     margins: zMarginsDto.optional(),
     links: zLinksDto.nullish(),
+    articleImageSize: zThemeArticleImageSize.optional(),
     documentTypes: z.array(zBillingType).register(z.globalRegistry, {
         description: 'Additive: assigns these document types to this theme (cannot remove)'
     }).optional()
@@ -4083,7 +4104,8 @@ export const zCreateProductDto = z.object({
     }).optional(),
     stock: z.number().register(z.globalRegistry, {
         description: 'The stock quantity'
-    }).optional()
+    }).optional(),
+    imageFileId: z.uuid().nullish()
 });
 
 export const zEntryDto = z.object({
@@ -4234,7 +4256,8 @@ export const zReadProductDto = z.object({
     }),
     stock: z.number().register(z.globalRegistry, {
         description: 'Stock'
-    })
+    }),
+    image: zReadProductImageDto.nullish()
 });
 
 export const zReadProductListItemDto = z.object({
@@ -4268,7 +4291,8 @@ export const zReadProductListItemDto = z.object({
     }),
     stock: z.number().register(z.globalRegistry, {
         description: 'Stock'
-    })
+    }),
+    image: zReadProductImageDto.nullish()
 });
 
 export const zReadCatalogCollectionDto = z.object({
@@ -4326,7 +4350,7 @@ export const zUpdateLineDto = z.object({
         description: 'Whether the image is shown on the document. Omitted, the stored choice is kept, true for a new image. Ignored on a line without image.'
     }).optional(),
     removeImage: z.boolean().register(z.globalRegistry, {
-        description: 'Takes the image off the line; only `true` is accepted. Not with `imageFileId` (400).'
+        description: 'Takes the image off the line; only `true` is accepted. The only way to remove a line image: `imageFileId: null` is an omission, the image is kept (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image). Not with `imageFileId` (400).'
     }).optional()
 });
 
@@ -4359,7 +4383,8 @@ export const zUpdateProductDto = z.object({
     isDeliveryOfGood: z.boolean().optional(),
     description: z.string().optional(),
     reference: z.string().optional(),
-    stock: z.number().optional()
+    stock: z.number().optional(),
+    imageFileId: z.uuid().nullish()
 });
 
 export const zVatDetailDto = z.object({
@@ -5494,6 +5519,14 @@ export const zBillingThemeControllerUpdateThemeFooterV2Path = z.object({
 export const zBillingThemeControllerUpdateThemeMarginsV2Body = zMarginsDto;
 
 export const zBillingThemeControllerUpdateThemeMarginsV2Path = z.object({
+    themeId: z.string().register(z.globalRegistry, {
+        description: 'ID of the theme to update'
+    })
+});
+
+export const zBillingThemeControllerUpdateThemeArticleImageSizeV2Body = zArticleImageSizeDto;
+
+export const zBillingThemeControllerUpdateThemeArticleImageSizeV2Path = z.object({
     themeId: z.string().register(z.globalRegistry, {
         description: 'ID of the theme to update'
     })
@@ -7010,6 +7043,12 @@ export const zBillingThemeControllerUpdateThemeFooterV2Data = z.object({
 export const zBillingThemeControllerUpdateThemeMarginsV2Data = z.object({
     body: zBillingThemeControllerUpdateThemeMarginsV2Body,
     path: zBillingThemeControllerUpdateThemeMarginsV2Path,
+    query: z.never().optional()
+});
+
+export const zBillingThemeControllerUpdateThemeArticleImageSizeV2Data = z.object({
+    body: zBillingThemeControllerUpdateThemeArticleImageSizeV2Body,
+    path: zBillingThemeControllerUpdateThemeArticleImageSizeV2Path,
     query: z.never().optional()
 });
 
