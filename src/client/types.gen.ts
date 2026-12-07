@@ -98,6 +98,13 @@ export type AnnotateEntryDto = {
 
 export type AnyVatMention = 'not_subject' | 'second_hand_good' | 'art_object' | 'collection_antique' | 'travel_agency' | 'vat_not_applicable' | 'vat_not_applicable_2' | 'vat_exemption' | 'vat_exemption_eu_sale' | 'vat_exemption_eu_service' | 'vat_construction' | 'vat_psychologist' | 'vat_psychologist_2' | 'vat_reverse_charge' | 'vat_reverse_charge_2' | 'vat_reverse_charge_3' | 'vat_reverse_charge_4' | 'vat_reduced_rate' | 'vat_reduced_rate_2' | 'vat_article_261c_cgi' | 'vat_exemption_294_cgi' | 'cibs_franchise_in_base' | 'cibs_health_regulated_professions' | 'cibs_health_therapists' | 'cibs_health_medical_biology' | 'cibs_health_dental_prostheses' | 'cibs_education_private_lessons' | 'cibs_education_continuing_training' | 'cibs_education_training_related' | 'cibs_education_apprenticeship' | 'cibs_education_school' | 'cibs_education_university' | 'cibs_education_agricultural' | 'cibs_education_related_services' | 'cibs_finance_insurance' | 'cibs_finance_credit' | 'cibs_finance_credit_brokerage' | 'cibs_finance_guarantees' | 'cibs_finance_payments' | 'cibs_finance_currencies' | 'cibs_finance_securities' | 'cibs_finance_fund_management' | 'cibs_finance_gold' | 'cibs_finance_stamps' | 'cibs_international_service_outside_france' | 'cibs_international_intangible_service_outside_eu' | 'cibs_international_eu_goods_delivery' | 'cibs_international_export' | 'cibs_international_drom_delivery' | 'cibs_margin_second_hand_good' | 'cibs_margin_art_object' | 'cibs_margin_collection_antique' | 'cibs_margin_travel_agency' | 'cibs_reverse_charge_eu_service' | 'cibs_reverse_charge_eu_service_directive' | 'cibs_reverse_charge_construction' | 'cibs_reduced_rate_housing_works' | 'cibs_reduced_rate_home_help';
 
+export type ArticleImageSizeDto = {
+    /**
+     * Article thumbnail size in the items table
+     */
+    articleImageSize: ThemeArticleImageSize;
+};
+
 export type AssociatedInvoicesDto = {
     id: string;
     number: string;
@@ -661,6 +668,10 @@ export type CreateProductDto = {
      * The stock quantity
      */
     stock?: number;
+    /**
+     * ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm), behind the billing-article-images flag. Omitted: keeps the image on update. Null: removes it.
+     */
+    imageFileId?: string | null;
 };
 
 export type CreatePurchaseRegisterDto = {
@@ -2371,6 +2382,7 @@ export type ReadBillingThemeDto = {
     footer: ReadFooterDto | null;
     margins: ReadMarginsDto;
     links: ReadLinksDto | null;
+    articleImageSize?: ThemeArticleImageSize;
     documentTypes: Array<BillingType>;
     createdAt: number;
     updatedAt: number;
@@ -3649,6 +3661,26 @@ export type ReadProductDto = {
      * Stock
      */
     stock: number;
+    /**
+     * Article image attached to the product
+     */
+    image?: ReadProductImageDto | null;
+};
+
+export type ReadProductImageDto = {
+    /**
+     * ID of the article image file
+     */
+    fileId: string;
+    fileName: string;
+    /**
+     * Size of the image, in bytes
+     */
+    size: number;
+    /**
+     * Signed URL of the line thumbnail
+     */
+    thumbnailUrl: string;
 };
 
 export type ReadProductListItemDto = {
@@ -3690,6 +3722,10 @@ export type ReadProductListItemDto = {
      * Stock
      */
     stock: number;
+    /**
+     * Article image attached to the product
+     */
+    image?: ReadProductImageDto | null;
 };
 
 export type ReadProviderDto = {
@@ -4302,6 +4338,8 @@ export type TableDto = {
 
 export type TaxSystem = 'micro_bic' | 'micro_bnc' | 'micro_bic_or_bnc' | 'micro_ba' | 'micro_foncier' | 'micro_revenu_foncier_ir_2072_2044' | 'reel_simplifie_ir_2033_2031' | 'reel_normal_ir_2033_2031' | 'reel_simplifie_is_2033_2065' | 'reel_normal_is_2050_2065' | 'declaration_controlee_2035' | 'association_non_lucratif';
 
+export type ThemeArticleImageSize = 'small' | 'medium';
+
 export type ThemeAssetCategory = 'logo' | 'decoration' | 'footer_logo';
 
 /**
@@ -4630,6 +4668,7 @@ export type UpdateBillingThemeDto = {
     footer?: FooterDto | null;
     margins?: MarginsDto;
     links?: LinksDto | null;
+    articleImageSize?: ThemeArticleImageSize;
     /**
      * Additive: assigns these document types to this theme (cannot remove)
      */
@@ -4911,7 +4950,7 @@ export type UpdateLineDto = {
      */
     sectionId?: string | null;
     /**
-     * Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): null does not remove it, use `removeImage`.
+     * Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): on a line `null` does not remove it, use `removeImage: true` (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image).
      */
     imageFileId?: string | null;
     /**
@@ -4919,7 +4958,7 @@ export type UpdateLineDto = {
      */
     showImage?: boolean;
     /**
-     * Takes the image off the line; only `true` is accepted. Not with `imageFileId` (400).
+     * Takes the image off the line; only `true` is accepted. The only way to remove a line image: `imageFileId: null` is an omission, the image is kept (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image). Not with `imageFileId` (400).
      */
     removeImage?: boolean;
 };
@@ -5004,6 +5043,10 @@ export type UpdateProductDto = {
     description?: string;
     reference?: string;
     stock?: number;
+    /**
+     * ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm), behind the billing-article-images flag. Omitted: keeps the image on update. Null: removes it.
+     */
+    imageFileId?: string | null;
 };
 
 export type UpdatePurchaseRegisterDto = {
@@ -8366,6 +8409,38 @@ export type BillingThemeControllerUpdateThemeMarginsV2Responses = {
 };
 
 export type BillingThemeControllerUpdateThemeMarginsV2Response = BillingThemeControllerUpdateThemeMarginsV2Responses[keyof BillingThemeControllerUpdateThemeMarginsV2Responses];
+
+export type BillingThemeControllerUpdateThemeArticleImageSizeV2Data = {
+    body: ArticleImageSizeDto;
+    path: {
+        /**
+         * ID of the theme to update
+         */
+        themeId: string;
+    };
+    query?: never;
+    url: '/v2/billing/theme/{themeId}/article-image-size';
+};
+
+export type BillingThemeControllerUpdateThemeArticleImageSizeV2Errors = {
+    /**
+     * Invalid input data
+     */
+    400: unknown;
+    /**
+     * Theme not found
+     */
+    404: unknown;
+};
+
+export type BillingThemeControllerUpdateThemeArticleImageSizeV2Responses = {
+    /**
+     * Theme article image size updated successfully
+     */
+    200: ReadBillingThemeDto;
+};
+
+export type BillingThemeControllerUpdateThemeArticleImageSizeV2Response = BillingThemeControllerUpdateThemeArticleImageSizeV2Responses[keyof BillingThemeControllerUpdateThemeArticleImageSizeV2Responses];
 
 export type BillingThemeControllerUpdateThemeLinksV2Data = {
     body: UpdateBillingThemeLinksDto;
