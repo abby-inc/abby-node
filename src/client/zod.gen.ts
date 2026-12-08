@@ -6362,6 +6362,12 @@ export const zOpportunitiesControllerRetrieveOpportunitiesV2Data = z.object({
     query: zOpportunitiesControllerRetrieveOpportunitiesV2Query
 });
 
+export const zOpportunitiesControllerRetrieveAllOpportunitiesV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+});
+
 export const zOpportunityControllerRetrieveCategoriesV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),

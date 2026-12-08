@@ -9670,6 +9670,22 @@ export type OpportunitiesControllerRetrieveOpportunitiesV2Responses = {
 
 export type OpportunitiesControllerRetrieveOpportunitiesV2Response = OpportunitiesControllerRetrieveOpportunitiesV2Responses[keyof OpportunitiesControllerRetrieveOpportunitiesV2Responses];
 
+export type OpportunitiesControllerRetrieveAllOpportunitiesV2Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v2/opportunities/all';
+};
+
+export type OpportunitiesControllerRetrieveAllOpportunitiesV2Responses = {
+    /**
+     * Returns all opportunities for the company (up to 1000)
+     */
+    200: Array<ReadOpportunityListItemDto>;
+};
+
+export type OpportunitiesControllerRetrieveAllOpportunitiesV2Response = OpportunitiesControllerRetrieveAllOpportunitiesV2Responses[keyof OpportunitiesControllerRetrieveAllOpportunitiesV2Responses];
+
 export type OpportunityControllerRetrieveCategoriesV2Data = {
     body?: never;
     path?: never;
