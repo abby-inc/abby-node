@@ -932,7 +932,7 @@ export class Invoice {
     /**
      * ** DEPRECATED 1.91 read description ** Finalize an invoice
      *
-     * Use the PATCH /v2/billing/{billingId}/finalize endpoint instead
+     * Use the PATCH /v2/billing/{billingId}/finalize endpoint instead. From 2027-01-11, API keys and OAuth tokens are refused on this route.
      *
      * @deprecated
      */
