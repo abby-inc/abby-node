@@ -1745,6 +1745,37 @@ export type ReadAccountingIncomeBookEntryFileDto = {
     relativeUrl: string | null;
 };
 
+export type ReadAccountingIncomeBookStatisticsDto = {
+    /**
+     * Sale of goods and of manufactured goods, amount without tax
+     */
+    saleOfGoodsAndManufacturedGoodsAmountWithoutTax: number;
+    /**
+     * Sale of goods and of manufactured goods, amount with tax
+     */
+    saleOfGoodsAndManufacturedGoodsAmountWithTax: number;
+    /**
+     * Service delivery, amount without tax
+     */
+    serviceDeliveryAmountWithoutTax: number;
+    /**
+     * Service delivery, amount with tax
+     */
+    serviceDeliveryAmountWithTax: number;
+    /**
+     * Commercial or craft services, amount without tax
+     */
+    commercialOrCraftServicesAmountWithoutTax: number;
+    /**
+     * Commercial or craft services, amount with tax
+     */
+    commercialOrCraftServicesAmountWithTax: number;
+    /**
+     * Disbursements, amount with tax (`disbursementWithoutTax` on GET /incomeBook/statistics)
+     */
+    disbursementAmountWithTax: number;
+};
+
 export type ReadAccountingThirdPartyDto = {
     id: string;
     name: string | null;
@@ -4371,7 +4402,7 @@ export type ThemeHorizontalAlignment = 'left' | 'center' | 'right';
 /**
  * Template type
  */
-export type ThemeStructure = 'standard' | 'right' | 'minimal' | 'advanced' | 'aurore_bay_1' | 'basti_ui_1' | 'cubi_1' | 'amelie_breuil_1' | 'laurianne_terfas_1' | 'delphine_brossier_1' | 'heliocast_1' | 'adrien_ka_1';
+export type ThemeStructure = 'standard' | 'right' | 'minimal' | 'advanced' | 'aurore_bay_1' | 'basti_ui_1' | 'cubi_1' | 'amelie_breuil_1' | 'laurianne_terfas_1' | 'delphine_brossier_1' | 'heliocast_1' | 'adrien_ka_1' | 'registre' | 'bandeau';
 
 export type ThirdPartyType = 'provider' | 'customer';
 
@@ -9609,6 +9640,43 @@ export type PurchaseRegisterControllerCreateV3Responses = {
 };
 
 export type PurchaseRegisterControllerCreateV3Response = PurchaseRegisterControllerCreateV3Responses[keyof PurchaseRegisterControllerCreateV3Responses];
+
+export type IncomeBookV2ControllerRetrieveStatisticsV2Data = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * First day of the period, included (YYYY-MM-DD)
+         */
+        from: string;
+        /**
+         * Last day of the period, included (YYYY-MM-DD)
+         */
+        to: string;
+        /**
+         * Matches the client (contact name) or the reference stored on the entry, never its invoice
+         */
+        search?: string;
+        /**
+         * true: personal service entries only; false: the other entries only
+         */
+        sapActivity?: boolean;
+    };
+    url: '/v2/income-book/statistics';
+};
+
+export type IncomeBookV2ControllerRetrieveStatisticsV2Errors = {
+    /**
+     * `from` or `to` is missing or is not a date
+     */
+    400: unknown;
+};
+
+export type IncomeBookV2ControllerRetrieveStatisticsV2Responses = {
+    200: ReadAccountingIncomeBookStatisticsDto;
+};
+
+export type IncomeBookV2ControllerRetrieveStatisticsV2Response = IncomeBookV2ControllerRetrieveStatisticsV2Responses[keyof IncomeBookV2ControllerRetrieveStatisticsV2Responses];
 
 export type IncomeBookV2ControllerRetrieveEntryV2Data = {
     body?: never;

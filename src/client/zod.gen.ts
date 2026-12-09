@@ -1974,6 +1974,30 @@ export const zReadAccountingIncomeBookEntryFileDto = z.object({
     relativeUrl: z.string().nullable()
 });
 
+export const zReadAccountingIncomeBookStatisticsDto = z.object({
+    saleOfGoodsAndManufacturedGoodsAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Sale of goods and of manufactured goods, amount without tax'
+    }),
+    saleOfGoodsAndManufacturedGoodsAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Sale of goods and of manufactured goods, amount with tax'
+    }),
+    serviceDeliveryAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Service delivery, amount without tax'
+    }),
+    serviceDeliveryAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Service delivery, amount with tax'
+    }),
+    commercialOrCraftServicesAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Commercial or craft services, amount without tax'
+    }),
+    commercialOrCraftServicesAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Commercial or craft services, amount with tax'
+    }),
+    disbursementAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Disbursements, amount with tax (`disbursementWithoutTax` on GET /incomeBook/statistics)'
+    })
+});
+
 export const zReadAccountingThirdPartyDto = z.object({
     id: z.string(),
     name: z.string().nullable(),
@@ -3452,7 +3476,9 @@ export const zThemeStructure = z.enum([
     'laurianne_terfas_1',
     'delphine_brossier_1',
     'heliocast_1',
-    'adrien_ka_1'
+    'adrien_ka_1',
+    'registre',
+    'bandeau'
 ]).register(z.globalRegistry, {
     description: 'Template type'
 });
@@ -5766,6 +5792,21 @@ export const zPurchaseRegisterControllerRemoveV3Path = z.object({
     })
 });
 
+export const zIncomeBookV2ControllerRetrieveStatisticsV2Query = z.object({
+    from: z.string().register(z.globalRegistry, {
+        description: 'First day of the period, included (YYYY-MM-DD)'
+    }),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Last day of the period, included (YYYY-MM-DD)'
+    }),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Matches the client (contact name) or the reference stored on the entry, never its invoice'
+    }).optional(),
+    sapActivity: z.boolean().register(z.globalRegistry, {
+        description: 'true: personal service entries only; false: the other entries only'
+    }).optional()
+});
+
 export const zIncomeBookV2ControllerRetrieveEntryV2Path = z.object({
     id: z.string()
 });
@@ -7290,6 +7331,12 @@ export const zAccountingAccountControllerListV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),
     query: zAccountingAccountControllerListV2Query.optional()
+});
+
+export const zIncomeBookV2ControllerRetrieveStatisticsV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zIncomeBookV2ControllerRetrieveStatisticsV2Query
 });
 
 export const zIncomeBookV2ControllerRetrieveEntryV2Data = z.object({

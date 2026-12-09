@@ -5199,6 +5199,49 @@ export const ReadAccountingIncomeBookEntryFileDtoSchema = {
     ]
 } as const;
 
+export const ReadAccountingIncomeBookStatisticsDtoSchema = {
+    type: 'object',
+    properties: {
+        saleOfGoodsAndManufacturedGoodsAmountWithoutTax: {
+            type: 'number',
+            description: 'Sale of goods and of manufactured goods, amount without tax'
+        },
+        saleOfGoodsAndManufacturedGoodsAmountWithTax: {
+            type: 'number',
+            description: 'Sale of goods and of manufactured goods, amount with tax'
+        },
+        serviceDeliveryAmountWithoutTax: {
+            type: 'number',
+            description: 'Service delivery, amount without tax'
+        },
+        serviceDeliveryAmountWithTax: {
+            type: 'number',
+            description: 'Service delivery, amount with tax'
+        },
+        commercialOrCraftServicesAmountWithoutTax: {
+            type: 'number',
+            description: 'Commercial or craft services, amount without tax'
+        },
+        commercialOrCraftServicesAmountWithTax: {
+            type: 'number',
+            description: 'Commercial or craft services, amount with tax'
+        },
+        disbursementAmountWithTax: {
+            type: 'number',
+            description: 'Disbursements, amount with tax (`disbursementWithoutTax` on GET /incomeBook/statistics)'
+        }
+    },
+    required: [
+        'saleOfGoodsAndManufacturedGoodsAmountWithoutTax',
+        'saleOfGoodsAndManufacturedGoodsAmountWithTax',
+        'serviceDeliveryAmountWithoutTax',
+        'serviceDeliveryAmountWithTax',
+        'commercialOrCraftServicesAmountWithoutTax',
+        'commercialOrCraftServicesAmountWithTax',
+        'disbursementAmountWithTax'
+    ]
+} as const;
+
 export const ReadAccountingThirdPartyDtoSchema = {
     type: 'object',
     properties: {
@@ -12521,7 +12564,9 @@ export const ThemeStructureSchema = {
         'laurianne_terfas_1',
         'delphine_brossier_1',
         'heliocast_1',
-        'adrien_ka_1'
+        'adrien_ka_1',
+        'registre',
+        'bandeau'
     ],
     description: 'Template type'
 } as const;
