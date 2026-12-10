@@ -831,6 +831,8 @@ export type DismissPreferencesDto = {
     PRO_ACCOUNT_GROUPED_WIRES?: DismissStateDto;
     TRIAL_RETRY_INVITATION?: DismissStateDto;
     NUMBERING_2027_ANNOUNCEMENT?: DismissStateDto;
+    ABBY_INTELLIGENCE_ANNOUNCEMENT?: DismissStateDto;
+    CIBS_VAT_MENTION_MIGRATION?: DismissStateDto;
 };
 
 export type DismissStateDto = {
