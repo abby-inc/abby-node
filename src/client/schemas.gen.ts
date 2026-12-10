@@ -2412,6 +2412,12 @@ export const DismissPreferencesDtoSchema = {
         },
         NUMBERING_2027_ANNOUNCEMENT: {
             $ref: '#/components/schemas/DismissStateDto'
+        },
+        ABBY_INTELLIGENCE_ANNOUNCEMENT: {
+            $ref: '#/components/schemas/DismissStateDto'
+        },
+        CIBS_VAT_MENTION_MIGRATION: {
+            $ref: '#/components/schemas/DismissStateDto'
         }
     }
 } as const;
