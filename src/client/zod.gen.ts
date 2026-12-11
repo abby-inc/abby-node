@@ -1095,6 +1095,14 @@ export const zFrequencyDto = z.object({
     inCopy: z.boolean()
 });
 
+export const zGlobalDiscountDto = z.object({
+    mode: zDiscountMode,
+    amount: z.number().register(z.globalRegistry, {
+        description: 'The amount for the discount (1000 for 10% or 10€)'
+    }),
+    label: z.string().nullish()
+});
+
 export const zImpositionType = z.union([z.literal(1), z.literal(2)]);
 
 export const zIncomeBookGroupedPersonalService = z.enum(['GROUPED_PERSONAL_SERVICE']);
@@ -3882,6 +3890,14 @@ export const zUpdateEstimateTimelineDto = z.object({
     })
 });
 
+export const zUpdateGlobalDiscountDto = z.object({
+    mode: zDiscountMode,
+    amount: z.number().register(z.globalRegistry, {
+        description: 'The amount for the discount (1000 for 10% or 10€)'
+    }),
+    label: z.string().nullish()
+});
+
 export const zUpdateInvoiceBankInformationDto = z.object({
     bankInformation: zBankInformationDto.nullable()
 });
@@ -4495,7 +4511,7 @@ export const zUpdateBillingLinesDto = z.object({
         description: 'Array of billing lines, each representing a product or service'
     }),
     sections: z.array(zUpdateBillingSectionDto).max(100).nullish(),
-    discount: zDiscountDto.optional()
+    discount: zUpdateGlobalDiscountDto.optional()
 });
 
 export const zUpdateProductDto = z.object({
@@ -4834,7 +4850,7 @@ export const zReadAssetDto = z.object({
         description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
     }).optional(),
     total: zReadInvoiceTotalDto,
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     parent: z.union([
         z.lazy((): any => zReadInvoiceDto),
         zReadAdvanceDto
@@ -5036,7 +5052,7 @@ export const zReadEstimateDto = z.object({
         description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
     }).optional(),
     total: zEstimateTotalDto,
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     latePenalty: zLatePenaltyDto.optional(),
     lumpSumCompensation: zLumpSumCompensationDto.optional(),
     discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
@@ -5102,7 +5118,7 @@ export const zReadInvoiceDto = z.object({
     }).optional(),
     total: zReadInvoiceTotalDto,
     reminder: zReminderDto.optional(),
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     latePenalty: zLatePenaltyDto.optional(),
     lumpSumCompensation: zBillingLumpSumCompensationDto.optional(),
     discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),

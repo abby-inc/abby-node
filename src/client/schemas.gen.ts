@@ -3248,6 +3248,36 @@ export const FrequencyIntervalSchema = {
     ]
 } as const;
 
+export const GlobalDiscountDtoSchema = {
+    type: 'object',
+    properties: {
+        mode: {
+            example: 'PERCENTAGE',
+            description: 'The mode of discount application, either percentage or fixed amount',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DiscountMode'
+                }
+            ]
+        },
+        amount: {
+            type: 'number',
+            description: 'The amount for the discount (1000 for 10% or 10€)',
+            example: 1000
+        },
+        label: {
+            type: 'string',
+            nullable: true,
+            example: 'Remise fidélité',
+            description: 'Printed in place of the default word.'
+        }
+    },
+    required: [
+        'mode',
+        'amount'
+    ]
+} as const;
+
 export const ImpositionTypeSchema = {
     type: 'number',
     enum: [
@@ -5922,7 +5952,7 @@ export const ReadAssetDtoSchema = {
             $ref: '#/components/schemas/ReadInvoiceTotalDto'
         },
         discount: {
-            $ref: '#/components/schemas/DiscountDto'
+            $ref: '#/components/schemas/GlobalDiscountDto'
         },
         parent: {
             oneOf: [
@@ -8782,7 +8812,7 @@ export const ReadEstimateDtoSchema = {
             $ref: '#/components/schemas/EstimateTotalDto'
         },
         discount: {
-            $ref: '#/components/schemas/DiscountDto'
+            $ref: '#/components/schemas/GlobalDiscountDto'
         },
         latePenalty: {
             $ref: '#/components/schemas/LatePenaltyDto'
@@ -9576,7 +9606,7 @@ export const ReadInvoiceDtoSchema = {
             $ref: '#/components/schemas/ReminderDto'
         },
         discount: {
-            $ref: '#/components/schemas/DiscountDto'
+            $ref: '#/components/schemas/GlobalDiscountDto'
         },
         latePenalty: {
             $ref: '#/components/schemas/LatePenaltyDto'
@@ -13153,7 +13183,7 @@ export const UpdateBillingLinesDtoSchema = {
             description: 'Optional discount to be applied to the entire billing',
             allOf: [
                 {
-                    $ref: '#/components/schemas/DiscountDto'
+                    $ref: '#/components/schemas/UpdateGlobalDiscountDto'
                 }
             ]
         }
@@ -13619,6 +13649,36 @@ export const UpdateEstimateTimelineDtoSchema = {
         'emittedAt',
         'paymentDelay',
         'expiredAt'
+    ]
+} as const;
+
+export const UpdateGlobalDiscountDtoSchema = {
+    type: 'object',
+    properties: {
+        mode: {
+            example: 'PERCENTAGE',
+            description: 'The mode of discount application, either percentage or fixed amount',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DiscountMode'
+                }
+            ]
+        },
+        amount: {
+            type: 'number',
+            description: 'The amount for the discount (1000 for 10% or 10€)',
+            example: 1000
+        },
+        label: {
+            type: 'string',
+            nullable: true,
+            example: 'Remise fidélité',
+            description: 'Printed in place of the default word. Trimmed, 50 characters at most; empty means none. Absent: the stored label is kept.'
+        }
+    },
+    required: [
+        'mode',
+        'amount'
     ]
 } as const;
 
