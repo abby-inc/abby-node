@@ -833,6 +833,7 @@ export type DismissPreferencesDto = {
     NUMBERING_2027_ANNOUNCEMENT?: DismissStateDto;
     ABBY_INTELLIGENCE_ANNOUNCEMENT?: DismissStateDto;
     CIBS_VAT_MENTION_MIGRATION?: DismissStateDto;
+    CIBS_VAT_MENTION_MULTIPLE_CHOICE?: DismissStateDto;
 };
 
 export type DismissStateDto = {

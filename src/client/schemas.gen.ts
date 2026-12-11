@@ -2418,6 +2418,9 @@ export const DismissPreferencesDtoSchema = {
         },
         CIBS_VAT_MENTION_MIGRATION: {
             $ref: '#/components/schemas/DismissStateDto'
+        },
+        CIBS_VAT_MENTION_MULTIPLE_CHOICE: {
+            $ref: '#/components/schemas/DismissStateDto'
         }
     }
 } as const;
