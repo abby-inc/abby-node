@@ -1135,6 +1135,21 @@ export type FrequencyDto = {
 
 export type FrequencyInterval = 'day' | 'week' | 'month' | 'year';
 
+export type GlobalDiscountDto = {
+    /**
+     * The mode of discount application, either percentage or fixed amount
+     */
+    mode: DiscountMode;
+    /**
+     * The amount for the discount (1000 for 10% or 10€)
+     */
+    amount: number;
+    /**
+     * Printed in place of the default word.
+     */
+    label?: string | null;
+};
+
 export type ImpositionType = 1 | 2;
 
 export type IncomeBookGroupedPersonalService = 'GROUPED_PERSONAL_SERVICE';
@@ -2004,7 +2019,7 @@ export type ReadAssetDto = {
      */
     sections?: Array<ReadBillingSectionDto>;
     total: ReadInvoiceTotalDto;
-    discount?: DiscountDto;
+    discount?: GlobalDiscountDto;
     parent?: ReadInvoiceDto | ReadAdvanceDto;
     /**
      * Advances deducted from the asset total (for V3+ assets from final invoice)
@@ -3099,7 +3114,7 @@ export type ReadEstimateDto = {
      */
     sections?: Array<ReadBillingSectionDto>;
     total: EstimateTotalDto;
-    discount?: DiscountDto;
+    discount?: GlobalDiscountDto;
     latePenalty?: LatePenaltyDto;
     lumpSumCompensation?: LumpSumCompensationDto;
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
@@ -3299,7 +3314,7 @@ export type ReadInvoiceDto = {
     sections?: Array<ReadBillingSectionDto>;
     total: ReadInvoiceTotalDto;
     reminder?: ReminderDto;
-    discount?: DiscountDto;
+    discount?: GlobalDiscountDto;
     latePenalty?: LatePenaltyDto;
     lumpSumCompensation?: BillingLumpSumCompensationDto;
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
@@ -4655,7 +4670,7 @@ export type UpdateBillingLinesDto = {
     /**
      * Optional discount to be applied to the entire billing
      */
-    discount?: DiscountDto;
+    discount?: UpdateGlobalDiscountDto;
 };
 
 export type UpdateBillingLocaleDto = {
@@ -4825,6 +4840,21 @@ export type UpdateEstimateTimelineDto = {
      * The timestamp when the estimate expired, in seconds
      */
     expiredAt: number;
+};
+
+export type UpdateGlobalDiscountDto = {
+    /**
+     * The mode of discount application, either percentage or fixed amount
+     */
+    mode: DiscountMode;
+    /**
+     * The amount for the discount (1000 for 10% or 10€)
+     */
+    amount: number;
+    /**
+     * Printed in place of the default word. Trimmed, 50 characters at most; empty means none. Absent: the stored label is kept.
+     */
+    label?: string | null;
 };
 
 export type UpdateInvoiceBankInformationDto = {
