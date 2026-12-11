@@ -845,7 +845,8 @@ export const zDismissPreferencesDto = z.object({
     TRIAL_RETRY_INVITATION: zDismissStateDto.optional(),
     NUMBERING_2027_ANNOUNCEMENT: zDismissStateDto.optional(),
     ABBY_INTELLIGENCE_ANNOUNCEMENT: zDismissStateDto.optional(),
-    CIBS_VAT_MENTION_MIGRATION: zDismissStateDto.optional()
+    CIBS_VAT_MENTION_MIGRATION: zDismissStateDto.optional(),
+    CIBS_VAT_MENTION_MULTIPLE_CHOICE: zDismissStateDto.optional()
 });
 
 export const zDisplayBillingSettingsDto = z.object({
