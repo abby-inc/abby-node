@@ -89,6 +89,11 @@ export type AdvanceItemDto = {
  */
 export type AdvanceMode = 'AMOUNT' | 'PERCENTAGE';
 
+/**
+ * ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)
+ */
+export type AdvanceNature = 'ADVANCE' | 'PROGRESS';
+
 export type AnnotateEntryDto = {
     vatId?: number;
     accountingAccountNumber?: number;
@@ -1881,6 +1886,10 @@ export type ReadAdvanceDto = {
      * Indicates if the advance includes disbursement
      */
     includeDisbursement: boolean;
+    /**
+     * ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)
+     */
+    nature?: AdvanceNature;
     canceledAt?: number;
 };
 
