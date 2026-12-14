@@ -839,6 +839,7 @@ export type DismissPreferencesDto = {
     ABBY_INTELLIGENCE_ANNOUNCEMENT?: DismissStateDto;
     CIBS_VAT_MENTION_MIGRATION?: DismissStateDto;
     CIBS_VAT_MENTION_MULTIPLE_CHOICE?: DismissStateDto;
+    TRIAL_RETRY_ENDING_NOTICE?: DismissStateDto;
 };
 
 export type DismissStateDto = {

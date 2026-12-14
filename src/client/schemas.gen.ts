@@ -2430,6 +2430,9 @@ export const DismissPreferencesDtoSchema = {
         },
         CIBS_VAT_MENTION_MULTIPLE_CHOICE: {
             $ref: '#/components/schemas/DismissStateDto'
+        },
+        TRIAL_RETRY_ENDING_NOTICE: {
+            $ref: '#/components/schemas/DismissStateDto'
         }
     }
 } as const;
