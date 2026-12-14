@@ -218,6 +218,15 @@ export const AdvanceModeSchema = {
     description: 'The mode of the advance (amount or percentage)'
 } as const;
 
+export const AdvanceNatureSchema = {
+    type: 'string',
+    enum: [
+        'ADVANCE',
+        'PROGRESS'
+    ],
+    description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)'
+} as const;
+
 export const AnnotateEntryDtoSchema = {
     type: 'object',
     properties: {
@@ -5594,6 +5603,15 @@ export const ReadAdvanceDtoSchema = {
             type: 'boolean',
             example: true,
             description: 'Indicates if the advance includes disbursement'
+        },
+        nature: {
+            example: 'ADVANCE',
+            description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/AdvanceNature'
+                }
+            ]
         },
         canceledAt: {
             type: 'number',

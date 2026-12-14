@@ -68,6 +68,13 @@ export const zAdvanceMode = z.enum(['AMOUNT', 'PERCENTAGE']).register(z.globalRe
     description: 'The mode of the advance (amount or percentage)'
 });
 
+/**
+ * ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)
+ */
+export const zAdvanceNature = z.enum(['ADVANCE', 'PROGRESS']).register(z.globalRegistry, {
+    description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)'
+});
+
 export const zAnnotateEntryDto = z.object({
     vatId: z.number().optional(),
     accountingAccountNumber: z.number().optional(),
@@ -4805,6 +4812,7 @@ export const zReadAdvanceDto = z.object({
     includeDisbursement: z.boolean().register(z.globalRegistry, {
         description: 'Indicates if the advance includes disbursement'
     }),
+    nature: zAdvanceNature.optional(),
     canceledAt: z.number().optional()
 });
 
