@@ -2977,7 +2977,8 @@ export const FinalizeRequirementNameSchema = {
         'hasPositiveAmount',
         'hasValidReminder',
         'hasValidPaymentRequestAdvanceAmount',
-        'hasNoUrssafRoundingDrift'
+        'hasNoUrssafRoundingDrift',
+        'hasSectionsPlanAccess'
     ]
 } as const;
 

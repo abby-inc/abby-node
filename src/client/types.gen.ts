@@ -987,7 +987,7 @@ export type FinalizeRequirementDto = {
     metadata?: UrssafRoundingDriftMetadataDto;
 };
 
-export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift';
+export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift' | 'hasSectionsPlanAccess';
 
 export type FlowItemDto = {
     /**
@@ -7290,6 +7290,14 @@ export type BillingControllerFinalizeV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * billing.numbering.number_already_issued. data: number, nextFreeNumber, nextFreeRank
+     */
+    409: unknown;
+    /**
+     * billing.numbering.number_too_long. data: number, max (NUMBER_MAX_LENGTH), counter
+     */
+    422: unknown;
 };
 
 export type BillingControllerFinalizeV2Responses = {
