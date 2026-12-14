@@ -966,7 +966,8 @@ export const zFinalizeRequirementName = z.enum([
     'hasPositiveAmount',
     'hasValidReminder',
     'hasValidPaymentRequestAdvanceAmount',
-    'hasNoUrssafRoundingDrift'
+    'hasNoUrssafRoundingDrift',
+    'hasSectionsPlanAccess'
 ]);
 
 export const zFlowLastEventDto = z.object({
