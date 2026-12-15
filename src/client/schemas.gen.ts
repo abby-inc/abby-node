@@ -1454,6 +1454,18 @@ export const CreateArticleImageUploadUrlDtoSchema = {
     ]
 } as const;
 
+export const CreateAssetFromInvoiceDtoSchema = {
+    type: 'object',
+    properties: {
+        prefillAtZero: {
+            type: 'boolean',
+            description: 'Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.',
+            example: true,
+            default: false
+        }
+    }
+} as const;
+
 export const CreateBillingThemeDtoSchema = {
     type: 'object',
     properties: {
@@ -2924,6 +2936,19 @@ export const FileInputDtoSchema = {
     ]
 } as const;
 
+export const FinalizeBillingDtoSchema = {
+    type: 'object',
+    properties: {
+        rank: {
+            type: 'number',
+            description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Ignored when the numbering-2027 flag is off, for a test document, an already numbered document, or a reserved rank resumed.',
+            example: 31,
+            minimum: 1,
+            maximum: 2147483647
+        }
+    }
+} as const;
+
 export const FinalizeRequirementDtoSchema = {
     type: 'object',
     properties: {
@@ -4104,6 +4129,15 @@ export const OpportunityTypeSchema = {
         'orders',
         'projects',
         'opportunities'
+    ]
+} as const;
+
+export const OptionalDateLabelSchema = {
+    type: 'string',
+    enum: [
+        'delivery',
+        'service',
+        'delivery_service'
     ]
 } as const;
 
@@ -5487,6 +5521,14 @@ export const ReadAdvanceDtoSchema = {
             type: 'number',
             example: 1619865600
         },
+        optionalDateLabel: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OptionalDateLabel'
+                }
+            ]
+        },
         compatibilityVersion: {
             example: 'V2',
             allOf: [
@@ -5930,6 +5972,14 @@ export const ReadAssetDtoSchema = {
         deliveryDate: {
             type: 'number',
             example: 1619865600
+        },
+        optionalDateLabel: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OptionalDateLabel'
+                }
+            ]
         },
         compatibilityVersion: {
             example: 'V2',
@@ -8771,6 +8821,14 @@ export const ReadEstimateDtoSchema = {
             type: 'number',
             example: 1617619200
         },
+        optionalDateLabel: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OptionalDateLabel'
+                }
+            ]
+        },
         compatibilityVersion: {
             example: 'V2',
             allOf: [
@@ -9550,6 +9608,14 @@ export const ReadInvoiceDtoSchema = {
             type: 'number',
             example: 1619865600
         },
+        optionalDateLabel: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OptionalDateLabel'
+                }
+            ]
+        },
         compatibilityVersion: {
             example: 'V2',
             allOf: [
@@ -10065,6 +10131,15 @@ export const ReadMeEInvoicingDtoSchema = {
         hasDirectoryLine: {
             type: 'boolean',
             description: 'Indique si une ligne d\'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s\'il n\'y a pas de row, si la lecture est dégradée, ou si la saga n\'a pas encore créé la ligne. L\'UUID Docoon n\'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).'
+        },
+        failureKind: {
+            nullable: true,
+            description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/RegistrationFailureKind'
+                }
+            ]
         }
     },
     required: [
@@ -10077,7 +10152,8 @@ export const ReadMeEInvoicingDtoSchema = {
         'isLegacyMandate',
         'platformTransfer',
         'missingFields',
-        'hasDirectoryLine'
+        'hasDirectoryLine',
+        'failureKind'
     ]
 } as const;
 
@@ -12212,6 +12288,14 @@ export const RegisteredTypeSchema = {
         2,
         3
     ]
+} as const;
+
+export const RegistrationFailureKindSchema = {
+    type: 'string',
+    enum: [
+        'TECHNICAL'
+    ],
+    description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.'
 } as const;
 
 export const RegistrationStatusSchema = {

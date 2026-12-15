@@ -1101,6 +1101,14 @@ export class Invoice {
     
     /**
      * Create asset from invoice
+     *
+     * Creates a draft partial asset (credit note) from the invoice. The asset copies the invoice lines: label, quantity and VAT.
+     *
+     * - **Default** (no `prefillAtZero`): the lines are prorated to the amount left to credit, the invoice remaining amount less the finalized assets.
+     * - **`prefillAtZero: true`**, first partial asset (no finalized asset credits an amount yet, a finalized 0 € asset included): every unit price is 0 and the fixed-amount discounts (lines and global, with its label) are kept but apply only once prices are set, so the asset total is 0 €. Set the prices to credit with `PATCH /v2/billing/{billingId}/lines` before finalizing, and resend the global `discount` (with its label) in that body or it is removed: finalized as is, the asset is a numbered 0 € credit note, refused while a line keeps a fixed discount.
+     * - **`prefillAtZero: true`** once a finalized asset credits an amount: ignored, the asset is prefilled at the amount left to credit.
+     *
+     * To cancel the whole invoice, call `POST /v2/billing/invoice/{invoiceId}/cancel`: it creates the full cancellation asset (`isFullCancellation`), with every line at its invoice price and the advances deducted.
      */
     public static createAssetV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCreateAssetV2Data, ThrowOnError>) {
         return (options.client ?? client).post<InvoiceControllerCreateAssetV2Responses, InvoiceControllerCreateAssetV2Errors, ThrowOnError>({
@@ -1108,7 +1116,11 @@ export class Invoice {
             responseTransformer: invoiceControllerCreateAssetV2ResponseTransformer,
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/v2/billing/invoice/{invoiceId}/asset',
-            ...options
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
@@ -1329,7 +1341,11 @@ export class Billing {
             requestValidator: async (data) => await zBillingControllerFinalizeV2Data.parseAsync(data),
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/v2/billing/{billingId}/finalize',
-            ...options
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
