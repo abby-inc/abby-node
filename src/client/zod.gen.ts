@@ -614,6 +614,12 @@ export const zCreateArticleImageUploadUrlDto = z.object({
     })
 });
 
+export const zCreateAssetFromInvoiceDto = z.object({
+    prefillAtZero: z.boolean().register(z.globalRegistry, {
+        description: 'Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.'
+    }).optional().default(false)
+});
+
 export const zCreateBillingThemeDto = z.object({
     name: z.string().register(z.globalRegistry, {
         description: 'Name of the theme'
@@ -943,6 +949,12 @@ export const zCreateEstimateByCustomerIdDto = z.object({
 
 export const zFileInputDto = z.object({
     id: z.string()
+});
+
+export const zFinalizeBillingDto = z.object({
+    rank: z.number().gte(1).lte(2147483647).register(z.globalRegistry, {
+        description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Ignored when the numbering-2027 flag is off, for a test document, an already numbered document, or a reserved rank resumed.'
+    }).optional()
 });
 
 export const zFinalizeRequirementName = z.enum([
@@ -1472,6 +1484,12 @@ export const zOpportunityType = z.enum([
     'orders',
     'projects',
     'opportunities'
+]);
+
+export const zOptionalDateLabel = z.enum([
+    'delivery',
+    'service',
+    'delivery_service'
 ]);
 
 export const zOrderDirection = z.enum(['ASC', 'DESC']);
@@ -3100,6 +3118,13 @@ export const zRegisteredType = z.union([
     z.literal(3)
 ]);
 
+/**
+ * Cause technique d'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n'est jamais exposé.
+ */
+export const zRegistrationFailureKind = z.enum(['TECHNICAL']).register(z.globalRegistry, {
+    description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.'
+});
+
 export const zRegistrationStatus = z.enum([
     'QUEUED',
     'PROCESSING',
@@ -3124,7 +3149,8 @@ export const zReadMeEInvoicingDto = z.object({
     }),
     hasDirectoryLine: z.boolean().register(z.globalRegistry, {
         description: 'Indique si une ligne d\'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s\'il n\'y a pas de row, si la lecture est dégradée, ou si la saga n\'a pas encore créé la ligne. L\'UUID Docoon n\'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).'
-    })
+    }),
+    failureKind: zRegistrationFailureKind.nullable()
 });
 
 export const zRegulationsDto = z.object({
@@ -4781,6 +4807,7 @@ export const zReadAdvanceDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -4848,6 +4875,7 @@ export const zReadAssetDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -5046,6 +5074,7 @@ export const zReadEstimateDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -5108,6 +5137,7 @@ export const zReadInvoiceDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -6119,6 +6149,8 @@ export const zInvoiceControllerUpdateInvoiceFrequencyV2Path = z.object({
     })
 });
 
+export const zInvoiceControllerCreateAssetV2Body = zCreateAssetFromInvoiceDto;
+
 export const zInvoiceControllerCreateAssetV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
         description: 'ID of the invoice to create asset from'
@@ -6182,6 +6214,8 @@ export const zBillingControllerUpdateBillingDeliveryAddressV2Path = z.object({
         description: 'ID of the billing to update'
     })
 });
+
+export const zBillingControllerFinalizeV2Body = zFinalizeBillingDto;
 
 export const zBillingControllerFinalizeV2Path = z.object({
     billingId: z.string().register(z.globalRegistry, {
@@ -6793,7 +6827,7 @@ export const zInvoiceControllerUpdateInvoiceFrequencyV2Data = z.object({
 });
 
 export const zInvoiceControllerCreateAssetV2Data = z.object({
-    body: z.never().optional(),
+    body: zInvoiceControllerCreateAssetV2Body.optional(),
     path: zInvoiceControllerCreateAssetV2Path,
     query: z.never().optional()
 });
@@ -6889,7 +6923,7 @@ export const zBillingControllerUpdateBillingDeliveryAddressV2Data = z.object({
 });
 
 export const zBillingControllerFinalizeV2Data = z.object({
-    body: z.never().optional(),
+    body: zBillingControllerFinalizeV2Body.optional(),
     path: zBillingControllerFinalizeV2Path,
     query: z.never().optional()
 });

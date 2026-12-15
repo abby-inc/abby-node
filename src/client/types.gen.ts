@@ -457,6 +457,13 @@ export type CreateArticleImageUploadUrlDto = {
     size: number;
 };
 
+export type CreateAssetFromInvoiceDto = {
+    /**
+     * Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.
+     */
+    prefillAtZero?: boolean;
+};
+
 export type CreateBillingThemeDto = {
     /**
      * Name of the theme
@@ -978,6 +985,13 @@ export type FileInputDto = {
     id: string;
 };
 
+export type FinalizeBillingDto = {
+    /**
+     * Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Ignored when the numbering-2027 flag is off, for a test document, an already numbered document, or a reserved rank resumed.
+     */
+    rank?: number;
+};
+
 export type FinalizeRequirementDto = {
     name: FinalizeRequirementName;
     message: string;
@@ -1408,6 +1422,8 @@ export type OpportunityDto = {
 export type OpportunityOrderBy = 'createdAt';
 
 export type OpportunityType = 'orders' | 'projects' | 'opportunities';
+
+export type OptionalDateLabel = 'delivery' | 'service' | 'delivery_service';
 
 export type OrderDirection = 'ASC' | 'DESC';
 
@@ -1851,6 +1867,7 @@ export type ReadAdvanceDto = {
     createdAt: number;
     updatedAt: number;
     deliveryDate?: number;
+    optionalDateLabel?: OptionalDateLabel | null;
     compatibilityVersion: BillingCompatibilityVersion;
     isDeletable: boolean;
     displayDeliveryAddress: boolean;
@@ -2015,6 +2032,7 @@ export type ReadAssetDto = {
     createdAt: number;
     updatedAt: number;
     deliveryDate?: number;
+    optionalDateLabel?: OptionalDateLabel | null;
     compatibilityVersion: BillingCompatibilityVersion;
     isDeletable: boolean;
     displayDeliveryAddress: boolean;
@@ -3106,6 +3124,7 @@ export type ReadEstimateDto = {
     createdAt: number;
     updatedAt: number;
     deliveryDate?: number;
+    optionalDateLabel?: OptionalDateLabel | null;
     compatibilityVersion: BillingCompatibilityVersion;
     isDeletable: boolean;
     displayDeliveryAddress: boolean;
@@ -3302,6 +3321,7 @@ export type ReadInvoiceDto = {
     createdAt: number;
     updatedAt: number;
     deliveryDate?: number;
+    optionalDateLabel?: OptionalDateLabel | null;
     compatibilityVersion: BillingCompatibilityVersion;
     isDeletable: boolean;
     displayDeliveryAddress: boolean;
@@ -3458,6 +3478,10 @@ export type ReadMeEInvoicingDto = {
      * Indique si une ligne d'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s'il n'y a pas de row, si la lecture est dégradée, ou si la saga n'a pas encore créé la ligne. L'UUID Docoon n'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).
      */
     hasDirectoryLine: boolean;
+    /**
+     * Cause technique d'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n'est jamais exposé.
+     */
+    failureKind: RegistrationFailureKind | null;
 };
 
 export type ReadMePlatformTransferDto = {
@@ -4289,6 +4313,11 @@ export type Recurrence = 1 | 2 | 3;
 export type RegisterType = 'RCS' | 'RNE' | 'RSAC' | 'RNA';
 
 export type RegisteredType = 1 | 2 | 3;
+
+/**
+ * Cause technique d'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n'est jamais exposé.
+ */
+export type RegistrationFailureKind = 'TECHNICAL';
 
 export type RegistrationStatus = 'QUEUED' | 'PROCESSING' | 'SUBMITTED' | 'FAILED' | 'AWAITING_SIE';
 
@@ -6413,6 +6442,10 @@ export type InvoiceControllerFinalizeInvoiceV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * data.code billing.numbering.not_confirmed: numbering not verified yet, invoice format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, invoice format not compliant.
+     */
+    422: unknown;
 };
 
 export type InvoiceControllerFinalizeInvoiceV2Responses = {
@@ -6725,7 +6758,7 @@ export type InvoiceControllerUpdateInvoiceFrequencyV2Responses = {
 export type InvoiceControllerUpdateInvoiceFrequencyV2Response = InvoiceControllerUpdateInvoiceFrequencyV2Responses[keyof InvoiceControllerUpdateInvoiceFrequencyV2Responses];
 
 export type InvoiceControllerCreateAssetV2Data = {
-    body?: never;
+    body?: CreateAssetFromInvoiceDto;
     path: {
         /**
          * ID of the invoice to create asset from
@@ -7270,7 +7303,7 @@ export type BillingControllerUpdateBillingDeliveryAddressV2Responses = {
 export type BillingControllerUpdateBillingDeliveryAddressV2Response = BillingControllerUpdateBillingDeliveryAddressV2Responses[keyof BillingControllerUpdateBillingDeliveryAddressV2Responses];
 
 export type BillingControllerFinalizeV2Data = {
-    body?: never;
+    body?: FinalizeBillingDto;
     path: {
         /**
          * ID of the billing to finalize
@@ -7282,6 +7315,10 @@ export type BillingControllerFinalizeV2Data = {
 };
 
 export type BillingControllerFinalizeV2Errors = {
+    /**
+     * rank is not an integer between 1 and 2^31 - 1
+     */
+    400: unknown;
     /**
      * Unauthorized
      */
@@ -7295,7 +7332,7 @@ export type BillingControllerFinalizeV2Errors = {
      */
     409: unknown;
     /**
-     * billing.numbering.number_too_long. data: number, max (NUMBER_MAX_LENGTH), counter
+     * data.code billing.numbering.not_confirmed: numbering not verified yet, type format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, type format not compliant. data.code billing.numbering.number_too_long. data: number, max (NUMBER_MAX_LENGTH), counter. data.code billing.numbering.rank_out_of_bounds. data: rank, min (next counter rank), max (next free rank)
      */
     422: unknown;
 };
