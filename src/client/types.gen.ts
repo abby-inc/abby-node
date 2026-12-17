@@ -847,6 +847,7 @@ export type DismissPreferencesDto = {
     CIBS_VAT_MENTION_MIGRATION?: DismissStateDto;
     CIBS_VAT_MENTION_MULTIPLE_CHOICE?: DismissStateDto;
     TRIAL_RETRY_ENDING_NOTICE?: DismissStateDto;
+    TRIAL_ENDED_NOTICE?: DismissStateDto;
 };
 
 export type DismissStateDto = {
@@ -1174,8 +1175,6 @@ export type GlobalDiscountDto = {
 export type ImpositionType = 1 | 2;
 
 export type IncomeBookGroupedPersonalService = 'GROUPED_PERSONAL_SERVICE';
-
-export type IncomeBookPersonalServiceActivity = 'GARDE_ENFANT_HANDICAPE' | 'ACCOMPAGNEMENT_ENFANT_HANDICAPE' | 'AIDE_HUMAINE' | 'CONDUITE_VEHICULE_PERSONNEL' | 'AIDE_AU_DEPLACEMENT' | 'ENTRETIEN_DE_LA_MAISON' | 'JARDINAGE' | 'BRICOLAGE' | 'GARDE_ENFANT_PLUS_DE_6_ANS' | 'SOUTIEN_SCOLAIRE_COURS_A_DOMICILE' | 'SOIN_ESTHETIQUE_A_DOMICILE' | 'PREPARATION_REPAS_A_DOMICILE' | 'LIVRAISON_REPAS_A_DOMICILE' | 'COLLECTE_ET_LIVRAISON_DE_LINGE_REPASSE' | 'LIVRAISON_COURSES_A_DOMICILE' | 'ASSISTANCE_INFORMATIQUE' | 'SOINS_ET_PROMENADES_ANIMAUX_DE_COMPAGNIE_POUR_PERSONNES_DEPENDANTES' | 'MAINTENANCE_ENTRETIEN_ET_VIGILANCE_DE_LA_RESIDENCE_PRINCIPALE' | 'ASSISTANCE_ADMINISTRATIVE' | 'ACCOMPAGNEMENT_ENFANT_PLUS_DE_6_ANS' | 'TELEASSISTANCE' | 'INTERPRETE_LANGUE_DES_SIGNES' | 'CONDUITE_VEHICULE_PERSONNEL_EN_CAS_INVALIDITE_TEMPORAIRE' | 'ACCOMPAGNEMENT_DEPLACEMENTS_EN_DEHORS_DU_DOMICILE' | 'ASSISTANCE_PERSONNES_TEMPORAIREMENT_DEPENDANTES_A_DOMICILE' | 'COORDINATION_ET_GESTION' | 'DIVERS_NON_ELIGIBLE' | 'MANUALLY_ADDED';
 
 export type IncomeBookVatMention = 'not_subject' | 'second_hand_good' | 'art_object' | 'collection_antique' | 'travel_agency' | 'vat_not_applicable' | 'vat_not_applicable_2' | 'vat_exemption' | 'vat_exemption_eu_sale' | 'vat_exemption_eu_service' | 'vat_construction' | 'vat_psychologist' | 'vat_psychologist_2' | 'vat_reverse_charge' | 'vat_reverse_charge_2' | 'vat_reverse_charge_3' | 'vat_reverse_charge_4' | 'vat_reduced_rate' | 'vat_reduced_rate_2' | 'vat_article_261c_cgi' | 'vat_exemption_294_cgi' | 'cibs_franchise_in_base' | 'cibs_health_regulated_professions' | 'cibs_health_therapists' | 'cibs_health_medical_biology' | 'cibs_health_dental_prostheses' | 'cibs_education_private_lessons' | 'cibs_education_continuing_training' | 'cibs_education_training_related' | 'cibs_education_apprenticeship' | 'cibs_education_school' | 'cibs_education_university' | 'cibs_education_agricultural' | 'cibs_education_related_services' | 'cibs_finance_insurance' | 'cibs_finance_credit' | 'cibs_finance_credit_brokerage' | 'cibs_finance_guarantees' | 'cibs_finance_payments' | 'cibs_finance_currencies' | 'cibs_finance_securities' | 'cibs_finance_fund_management' | 'cibs_finance_gold' | 'cibs_finance_stamps' | 'cibs_international_service_outside_france' | 'cibs_international_intangible_service_outside_eu' | 'cibs_international_eu_goods_delivery' | 'cibs_international_export' | 'cibs_international_drom_delivery' | 'cibs_margin_second_hand_good' | 'cibs_margin_art_object' | 'cibs_margin_collection_antique' | 'cibs_margin_travel_agency' | 'cibs_reverse_charge_eu_service' | 'cibs_reverse_charge_eu_service_directive' | 'cibs_reverse_charge_construction' | 'cibs_reduced_rate_housing_works' | 'cibs_reduced_rate_home_help';
 
@@ -2144,6 +2143,10 @@ export type ReadBillingCollectionItemDto = {
     convertedAmounts?: ConvertedAmountsCollectionItemDto;
     remainingReconciliateAmount?: number;
     hasAssociatedTransaction?: boolean;
+    /**
+     * Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)
+     */
+    numberingBlocked?: boolean;
     compatibilityVersion: BillingCompatibilityVersion;
     createdAt: number;
     updatedAt: number;
@@ -3199,32 +3202,6 @@ export type ReadIncomeBookCollectionDto = {
     countWithoutFilters?: number;
 };
 
-export type ReadIncomeBookEntryDto = {
-    _id: string;
-    billing?: {
-        [key: string]: unknown;
-    };
-    transactionIds?: Array<string>;
-    paidAt: Date;
-    reference?: string | null;
-    productType?: LegacyProductType | null;
-    priceWithoutTax?: number | null;
-    priceTotalTax?: number | null;
-    vatId?: number | null;
-    vatAmount?: number | null;
-    vatMention?: IncomeBookVatMention | null;
-    paymentMethodUsed?: ReadIncomeBookPaymentMethodDto | null;
-    client?: string | null;
-    file?: ReadIncomeBookFileDto | null;
-    personalServiceActivity?: IncomeBookPersonalServiceActivity | null;
-    isImported?: boolean | null;
-    isTaxIncluded?: boolean | null;
-    transactionId?: string | null;
-    billingObject?: {
-        [key: string]: unknown;
-    } | null;
-};
-
 export type ReadIncomeBookFileDto = {
     id: string;
     url?: string;
@@ -3361,6 +3338,10 @@ export type ReadInvoiceDto = {
      * Indicates if the customer has an associated transaction
      */
     hasAssociatedTransaction: boolean;
+    /**
+     * Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)
+     */
+    numberingBlocked?: boolean;
     includeDiscountDisbursement: boolean;
     expiredAt?: number;
     canceledAt?: number;
@@ -3454,6 +3435,7 @@ export type ReadMeEInvoicingDto = {
      * Miroir en base de la date d'effet de la ligne d'annuaire chez Docoon, au format `YYYY-MM-DD` (Docoon impose J+1 minimum). Date nue et non un timestamp, pour qu'aucune heure ne réintroduise un décalage de fuseau. **Pas une date d'origine** : la relance d'une ligne en erreur la recalcule à J+1 et la repersiste, donc elle avance dans le temps. Pour une date de demande stable, c'est `directoryLineCreatedAt` — exposé par `GET /v2/e-invoicing/directory-line/status`, mais cet endpoint interroge Docoon en direct (à ne pas appeler au boot) et le champ est absent sur un `PENDING` synthétique. `null` signifie « aucune date d'effet lisible ici » — soit aucune en base, soit lecture indisponible (cf. la description du bloc `eInvoicing`). Ce n'est pas un indicateur de progression, et selon l'état de l'inscription le champ peut se remplir seul, ne se remplir qu'après une action admin, ou ne jamais se remplir. Pour l'avancement, lire `directoryLineStatus` ici et `GET /v2/e-invoicing/registration` pour l'état de la saga — ne pas construire d'état d'attente sur ce `null`.
      */
     dateFrom: string | null;
+    dateTo?: string | null;
     /**
      * The status of the PDP mandate
      */
@@ -3467,7 +3449,7 @@ export type ReadMeEInvoicingDto = {
      */
     isLegacyMandate: boolean;
     /**
-     * Transfert de portabilité sortant en cours (le client rejoint Abby). Non-null uniquement si la ligne d'annuaire est `SUSPENDED`, le dossier PA Hub est `OUTBOUND` et un `request_id` est persisté. `null` dans tous les autres cas (pas de dossier, dossier entrant, ligne non suspendue, lecture indisponible) — jamais une erreur HTTP.
+     * Transfert de portabilité sortant en cours (le client rejoint Abby). Source prioritaire : l'état du transfert d'une arrivée écrit par l'outil de portabilité (`IN_PROGRESS` → `REQUESTED`, `DONE` → `ACCEPTED`, `FAILED` → `REFUSED`) ; `externalRef` porte alors l'identifiant de la demande, `previousPlatformName` et `requestedEffectiveDate` valent `null`. Sinon, non-null uniquement si la ligne d'annuaire est `SUSPENDED`, le dossier PA Hub est `OUTBOUND` et un `request_id` est persisté. `null` dans tous les autres cas (pas de dossier, dossier entrant, ligne non suspendue, lecture indisponible) — jamais une erreur HTTP.
      */
     platformTransfer: ReadMePlatformTransferDto | null;
     /**
@@ -3482,6 +3464,10 @@ export type ReadMeEInvoicingDto = {
      * Cause technique d'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n'est jamais exposé.
      */
     failureKind: RegistrationFailureKind | null;
+    /**
+     * Vrai quand une demande d'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.
+     */
+    paArrivalConfirmationPending?: boolean;
 };
 
 export type ReadMePlatformTransferDto = {
@@ -4547,9 +4533,9 @@ export type UpdateAdvanceGeneralInformationsDto = {
 
 export type UpdateAdvanceTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds
+     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
      */
-    emittedAt: number;
+    emittedAt?: number;
     /**
      * The payment delay for the invoice
      */
@@ -4600,9 +4586,9 @@ export type UpdateAssetGeneralInformationsDto = {
 
 export type UpdateAssetTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds
+     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
      */
-    emittedAt: number;
+    emittedAt?: number;
     /**
      * The payment delay for the invoice
      */
@@ -4861,9 +4847,9 @@ export type UpdateEstimateGeneralInformationsDto = {
 
 export type UpdateEstimateTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds
+     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
      */
-    emittedAt: number;
+    emittedAt?: number;
     /**
      * The payment delay for the invoice
      */
@@ -4970,9 +4956,9 @@ export type UpdateInvoicePaymentRequestDto = {
 
 export type UpdateInvoiceTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds
+     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
      */
-    emittedAt: number;
+    emittedAt?: number;
     /**
      * The payment delay for the invoice
      */
@@ -5406,21 +5392,6 @@ export type IncomeBookControllerDeletePurchaseIncomeBookItemData = {
 export type IncomeBookControllerDeletePurchaseIncomeBookItemResponses = {
     200: unknown;
 };
-
-export type IncomeBookControllerGetIncomeBookItemByIdData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/incomeBook/{id}';
-};
-
-export type IncomeBookControllerGetIncomeBookItemByIdResponses = {
-    200: ReadIncomeBookEntryDto;
-};
-
-export type IncomeBookControllerGetIncomeBookItemByIdResponse = IncomeBookControllerGetIncomeBookItemByIdResponses[keyof IncomeBookControllerGetIncomeBookItemByIdResponses];
 
 export type OpportunityControllerCreateOpportunityData = {
     body: LegacyCreateOpportunityDto;
@@ -6846,6 +6817,10 @@ export type BillingsControllerGetBillingsV2Data = {
         onlyReminderActive?: boolean;
         onlyOnlineSignature?: boolean;
         onlyOnlinePayment?: boolean;
+        /**
+         * Only the recurring drafts whose auto-finalization the numbering refused (T-8395)
+         */
+        onlyNumberingBlocked?: boolean;
     };
     url: '/v2/billings';
 };
@@ -6882,6 +6857,10 @@ export type BillingsControllerGetBillingStatisticsV2Data = {
         onlyReminderActive?: boolean;
         onlyOnlineSignature?: boolean;
         onlyOnlinePayment?: boolean;
+        /**
+         * Only the recurring drafts whose auto-finalization the numbering refused (T-8395)
+         */
+        onlyNumberingBlocked?: boolean;
     };
     url: '/v2/billings/statistics';
 };
