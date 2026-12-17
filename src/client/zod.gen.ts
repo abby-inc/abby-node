@@ -860,7 +860,8 @@ export const zDismissPreferencesDto = z.object({
     ABBY_INTELLIGENCE_ANNOUNCEMENT: zDismissStateDto.optional(),
     CIBS_VAT_MENTION_MIGRATION: zDismissStateDto.optional(),
     CIBS_VAT_MENTION_MULTIPLE_CHOICE: zDismissStateDto.optional(),
-    TRIAL_RETRY_ENDING_NOTICE: zDismissStateDto.optional()
+    TRIAL_RETRY_ENDING_NOTICE: zDismissStateDto.optional(),
+    TRIAL_ENDED_NOTICE: zDismissStateDto.optional()
 });
 
 export const zDisplayBillingSettingsDto = z.object({
@@ -1128,37 +1129,6 @@ export const zGlobalDiscountDto = z.object({
 export const zImpositionType = z.union([z.literal(1), z.literal(2)]);
 
 export const zIncomeBookGroupedPersonalService = z.enum(['GROUPED_PERSONAL_SERVICE']);
-
-export const zIncomeBookPersonalServiceActivity = z.enum([
-    'GARDE_ENFANT_HANDICAPE',
-    'ACCOMPAGNEMENT_ENFANT_HANDICAPE',
-    'AIDE_HUMAINE',
-    'CONDUITE_VEHICULE_PERSONNEL',
-    'AIDE_AU_DEPLACEMENT',
-    'ENTRETIEN_DE_LA_MAISON',
-    'JARDINAGE',
-    'BRICOLAGE',
-    'GARDE_ENFANT_PLUS_DE_6_ANS',
-    'SOUTIEN_SCOLAIRE_COURS_A_DOMICILE',
-    'SOIN_ESTHETIQUE_A_DOMICILE',
-    'PREPARATION_REPAS_A_DOMICILE',
-    'LIVRAISON_REPAS_A_DOMICILE',
-    'COLLECTE_ET_LIVRAISON_DE_LINGE_REPASSE',
-    'LIVRAISON_COURSES_A_DOMICILE',
-    'ASSISTANCE_INFORMATIQUE',
-    'SOINS_ET_PROMENADES_ANIMAUX_DE_COMPAGNIE_POUR_PERSONNES_DEPENDANTES',
-    'MAINTENANCE_ENTRETIEN_ET_VIGILANCE_DE_LA_RESIDENCE_PRINCIPALE',
-    'ASSISTANCE_ADMINISTRATIVE',
-    'ACCOMPAGNEMENT_ENFANT_PLUS_DE_6_ANS',
-    'TELEASSISTANCE',
-    'INTERPRETE_LANGUE_DES_SIGNES',
-    'CONDUITE_VEHICULE_PERSONNEL_EN_CAS_INVALIDITE_TEMPORAIRE',
-    'ACCOMPAGNEMENT_DEPLACEMENTS_EN_DEHORS_DU_DOMICILE',
-    'ASSISTANCE_PERSONNES_TEMPORAIREMENT_DEPENDANTES_A_DOMICILE',
-    'COORDINATION_ET_GESTION',
-    'DIVERS_NON_ELIGIBLE',
-    'MANUALLY_ADDED'
-]);
 
 export const zIncomeBookVatMention = z.enum([
     'not_subject',
@@ -2504,28 +2474,6 @@ export const zReadIncomeBookPaymentMethodDto = z.object({
     other: z.string().nullish()
 });
 
-export const zReadIncomeBookEntryDto = z.object({
-    _id: z.string(),
-    billing: z.record(z.string(), z.unknown()).optional(),
-    transactionIds: z.array(z.string()).optional(),
-    paidAt: z.iso.datetime({ offset: true }),
-    reference: z.string().nullish(),
-    productType: zLegacyProductType.nullish(),
-    priceWithoutTax: z.number().nullish(),
-    priceTotalTax: z.number().nullish(),
-    vatId: z.number().nullish(),
-    vatAmount: z.number().nullish(),
-    vatMention: zIncomeBookVatMention.nullish(),
-    paymentMethodUsed: zReadIncomeBookPaymentMethodDto.nullish(),
-    client: z.string().nullish(),
-    file: zReadIncomeBookFileDto.nullish(),
-    personalServiceActivity: zIncomeBookPersonalServiceActivity.nullish(),
-    isImported: z.boolean().nullish(),
-    isTaxIncluded: z.boolean().nullish(),
-    transactionId: z.string().nullish(),
-    billingObject: z.record(z.string(), z.unknown()).nullish()
-});
-
 export const zReadIncomeBookListEntryDto = z.object({
     _id: z.string(),
     billing: z.record(z.string(), z.unknown()).optional(),
@@ -3138,6 +3086,7 @@ export const zReadMeEInvoicingDto = z.object({
     registrationStatus: zRegistrationStatus.nullable(),
     revokedAt: z.iso.datetime({ offset: true }).nullable(),
     dateFrom: z.string().nullable(),
+    dateTo: z.string().nullish(),
     mandatStatus: zPdpMandateStatus.nullable(),
     addressingIdentifier: z.string().nullable(),
     isLegacyMandate: z.boolean().register(z.globalRegistry, {
@@ -3150,7 +3099,10 @@ export const zReadMeEInvoicingDto = z.object({
     hasDirectoryLine: z.boolean().register(z.globalRegistry, {
         description: 'Indique si une ligne d\'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s\'il n\'y a pas de row, si la lecture est dégradée, ou si la saga n\'a pas encore créé la ligne. L\'UUID Docoon n\'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).'
     }),
-    failureKind: zRegistrationFailureKind.nullable()
+    failureKind: zRegistrationFailureKind.nullable(),
+    paArrivalConfirmationPending: z.boolean().register(z.globalRegistry, {
+        description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
+    }).optional()
 });
 
 export const zRegulationsDto = z.object({
@@ -3688,8 +3640,8 @@ export const zUpdateAdvanceGeneralInformationsDto = z.object({
 
 export const zUpdateAdvanceTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -3724,8 +3676,8 @@ export const zUpdateAssetGeneralInformationsDto = z.object({
 
 export const zUpdateAssetTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -3914,8 +3866,8 @@ export const zUpdateEstimateGeneralInformationsDto = z.object({
 
 export const zUpdateEstimateTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -3990,8 +3942,8 @@ export const zUpdateInvoicePaymentRequestDto = z.object({
 
 export const zUpdateInvoiceTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -4198,6 +4150,9 @@ export const zReadBillingCollectionItemDto = z.object({
     convertedAmounts: zConvertedAmountsCollectionItemDto.optional(),
     remainingReconciliateAmount: z.number().optional(),
     hasAssociatedTransaction: z.boolean().optional(),
+    numberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+    }).optional(),
     compatibilityVersion: zBillingCompatibilityVersion,
     createdAt: z.number(),
     updatedAt: z.number(),
@@ -5173,6 +5128,9 @@ export const zReadInvoiceDto = z.object({
     hasAssociatedTransaction: z.boolean().register(z.globalRegistry, {
         description: 'Indicates if the customer has an associated transaction'
     }),
+    numberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+    }).optional(),
     includeDiscountDisbursement: z.boolean(),
     expiredAt: z.number().optional(),
     canceledAt: z.number().optional()
@@ -5344,10 +5302,6 @@ export const zIncomeBookControllerDeletePurchaseIncomeBookItemPath = z.object({
     id: z.string()
 });
 
-export const zIncomeBookControllerGetIncomeBookItemByIdPath = z.object({
-    id: z.string()
-});
-
 export const zOpportunityControllerDeleteOpportunityPath = z.object({
     id: z.string()
 });
@@ -5437,7 +5391,10 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
     rangeType: zBillingRangeType.optional(),
     onlyReminderActive: z.boolean().optional(),
     onlyOnlineSignature: z.boolean().optional(),
-    onlyOnlinePayment: z.boolean().optional()
+    onlyOnlinePayment: z.boolean().optional(),
+    onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Only the recurring drafts whose auto-finalization the numbering refused (T-8395)'
+    }).optional()
 });
 
 export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
@@ -5458,7 +5415,10 @@ export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
     rangeType: zBillingRangeType.optional(),
     onlyReminderActive: z.boolean().optional(),
     onlyOnlineSignature: z.boolean().optional(),
-    onlyOnlinePayment: z.boolean().optional()
+    onlyOnlinePayment: z.boolean().optional(),
+    onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Only the recurring drafts whose auto-finalization the numbering refused (T-8395)'
+    }).optional()
 });
 
 export const zBillingControllerDownloadPdfV2Path = z.object({
@@ -6421,12 +6381,6 @@ export const zIncomeBookControllerGetStatisticsData = z.object({
 export const zIncomeBookControllerDeletePurchaseIncomeBookItemData = z.object({
     body: z.never().optional(),
     path: zIncomeBookControllerDeletePurchaseIncomeBookItemPath,
-    query: z.never().optional()
-});
-
-export const zIncomeBookControllerGetIncomeBookItemByIdData = z.object({
-    body: z.never().optional(),
-    path: zIncomeBookControllerGetIncomeBookItemByIdPath,
     query: z.never().optional()
 });
 

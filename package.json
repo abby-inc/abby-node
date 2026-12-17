@@ -1,7 +1,7 @@
 {
   "name": "@abby-inc/node",
-  "version": "3.22.0",
-  "apiVersion": "1.130.0+7d28f61a545f",
+  "version": "3.23.0",
+  "apiVersion": "1.130.0+a81fa96f04cd",
   "type": "module",
   "description": "Node.js, Bun, and Deno library for the Abby API",
   "author": "Abby <contact@abby.fr>",

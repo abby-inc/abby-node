@@ -2445,6 +2445,9 @@ export const DismissPreferencesDtoSchema = {
         },
         TRIAL_RETRY_ENDING_NOTICE: {
             $ref: '#/components/schemas/DismissStateDto'
+        },
+        TRIAL_ENDED_NOTICE: {
+            $ref: '#/components/schemas/DismissStateDto'
         }
     }
 } as const;
@@ -3331,40 +3334,6 @@ export const IncomeBookGroupedPersonalServiceSchema = {
     type: 'string',
     enum: [
         'GROUPED_PERSONAL_SERVICE'
-    ]
-} as const;
-
-export const IncomeBookPersonalServiceActivitySchema = {
-    type: 'string',
-    enum: [
-        'GARDE_ENFANT_HANDICAPE',
-        'ACCOMPAGNEMENT_ENFANT_HANDICAPE',
-        'AIDE_HUMAINE',
-        'CONDUITE_VEHICULE_PERSONNEL',
-        'AIDE_AU_DEPLACEMENT',
-        'ENTRETIEN_DE_LA_MAISON',
-        'JARDINAGE',
-        'BRICOLAGE',
-        'GARDE_ENFANT_PLUS_DE_6_ANS',
-        'SOUTIEN_SCOLAIRE_COURS_A_DOMICILE',
-        'SOIN_ESTHETIQUE_A_DOMICILE',
-        'PREPARATION_REPAS_A_DOMICILE',
-        'LIVRAISON_REPAS_A_DOMICILE',
-        'COLLECTE_ET_LIVRAISON_DE_LINGE_REPASSE',
-        'LIVRAISON_COURSES_A_DOMICILE',
-        'ASSISTANCE_INFORMATIQUE',
-        'SOINS_ET_PROMENADES_ANIMAUX_DE_COMPAGNIE_POUR_PERSONNES_DEPENDANTES',
-        'MAINTENANCE_ENTRETIEN_ET_VIGILANCE_DE_LA_RESIDENCE_PRINCIPALE',
-        'ASSISTANCE_ADMINISTRATIVE',
-        'ACCOMPAGNEMENT_ENFANT_PLUS_DE_6_ANS',
-        'TELEASSISTANCE',
-        'INTERPRETE_LANGUE_DES_SIGNES',
-        'CONDUITE_VEHICULE_PERSONNEL_EN_CAS_INVALIDITE_TEMPORAIRE',
-        'ACCOMPAGNEMENT_DEPLACEMENTS_EN_DEHORS_DU_DOMICILE',
-        'ASSISTANCE_PERSONNES_TEMPORAIREMENT_DEPENDANTES_A_DOMICILE',
-        'COORDINATION_ET_GESTION',
-        'DIVERS_NON_ELIGIBLE',
-        'MANUALLY_ADDED'
     ]
 } as const;
 
@@ -6395,6 +6364,10 @@ export const ReadBillingCollectionItemDtoSchema = {
         hasAssociatedTransaction: {
             type: 'boolean'
         },
+        numberingBlocked: {
+            type: 'boolean',
+            description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+        },
         compatibilityVersion: {
             allOf: [
                 {
@@ -9136,114 +9109,6 @@ export const ReadIncomeBookCollectionDtoSchema = {
     ]
 } as const;
 
-export const ReadIncomeBookEntryDtoSchema = {
-    type: 'object',
-    properties: {
-        _id: {
-            type: 'string'
-        },
-        billing: {
-            type: 'object'
-        },
-        transactionIds: {
-            type: 'array',
-            items: {
-                type: 'string'
-            }
-        },
-        paidAt: {
-            format: 'date-time',
-            type: 'string'
-        },
-        reference: {
-            type: 'string',
-            nullable: true
-        },
-        productType: {
-            nullable: true,
-            allOf: [
-                {
-                    $ref: '#/components/schemas/LegacyProductType'
-                }
-            ]
-        },
-        priceWithoutTax: {
-            type: 'number',
-            nullable: true
-        },
-        priceTotalTax: {
-            type: 'number',
-            nullable: true
-        },
-        vatId: {
-            type: 'number',
-            nullable: true
-        },
-        vatAmount: {
-            type: 'number',
-            nullable: true
-        },
-        vatMention: {
-            nullable: true,
-            allOf: [
-                {
-                    $ref: '#/components/schemas/IncomeBookVatMention'
-                }
-            ]
-        },
-        paymentMethodUsed: {
-            nullable: true,
-            type: 'object',
-            allOf: [
-                {
-                    $ref: '#/components/schemas/ReadIncomeBookPaymentMethodDto'
-                }
-            ]
-        },
-        client: {
-            type: 'string',
-            nullable: true
-        },
-        file: {
-            nullable: true,
-            type: 'object',
-            allOf: [
-                {
-                    $ref: '#/components/schemas/ReadIncomeBookFileDto'
-                }
-            ]
-        },
-        personalServiceActivity: {
-            nullable: true,
-            allOf: [
-                {
-                    $ref: '#/components/schemas/IncomeBookPersonalServiceActivity'
-                }
-            ]
-        },
-        isImported: {
-            type: 'boolean',
-            nullable: true
-        },
-        isTaxIncluded: {
-            type: 'boolean',
-            nullable: true
-        },
-        transactionId: {
-            type: 'string',
-            nullable: true
-        },
-        billingObject: {
-            type: 'object',
-            nullable: true
-        }
-    },
-    required: [
-        '_id',
-        'paidAt'
-    ]
-} as const;
-
 export const ReadIncomeBookFileDtoSchema = {
     type: 'object',
     properties: {
@@ -9744,6 +9609,10 @@ export const ReadInvoiceDtoSchema = {
             example: false,
             description: 'Indicates if the customer has an associated transaction'
         },
+        numberingBlocked: {
+            type: 'boolean',
+            description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+        },
         includeDiscountDisbursement: {
             type: 'boolean',
             example: true
@@ -10093,6 +9962,10 @@ export const ReadMeEInvoicingDtoSchema = {
             example: '2026-09-01',
             description: 'Miroir en base de la date d\'effet de la ligne d\'annuaire chez Docoon, au format `YYYY-MM-DD` (Docoon impose J+1 minimum). Date nue et non un timestamp, pour qu\'aucune heure ne réintroduise un décalage de fuseau. **Pas une date d\'origine** : la relance d\'une ligne en erreur la recalcule à J+1 et la repersiste, donc elle avance dans le temps. Pour une date de demande stable, c\'est `directoryLineCreatedAt` — exposé par `GET /v2/e-invoicing/directory-line/status`, mais cet endpoint interroge Docoon en direct (à ne pas appeler au boot) et le champ est absent sur un `PENDING` synthétique. `null` signifie « aucune date d\'effet lisible ici » — soit aucune en base, soit lecture indisponible (cf. la description du bloc `eInvoicing`). Ce n\'est pas un indicateur de progression, et selon l\'état de l\'inscription le champ peut se remplir seul, ne se remplir qu\'après une action admin, ou ne jamais se remplir. Pour l\'avancement, lire `directoryLineStatus` ici et `GET /v2/e-invoicing/registration` pour l\'état de la saga — ne pas construire d\'état d\'attente sur ce `null`.'
         },
+        dateTo: {
+            type: 'string',
+            nullable: true
+        },
         mandatStatus: {
             nullable: true,
             description: 'The status of the PDP mandate',
@@ -10113,7 +9986,7 @@ export const ReadMeEInvoicingDtoSchema = {
         },
         platformTransfer: {
             nullable: true,
-            description: 'Transfert de portabilité sortant en cours (le client rejoint Abby). Non-null uniquement si la ligne d\'annuaire est `SUSPENDED`, le dossier PA Hub est `OUTBOUND` et un `request_id` est persisté. `null` dans tous les autres cas (pas de dossier, dossier entrant, ligne non suspendue, lecture indisponible) — jamais une erreur HTTP.',
+            description: 'Transfert de portabilité sortant en cours (le client rejoint Abby). Source prioritaire : l\'état du transfert d\'une arrivée écrit par l\'outil de portabilité (`IN_PROGRESS` → `REQUESTED`, `DONE` → `ACCEPTED`, `FAILED` → `REFUSED`) ; `externalRef` porte alors l\'identifiant de la demande, `previousPlatformName` et `requestedEffectiveDate` valent `null`. Sinon, non-null uniquement si la ligne d\'annuaire est `SUSPENDED`, le dossier PA Hub est `OUTBOUND` et un `request_id` est persisté. `null` dans tous les autres cas (pas de dossier, dossier entrant, ligne non suspendue, lecture indisponible) — jamais une erreur HTTP.',
             type: 'object',
             allOf: [
                 {
@@ -10140,6 +10013,10 @@ export const ReadMeEInvoicingDtoSchema = {
                     $ref: '#/components/schemas/RegistrationFailureKind'
                 }
             ]
+        },
+        paArrivalConfirmationPending: {
+            type: 'boolean',
+            description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
         }
     },
     required: [
@@ -12948,7 +12825,7 @@ export const UpdateAdvanceTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds',
+            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
@@ -12979,7 +12856,6 @@ export const UpdateAdvanceTimelineDtoSchema = {
         }
     },
     required: [
-        'emittedAt',
         'paymentDelay'
     ]
 } as const;
@@ -13068,7 +12944,7 @@ export const UpdateAssetTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds',
+            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
@@ -13099,7 +12975,6 @@ export const UpdateAssetTimelineDtoSchema = {
         }
     },
     required: [
-        'emittedAt',
         'paymentDelay'
     ]
 } as const;
@@ -13717,7 +13592,7 @@ export const UpdateEstimateTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds',
+            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
@@ -13755,7 +13630,6 @@ export const UpdateEstimateTimelineDtoSchema = {
         }
     },
     required: [
-        'emittedAt',
         'paymentDelay',
         'expiredAt'
     ]
@@ -13998,7 +13872,7 @@ export const UpdateInvoiceTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds',
+            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
@@ -14029,7 +13903,6 @@ export const UpdateInvoiceTimelineDtoSchema = {
         }
     },
     required: [
-        'emittedAt',
         'paymentDelay'
     ]
 } as const;
