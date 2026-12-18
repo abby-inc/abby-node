@@ -977,6 +977,7 @@ export const zFinalizeRequirementName = z.enum([
     'hasValidEmittedAt',
     'hasValidAmount',
     'hasPositiveAmount',
+    'hasFinalizableProgress',
     'hasValidReminder',
     'hasValidPaymentRequestAdvanceAmount',
     'hasNoUrssafRoundingDrift',
@@ -3276,7 +3277,8 @@ export const zArticleImageSizeDto = z.object({
 export const zThemeAssetCategory = z.enum([
     'logo',
     'decoration',
-    'footer_logo'
+    'footer_logo',
+    'cover'
 ]);
 
 /**

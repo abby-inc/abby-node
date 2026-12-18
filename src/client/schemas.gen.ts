@@ -3003,6 +3003,7 @@ export const FinalizeRequirementNameSchema = {
         'hasValidEmittedAt',
         'hasValidAmount',
         'hasPositiveAmount',
+        'hasFinalizableProgress',
         'hasValidReminder',
         'hasValidPaymentRequestAdvanceAmount',
         'hasNoUrssafRoundingDrift',
@@ -12476,7 +12477,8 @@ export const ThemeAssetCategorySchema = {
     enum: [
         'logo',
         'decoration',
-        'footer_logo'
+        'footer_logo',
+        'cover'
     ]
 } as const;
 
