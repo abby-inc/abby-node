@@ -1977,7 +1977,7 @@ export class BillingTheme {
 
 export class BillingThemeAsset {
     /**
-     * Upload a theme asset (logo, decoration, footer logo)
+     * Upload a theme asset (logo, decoration, footer logo, cover)
      */
     public static uploadV2<ThrowOnError extends boolean = true>(options: Options<BillingThemeAssetControllerUploadV2Data, ThrowOnError>) {
         return (options.client ?? client).post<BillingThemeAssetControllerUploadV2Responses, BillingThemeAssetControllerUploadV2Errors, ThrowOnError>({

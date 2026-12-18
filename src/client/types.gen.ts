@@ -1002,7 +1002,7 @@ export type FinalizeRequirementDto = {
     metadata?: UrssafRoundingDriftMetadataDto;
 };
 
-export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift' | 'hasSectionsPlanAccess';
+export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasFinalizableProgress' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift' | 'hasSectionsPlanAccess';
 
 export type FlowItemDto = {
     /**
@@ -4414,7 +4414,7 @@ export type TaxSystem = 'micro_bic' | 'micro_bnc' | 'micro_bic_or_bnc' | 'micro_
 
 export type ThemeArticleImageSize = 'small' | 'medium';
 
-export type ThemeAssetCategory = 'logo' | 'decoration' | 'footer_logo';
+export type ThemeAssetCategory = 'logo' | 'decoration' | 'footer_logo' | 'cover';
 
 /**
  * Whether this asset is an upload or a preset
@@ -7295,7 +7295,7 @@ export type BillingControllerFinalizeV2Data = {
 
 export type BillingControllerFinalizeV2Errors = {
     /**
-     * rank is not an integer between 1 and 2^31 - 1
+     * Billing is not finalizable (billing.<type>.not_finalizable). A refused situation also carries data.reason (blocking reason code) and data.message (French text). Also: rank is not an integer between 1 and 2^31 - 1
      */
     400: unknown;
     /**
@@ -7677,7 +7677,7 @@ export type AdvanceControllerUpdateAmountV2Data = {
 
 export type AdvanceControllerUpdateAmountV2Errors = {
     /**
-     * Advance is finalized or payload is invalid
+     * Advance is finalized, is a progress invoice whose amount comes from its progress (AMOUNT_COMES_FROM_PROGRESS), or payload is invalid
      */
     400: unknown;
     /**
@@ -8660,6 +8660,10 @@ export type BillingThemeAssetControllerUploadV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * Category cover while client-portal-branding is off for the company
+     */
+    403: unknown;
 };
 
 export type BillingThemeAssetControllerUploadV2Responses = {
@@ -8692,6 +8696,10 @@ export type BillingThemeAssetControllerGetSuggestedColorsV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * Cover asset while client-portal-branding is off for the company
+     */
+    403: unknown;
     /**
      * Theme asset not found
      */
