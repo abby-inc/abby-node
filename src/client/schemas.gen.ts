@@ -2437,6 +2437,9 @@ export const DismissPreferencesDtoSchema = {
         ABBY_INTELLIGENCE_ANNOUNCEMENT: {
             $ref: '#/components/schemas/DismissStateDto'
         },
+        MFA_LAUNCH_ANNOUNCEMENT: {
+            $ref: '#/components/schemas/DismissStateDto'
+        },
         CIBS_VAT_MENTION_MIGRATION: {
             $ref: '#/components/schemas/DismissStateDto'
         },
@@ -5632,6 +5635,12 @@ export const ReadAdvanceDtoSchema = {
         canceledAt: {
             type: 'number',
             example: 1617619200
+        },
+        progressRank: {
+            type: 'number',
+            nullable: true,
+            example: 2,
+            description: 'Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)'
         }
     },
     required: [
@@ -6396,6 +6405,12 @@ export const ReadBillingCollectionItemDtoSchema = {
             items: {
                 $ref: '#/components/schemas/BillingWarningDto'
             }
+        },
+        progressRank: {
+            type: 'number',
+            nullable: true,
+            example: 2,
+            description: 'Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)'
         }
     },
     required: [
@@ -9306,42 +9321,6 @@ export const ReadIncomeBookPaymentMethodDtoSchema = {
     },
     required: [
         'value'
-    ]
-} as const;
-
-export const ReadIncomeBookStatisticsDtoSchema = {
-    type: 'object',
-    properties: {
-        saleOfGoodsAndManufacturedGoodsWithoutTax: {
-            type: 'number'
-        },
-        serviceDeliveryWithoutTax: {
-            type: 'number'
-        },
-        commercialOrCraftServicesWithoutTax: {
-            type: 'number'
-        },
-        disbursementWithoutTax: {
-            type: 'number'
-        },
-        saleOfGoodsAndManufacturedGoodsTotalTax: {
-            type: 'number'
-        },
-        serviceDeliveryTotalTax: {
-            type: 'number'
-        },
-        commercialOrCraftServicesTotalTax: {
-            type: 'number'
-        }
-    },
-    required: [
-        'saleOfGoodsAndManufacturedGoodsWithoutTax',
-        'serviceDeliveryWithoutTax',
-        'commercialOrCraftServicesWithoutTax',
-        'disbursementWithoutTax',
-        'saleOfGoodsAndManufacturedGoodsTotalTax',
-        'serviceDeliveryTotalTax',
-        'commercialOrCraftServicesTotalTax'
     ]
 } as const;
 
