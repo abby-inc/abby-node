@@ -844,6 +844,7 @@ export type DismissPreferencesDto = {
     TRIAL_RETRY_INVITATION?: DismissStateDto;
     NUMBERING_2027_ANNOUNCEMENT?: DismissStateDto;
     ABBY_INTELLIGENCE_ANNOUNCEMENT?: DismissStateDto;
+    MFA_LAUNCH_ANNOUNCEMENT?: DismissStateDto;
     CIBS_VAT_MENTION_MIGRATION?: DismissStateDto;
     CIBS_VAT_MENTION_MULTIPLE_CHOICE?: DismissStateDto;
     TRIAL_RETRY_ENDING_NOTICE?: DismissStateDto;
@@ -1908,6 +1909,10 @@ export type ReadAdvanceDto = {
      */
     nature?: AdvanceNature;
     canceledAt?: number;
+    /**
+     * Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)
+     */
+    progressRank?: number | null;
 };
 
 export type ReadAdvanceItemLineDto = {
@@ -2153,6 +2158,10 @@ export type ReadBillingCollectionItemDto = {
     canceledAt?: number;
     finalizeRequirements?: Array<FinalizeRequirementDto>;
     warnings?: Array<BillingWarningDto>;
+    /**
+     * Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)
+     */
+    progressRank?: number | null;
 };
 
 export type ReadBillingCustomerDto = {
@@ -3252,16 +3261,6 @@ export type ReadIncomeBookListEntryDto = {
 export type ReadIncomeBookPaymentMethodDto = {
     value: PaymentMethodLegacy | null;
     other?: string | null;
-};
-
-export type ReadIncomeBookStatisticsDto = {
-    saleOfGoodsAndManufacturedGoodsWithoutTax: number;
-    serviceDeliveryWithoutTax: number;
-    commercialOrCraftServicesWithoutTax: number;
-    disbursementWithoutTax: number;
-    saleOfGoodsAndManufacturedGoodsTotalTax: number;
-    serviceDeliveryTotalTax: number;
-    commercialOrCraftServicesTotalTax: number;
 };
 
 export type ReadInvoiceDto = {
@@ -5362,24 +5361,6 @@ export type IncomeBookControllerPostIncomeBookItemResponses = {
 
 export type IncomeBookControllerPostIncomeBookItemResponse = IncomeBookControllerPostIncomeBookItemResponses[keyof IncomeBookControllerPostIncomeBookItemResponses];
 
-export type IncomeBookControllerGetStatisticsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        from?: string;
-        to?: string;
-        search?: string;
-        sapActivity?: boolean;
-    };
-    url: '/incomeBook/statistics';
-};
-
-export type IncomeBookControllerGetStatisticsResponses = {
-    200: ReadIncomeBookStatisticsDto;
-};
-
-export type IncomeBookControllerGetStatisticsResponse = IncomeBookControllerGetStatisticsResponses[keyof IncomeBookControllerGetStatisticsResponses];
-
 export type IncomeBookControllerDeletePurchaseIncomeBookItemData = {
     body?: never;
     path: {
@@ -7295,7 +7276,7 @@ export type BillingControllerFinalizeV2Data = {
 
 export type BillingControllerFinalizeV2Errors = {
     /**
-     * Billing is not finalizable (billing.<type>.not_finalizable). A refused situation also carries data.reason (blocking reason code) and data.message (French text). Also: rank is not an integer between 1 and 2^31 - 1
+     * Billing is not finalizable (billing.<type>.not_finalizable): data.finalizeRequirementNames lists the unmet requirements. A refused situation carries data.reason (blocking reason code) and data.message (French text). Also: rank is not an integer between 1 and 2^31 - 1
      */
     400: unknown;
     /**
@@ -7307,7 +7288,7 @@ export type BillingControllerFinalizeV2Errors = {
      */
     404: unknown;
     /**
-     * billing.numbering.number_already_issued. data: number, nextFreeNumber, nextFreeRank
+     * billing.numbering.number_already_issued. data: number, nextFreeNumber, nextFreeRank. billing.advance.estimate_changed_since_read: another advance of the estimate was finalized since the read, the situation stays a draft and a new attempt recomputes its amount
      */
     409: unknown;
     /**

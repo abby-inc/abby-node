@@ -858,6 +858,7 @@ export const zDismissPreferencesDto = z.object({
     TRIAL_RETRY_INVITATION: zDismissStateDto.optional(),
     NUMBERING_2027_ANNOUNCEMENT: zDismissStateDto.optional(),
     ABBY_INTELLIGENCE_ANNOUNCEMENT: zDismissStateDto.optional(),
+    MFA_LAUNCH_ANNOUNCEMENT: zDismissStateDto.optional(),
     CIBS_VAT_MENTION_MIGRATION: zDismissStateDto.optional(),
     CIBS_VAT_MENTION_MULTIPLE_CHOICE: zDismissStateDto.optional(),
     TRIAL_RETRY_ENDING_NOTICE: zDismissStateDto.optional(),
@@ -2507,16 +2508,6 @@ export const zReadIncomeBookCollectionDto = z.object({
     countWithoutFilters: z.number().optional()
 });
 
-export const zReadIncomeBookStatisticsDto = z.object({
-    saleOfGoodsAndManufacturedGoodsWithoutTax: z.number(),
-    serviceDeliveryWithoutTax: z.number(),
-    commercialOrCraftServicesWithoutTax: z.number(),
-    disbursementWithoutTax: z.number(),
-    saleOfGoodsAndManufacturedGoodsTotalTax: z.number(),
-    serviceDeliveryTotalTax: z.number(),
-    commercialOrCraftServicesTotalTax: z.number()
-});
-
 export const zReadLinkDto = z.object({
     icon: z.string(),
     url: z.string()
@@ -4160,7 +4151,8 @@ export const zReadBillingCollectionItemDto = z.object({
     updatedAt: z.number(),
     canceledAt: z.number().optional(),
     finalizeRequirements: z.array(zFinalizeRequirementDto).optional(),
-    warnings: z.array(zBillingWarningDto).optional()
+    warnings: z.array(zBillingWarningDto).optional(),
+    progressRank: z.number().nullish()
 });
 
 export const zReadBillingCollectionDto = z.object({
@@ -4799,7 +4791,8 @@ export const zReadAdvanceDto = z.object({
         description: 'Indicates if the advance includes disbursement'
     }),
     nature: zAdvanceNature.optional(),
-    canceledAt: z.number().optional()
+    canceledAt: z.number().optional(),
+    progressRank: z.number().nullish()
 });
 
 export const zReadAssetDto = z.object({
@@ -5292,13 +5285,6 @@ export const zIncomeBookControllerGetIncomeBookQuery = z.object({
 });
 
 export const zIncomeBookControllerPostIncomeBookItemBody = zCreateIncomeBookItemDto;
-
-export const zIncomeBookControllerGetStatisticsQuery = z.object({
-    from: z.string().optional(),
-    to: z.string().optional(),
-    search: z.string().optional(),
-    sapActivity: z.boolean().optional()
-});
 
 export const zIncomeBookControllerDeletePurchaseIncomeBookItemPath = z.object({
     id: z.string()
@@ -6372,12 +6358,6 @@ export const zIncomeBookControllerPostIncomeBookItemData = z.object({
     body: zIncomeBookControllerPostIncomeBookItemBody,
     path: z.never().optional(),
     query: z.never().optional()
-});
-
-export const zIncomeBookControllerGetStatisticsData = z.object({
-    body: z.never().optional(),
-    path: z.never().optional(),
-    query: zIncomeBookControllerGetStatisticsQuery.optional()
 });
 
 export const zIncomeBookControllerDeletePurchaseIncomeBookItemData = z.object({
