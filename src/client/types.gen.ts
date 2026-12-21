@@ -223,6 +223,17 @@ export type CancelBillingDto = {
     wantArchiveAfterCancellation: boolean;
 };
 
+export type CancelInvoiceDto = {
+    /**
+     * Whether to archive the document after cancellation
+     */
+    wantArchiveAfterCancellation: boolean;
+    /**
+     * Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.
+     */
+    withoutSections?: boolean;
+};
+
 export type CatalogOrderBy = 'createdAt' | 'designation';
 
 export type ClientAddressDto = {
@@ -1886,7 +1897,7 @@ export type ReadAdvanceDto = {
     isOnlinePaymentActivated: boolean;
     description?: string;
     total: TotalDto;
-    discount?: DiscountDto;
+    discount?: GlobalDiscountDto;
     displaySettings: DisplaySettingsDto;
     parent?: ReadEstimateDto;
     advanceMode: AdvanceMode;
@@ -6742,7 +6753,7 @@ export type InvoiceControllerCreateAssetV2Responses = {
 export type InvoiceControllerCreateAssetV2Response = InvoiceControllerCreateAssetV2Responses[keyof InvoiceControllerCreateAssetV2Responses];
 
 export type InvoiceControllerCancelInvoiceV2Data = {
-    body: CancelBillingDto;
+    body: CancelInvoiceDto;
     path: {
         /**
          * ID of the invoice to cancel
