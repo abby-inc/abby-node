@@ -656,6 +656,26 @@ export const CancelBillingDtoSchema = {
     ]
 } as const;
 
+export const CancelInvoiceDtoSchema = {
+    type: 'object',
+    properties: {
+        wantArchiveAfterCancellation: {
+            type: 'boolean',
+            description: 'Whether to archive the document after cancellation',
+            example: true
+        },
+        withoutSections: {
+            type: 'boolean',
+            description: 'Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.',
+            default: false,
+            example: false
+        }
+    },
+    required: [
+        'wantArchiveAfterCancellation'
+    ]
+} as const;
+
 export const CatalogOrderBySchema = {
     type: 'string',
     enum: [
@@ -5571,7 +5591,7 @@ export const ReadAdvanceDtoSchema = {
             $ref: '#/components/schemas/TotalDto'
         },
         discount: {
-            $ref: '#/components/schemas/DiscountDto'
+            $ref: '#/components/schemas/GlobalDiscountDto'
         },
         displaySettings: {
             $ref: '#/components/schemas/DisplaySettingsDto'

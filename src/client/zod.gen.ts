@@ -225,6 +225,15 @@ export const zCancelBillingDto = z.object({
     })
 });
 
+export const zCancelInvoiceDto = z.object({
+    wantArchiveAfterCancellation: z.boolean().register(z.globalRegistry, {
+        description: 'Whether to archive the document after cancellation'
+    }),
+    withoutSections: z.boolean().register(z.globalRegistry, {
+        description: 'Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.'
+    }).optional().default(false)
+});
+
 export const zCatalogOrderBy = z.enum(['createdAt', 'designation']);
 
 /**
@@ -4774,7 +4783,7 @@ export const zReadAdvanceDto = z.object({
     isOnlinePaymentActivated: z.boolean(),
     description: z.string().optional(),
     total: zTotalDto,
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     displaySettings: zDisplaySettingsDto,
     parent: z.lazy((): any => zReadEstimateDto).optional(),
     advanceMode: zAdvanceMode,
@@ -6105,7 +6114,7 @@ export const zInvoiceControllerCreateAssetV2Path = z.object({
     })
 });
 
-export const zInvoiceControllerCancelInvoiceV2Body = zCancelBillingDto;
+export const zInvoiceControllerCancelInvoiceV2Body = zCancelInvoiceDto;
 
 export const zInvoiceControllerCancelInvoiceV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {

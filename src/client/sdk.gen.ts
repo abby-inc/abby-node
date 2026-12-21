@@ -1094,7 +1094,7 @@ export class Invoice {
     /**
      * Cancel an invoice
      *
-     * Creates a finalized asset to cancel the invoice. Optionally archives both documents.
+     * Creates a finalized asset to cancel the invoice. Optionally archives both documents. Without the sections plan, an invoice with sections is refused (403 `invoice.sections_plan_required`) unless `withoutSections` is true: the asset is then created without sections, with the same lines and totals.
      */
     public static cancelInvoiceV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCancelInvoiceV2Data, ThrowOnError>) {
         return (options.client ?? client).post<InvoiceControllerCancelInvoiceV2Responses, InvoiceControllerCancelInvoiceV2Errors, ThrowOnError>({
