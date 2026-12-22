@@ -1745,6 +1745,22 @@ export type ReadAccountingBookDto = {
     updatedAt: Date;
 };
 
+export type ReadAccountingIncomeBookCollectionDto = {
+    totalDocs: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+    page: number;
+    docs: Array<ReadAccountingIncomeBookListItemDto>;
+    nextPage: number | null;
+    prevPage: number | null;
+    /**
+     * Entries of the company without the filters, only when the request asks for it
+     */
+    countWithoutFilters?: number;
+};
+
 export type ReadAccountingIncomeBookEntryDto = {
     id: string;
     /**
@@ -1794,6 +1810,59 @@ export type ReadAccountingIncomeBookEntryFileDto = {
     id: string;
     url: string | null;
     relativeUrl: string | null;
+};
+
+export type ReadAccountingIncomeBookListItemDto = {
+    id: string;
+    /**
+     * Unix timestamp, in seconds
+     */
+    paymentReceivedAt: number;
+    /**
+     * In cents
+     */
+    amountWithoutTax: number | null;
+    /**
+     * In cents
+     */
+    amountWithTax: number | null;
+    /**
+     * In cents
+     */
+    vatAmount: number | null;
+    vatCode: VatCode | null;
+    vatMention: IncomeBookVatMention | null;
+    productType: ProductType | null;
+    paymentMethod: PaymentMethod | null;
+    otherMethod: string | null;
+    /**
+     * A PersonalServiceActivity, or MANUALLY_ADDED for a manual SAP entry
+     */
+    personalServiceActivity: string | null;
+    /**
+     * The invoice number when the entry comes from an invoice
+     */
+    reference: string | null;
+    client: string | null;
+    /**
+     * The linked invoice
+     */
+    billingId: string | null;
+    /**
+     * The number of the linked invoice
+     */
+    billingNumber: string | null;
+    transactionId: string | null;
+    file: ReadAccountingIncomeBookEntryFileDto | null;
+    isTaxIncluded: boolean;
+    /**
+     * The customer of the linked invoice, as stored at payment
+     */
+    billingCustomerName: string | null;
+    /**
+     * The contact of the linked invoice, as stored at payment
+     */
+    contactName: string | null;
 };
 
 export type ReadAccountingIncomeBookStatisticsDto = {
@@ -9791,6 +9860,55 @@ export type IncomeBookV2ControllerRetrieveStatisticsV2Responses = {
 };
 
 export type IncomeBookV2ControllerRetrieveStatisticsV2Response = IncomeBookV2ControllerRetrieveStatisticsV2Responses[keyof IncomeBookV2ControllerRetrieveStatisticsV2Responses];
+
+export type IncomeBookV2ControllerListEntriesV2Data = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * First day of the period, included (YYYY-MM-DD)
+         */
+        from?: string;
+        /**
+         * Last day of the period, included (YYYY-MM-DD)
+         */
+        to?: string;
+        /**
+         * true: personal service entries only; false: the other entries only
+         */
+        sapActivity?: boolean;
+        /**
+         * Page number, from 1
+         */
+        page: number;
+        /**
+         * Page size, from 1 to 100
+         */
+        limit: number;
+        /**
+         * Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents
+         */
+        search?: string;
+        /**
+         * true: also count the entries of the company without the filters
+         */
+        countWithoutFilters?: boolean;
+    };
+    url: '/v2/income-book';
+};
+
+export type IncomeBookV2ControllerListEntriesV2Errors = {
+    /**
+     * Invalid pagination, invalid filter, or `from` is after `to`
+     */
+    400: unknown;
+};
+
+export type IncomeBookV2ControllerListEntriesV2Responses = {
+    200: ReadAccountingIncomeBookCollectionDto;
+};
+
+export type IncomeBookV2ControllerListEntriesV2Response = IncomeBookV2ControllerListEntriesV2Responses[keyof IncomeBookV2ControllerListEntriesV2Responses];
 
 export type IncomeBookV2ControllerRetrieveEntryV2Data = {
     body?: never;

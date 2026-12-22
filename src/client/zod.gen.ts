@@ -4366,6 +4366,46 @@ export const zReadAccountingIncomeBookEntryDto = z.object({
     isTaxIncluded: z.boolean()
 });
 
+export const zReadAccountingIncomeBookListItemDto = z.object({
+    id: z.string(),
+    paymentReceivedAt: z.number().register(z.globalRegistry, {
+        description: 'Unix timestamp, in seconds'
+    }),
+    amountWithoutTax: z.number().nullable(),
+    amountWithTax: z.number().nullable(),
+    vatAmount: z.number().nullable(),
+    vatCode: zVatCode.nullable(),
+    vatMention: zIncomeBookVatMention.nullable(),
+    productType: zProductType.nullable(),
+    paymentMethod: zPaymentMethod.nullable(),
+    otherMethod: z.string().nullable(),
+    personalServiceActivity: z.string().nullable(),
+    reference: z.string().nullable(),
+    client: z.string().nullable(),
+    billingId: z.string().nullable(),
+    billingNumber: z.string().nullable(),
+    transactionId: z.string().nullable(),
+    file: zReadAccountingIncomeBookEntryFileDto.nullable(),
+    isTaxIncluded: z.boolean(),
+    billingCustomerName: z.string().nullable(),
+    contactName: z.string().nullable()
+});
+
+export const zReadAccountingIncomeBookCollectionDto = z.object({
+    totalDocs: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+    hasNextPage: z.boolean(),
+    hasPrevPage: z.boolean(),
+    page: z.number(),
+    docs: z.array(zReadAccountingIncomeBookListItemDto),
+    nextPage: z.number().nullable(),
+    prevPage: z.number().nullable(),
+    countWithoutFilters: z.number().register(z.globalRegistry, {
+        description: 'Entries of the company without the filters, only when the request asks for it'
+    }).optional()
+});
+
 export const zReadBillingDetailsLineDto = z.object({
     generatedId: z.string().optional(),
     id: z.string().optional(),
@@ -5861,6 +5901,30 @@ export const zIncomeBookV2ControllerRetrieveStatisticsV2Query = z.object({
     }).optional(),
     sapActivity: z.boolean().register(z.globalRegistry, {
         description: 'true: personal service entries only; false: the other entries only'
+    }).optional()
+});
+
+export const zIncomeBookV2ControllerListEntriesV2Query = z.object({
+    from: z.string().register(z.globalRegistry, {
+        description: 'First day of the period, included (YYYY-MM-DD)'
+    }).optional(),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Last day of the period, included (YYYY-MM-DD)'
+    }).optional(),
+    sapActivity: z.boolean().register(z.globalRegistry, {
+        description: 'true: personal service entries only; false: the other entries only'
+    }).optional(),
+    page: z.int().gte(1).lte(1000000).register(z.globalRegistry, {
+        description: 'Page number, from 1'
+    }),
+    limit: z.int().gte(1).lte(100).register(z.globalRegistry, {
+        description: 'Page size, from 1 to 100'
+    }),
+    search: z.string().max(100).register(z.globalRegistry, {
+        description: 'Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents'
+    }).optional(),
+    countWithoutFilters: z.boolean().register(z.globalRegistry, {
+        description: 'true: also count the entries of the company without the filters'
     }).optional()
 });
 
@@ -7409,6 +7473,12 @@ export const zIncomeBookV2ControllerRetrieveStatisticsV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),
     query: zIncomeBookV2ControllerRetrieveStatisticsV2Query
+});
+
+export const zIncomeBookV2ControllerListEntriesV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zIncomeBookV2ControllerListEntriesV2Query
 });
 
 export const zIncomeBookV2ControllerRetrieveEntryV2Data = z.object({
