@@ -287,7 +287,11 @@ export const zContactListOrganizationDto = z.object({
     }).optional()
 });
 
-export const zContactOrderBy = z.enum(['name', 'createdAt']);
+export const zContactOrderBy = z.enum([
+    'name',
+    'createdAt',
+    'firstname'
+]);
 
 export const zContactOrganizationDto = z.object({
     id: z.string().register(z.globalRegistry, {
@@ -2824,6 +2828,34 @@ export const zReadTaskCollectionDto = z.object({
     data: z.array(zReadTaskListItemDto)
 });
 
+export const zReadTaskV2ListItemDto = z.object({
+    id: z.string(),
+    name: z.string().nullable(),
+    description: z.string().nullable(),
+    priority: z.number().nullable(),
+    dueDate: z.string().nullable(),
+    doneAt: z.string().nullable(),
+    customerId: z.string().nullable(),
+    opportunityId: z.string().nullable(),
+    rank: z.string().nullable(),
+    createdAt: z.string().register(z.globalRegistry, {
+        description: 'ISO-8601 date-time'
+    }),
+    updatedAt: z.string().register(z.globalRegistry, {
+        description: 'ISO-8601 date-time'
+    })
+});
+
+export const zReadTaskListDto = z.object({
+    docs: z.array(zReadTaskV2ListItemDto),
+    totalDocs: z.number().register(z.globalRegistry, {
+        description: 'Tasks of the company that pass the filters, whatever the cursor'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Requested page size'
+    })
+});
+
 export const zReadTiersPrestationDto = z.object({
     idClient: z.string().register(z.globalRegistry, {
         description: 'Client identifier'
@@ -3252,6 +3284,12 @@ export const zThemeAssetAllowedExtensions = z.enum([
 export const zThemeAssetAllowedMimeTypes = z.enum(['image/png', 'image/jpeg']).register(z.globalRegistry, {
     description: 'File MIME type'
 });
+
+export const zTaskRankMode = z.enum([
+    'rank',
+    'opportunity',
+    'date'
+]);
 
 export const zTaxSystem = z.enum([
     'micro_bic',
@@ -4800,6 +4838,9 @@ export const zReadAdvanceDto = z.object({
         description: 'Indicates if the advance includes disbursement'
     }),
     nature: zAdvanceNature.optional(),
+    hasProgress: z.boolean().register(z.globalRegistry, {
+        description: 'True when the advance is a situation with a recorded progress'
+    }).optional(),
     canceledAt: z.number().optional(),
     progressRank: z.number().nullish()
 });
@@ -5860,6 +5901,29 @@ export const zOpportunityControllerUpdateOpportunityV2Path = z.object({
 });
 
 export const zOpportunityControllerCreateOpportunityV2Body = zCreateOpportunityDto;
+
+export const zTaskV2ControllerListV2Query = z.object({
+    limit: z.number().gte(1).lte(100).register(z.globalRegistry, {
+        description: 'Page size, from 1 to 100'
+    }),
+    search: z.string().optional(),
+    lastTask: z.string().register(z.globalRegistry, {
+        description: 'Id of the last task of the previous page: the page starts after it, in the requested order'
+    }).optional(),
+    rankMode: zTaskRankMode.optional(),
+    isDone: z.boolean().register(z.globalRegistry, {
+        description: 'true: done tasks only; false: tasks not done only'
+    }).optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Tasks of this customer only'
+    }).optional(),
+    opportunityId: z.string().register(z.globalRegistry, {
+        description: 'Tasks of this opportunity only'
+    }).optional(),
+    range: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Due date period [first day, last day], inclusive in Europe/Paris. Each bound is YYYY-MM-DD or an ISO-8601 date-time with Z or ±HH:mm.'
+    }).optional()
+});
 
 export const zWebhookV2ControllerCreateV2Body = zCreateWebhookV2Dto;
 
@@ -7351,4 +7415,10 @@ export const zIncomeBookV2ControllerRetrieveEntryV2Data = z.object({
     body: z.never().optional(),
     path: zIncomeBookV2ControllerRetrieveEntryV2Path,
     query: z.never().optional()
+});
+
+export const zTaskV2ControllerListV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zTaskV2ControllerListV2Query
 });
