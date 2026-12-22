@@ -5133,6 +5133,59 @@ export const ReadAccountingBookDtoSchema = {
     ]
 } as const;
 
+export const ReadAccountingIncomeBookCollectionDtoSchema = {
+    type: 'object',
+    properties: {
+        totalDocs: {
+            type: 'number'
+        },
+        limit: {
+            type: 'number'
+        },
+        totalPages: {
+            type: 'number'
+        },
+        hasNextPage: {
+            type: 'boolean'
+        },
+        hasPrevPage: {
+            type: 'boolean'
+        },
+        page: {
+            type: 'number'
+        },
+        docs: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ReadAccountingIncomeBookListItemDto'
+            }
+        },
+        nextPage: {
+            type: 'number',
+            nullable: true
+        },
+        prevPage: {
+            type: 'number',
+            nullable: true
+        },
+        countWithoutFilters: {
+            type: 'number',
+            description: 'Entries of the company without the filters, only when the request asks for it'
+        }
+    },
+    required: [
+        'totalDocs',
+        'limit',
+        'totalPages',
+        'hasNextPage',
+        'hasPrevPage',
+        'page',
+        'docs',
+        'nextPage',
+        'prevPage'
+    ]
+} as const;
+
 export const ReadAccountingIncomeBookEntryDtoSchema = {
     type: 'object',
     properties: {
@@ -5276,6 +5329,142 @@ export const ReadAccountingIncomeBookEntryFileDtoSchema = {
         'id',
         'url',
         'relativeUrl'
+    ]
+} as const;
+
+export const ReadAccountingIncomeBookListItemDtoSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        paymentReceivedAt: {
+            type: 'number',
+            description: 'Unix timestamp, in seconds'
+        },
+        amountWithoutTax: {
+            type: 'number',
+            nullable: true,
+            description: 'In cents'
+        },
+        amountWithTax: {
+            type: 'number',
+            nullable: true,
+            description: 'In cents'
+        },
+        vatAmount: {
+            type: 'number',
+            nullable: true,
+            description: 'In cents'
+        },
+        vatCode: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/VatCode'
+                }
+            ]
+        },
+        vatMention: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/IncomeBookVatMention'
+                }
+            ]
+        },
+        productType: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ProductType'
+                }
+            ]
+        },
+        paymentMethod: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/PaymentMethod'
+                }
+            ]
+        },
+        otherMethod: {
+            type: 'string',
+            nullable: true
+        },
+        personalServiceActivity: {
+            type: 'string',
+            nullable: true,
+            description: 'A PersonalServiceActivity, or MANUALLY_ADDED for a manual SAP entry'
+        },
+        reference: {
+            type: 'string',
+            nullable: true,
+            description: 'The invoice number when the entry comes from an invoice'
+        },
+        client: {
+            type: 'string',
+            nullable: true
+        },
+        billingId: {
+            type: 'string',
+            nullable: true,
+            description: 'The linked invoice'
+        },
+        billingNumber: {
+            type: 'string',
+            nullable: true,
+            description: 'The number of the linked invoice'
+        },
+        transactionId: {
+            type: 'string',
+            nullable: true
+        },
+        file: {
+            nullable: true,
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadAccountingIncomeBookEntryFileDto'
+                }
+            ]
+        },
+        isTaxIncluded: {
+            type: 'boolean'
+        },
+        billingCustomerName: {
+            type: 'string',
+            nullable: true,
+            description: 'The customer of the linked invoice, as stored at payment'
+        },
+        contactName: {
+            type: 'string',
+            nullable: true,
+            description: 'The contact of the linked invoice, as stored at payment'
+        }
+    },
+    required: [
+        'id',
+        'paymentReceivedAt',
+        'amountWithoutTax',
+        'amountWithTax',
+        'vatAmount',
+        'vatCode',
+        'vatMention',
+        'productType',
+        'paymentMethod',
+        'otherMethod',
+        'personalServiceActivity',
+        'reference',
+        'client',
+        'billingId',
+        'billingNumber',
+        'transactionId',
+        'file',
+        'isTaxIncluded',
+        'billingCustomerName',
+        'contactName'
     ]
 } as const;
 
