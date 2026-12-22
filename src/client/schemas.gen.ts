@@ -950,7 +950,8 @@ export const ContactOrderBySchema = {
     type: 'string',
     enum: [
         'name',
-        'createdAt'
+        'createdAt',
+        'firstname'
     ]
 } as const;
 
@@ -5651,6 +5652,11 @@ export const ReadAdvanceDtoSchema = {
                     $ref: '#/components/schemas/AdvanceNature'
                 }
             ]
+        },
+        hasProgress: {
+            type: 'boolean',
+            example: false,
+            description: 'True when the advance is a situation with a recorded progress'
         },
         canceledAt: {
             type: 'number',
@@ -11357,6 +11363,31 @@ export const ReadTaskListCustomerDtoSchema = {
     ]
 } as const;
 
+export const ReadTaskListDtoSchema = {
+    type: 'object',
+    properties: {
+        docs: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ReadTaskV2ListItemDto'
+            }
+        },
+        totalDocs: {
+            type: 'number',
+            description: 'Tasks of the company that pass the filters, whatever the cursor'
+        },
+        limit: {
+            type: 'number',
+            description: 'Requested page size'
+        }
+    },
+    required: [
+        'docs',
+        'totalDocs',
+        'limit'
+    ]
+} as const;
+
 export const ReadTaskListItemDtoSchema = {
     type: 'object',
     properties: {
@@ -11540,6 +11571,71 @@ export const ReadTaskListOpportunityDtoSchema = {
         'createdAt',
         'updatedAt',
         'deletedAt'
+    ]
+} as const;
+
+export const ReadTaskV2ListItemDtoSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        name: {
+            type: 'string',
+            nullable: true
+        },
+        description: {
+            type: 'string',
+            nullable: true
+        },
+        priority: {
+            type: 'number',
+            nullable: true
+        },
+        dueDate: {
+            type: 'string',
+            nullable: true,
+            description: 'ISO-8601 date-time'
+        },
+        doneAt: {
+            type: 'string',
+            nullable: true,
+            description: 'ISO-8601 date-time; null while the task is not done'
+        },
+        customerId: {
+            type: 'string',
+            nullable: true
+        },
+        opportunityId: {
+            type: 'string',
+            nullable: true
+        },
+        rank: {
+            type: 'string',
+            nullable: true,
+            description: 'Rank of the requested sort'
+        },
+        createdAt: {
+            type: 'string',
+            description: 'ISO-8601 date-time'
+        },
+        updatedAt: {
+            type: 'string',
+            description: 'ISO-8601 date-time'
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'description',
+        'priority',
+        'dueDate',
+        'doneAt',
+        'customerId',
+        'opportunityId',
+        'rank',
+        'createdAt',
+        'updatedAt'
     ]
 } as const;
 
@@ -12442,6 +12538,15 @@ export const TableDtoSchema = {
         'showBorders',
         'coloredHeader',
         'borderRadius'
+    ]
+} as const;
+
+export const TaskRankModeSchema = {
+    type: 'string',
+    enum: [
+        'rank',
+        'opportunity',
+        'date'
     ]
 } as const;
 

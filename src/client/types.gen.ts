@@ -370,7 +370,7 @@ export type ContactListOrganizationDto = {
     archivedAt?: number;
 };
 
-export type ContactOrderBy = 'name' | 'createdAt';
+export type ContactOrderBy = 'name' | 'createdAt' | 'firstname';
 
 export type ContactOrganizationDto = {
     /**
@@ -1919,6 +1919,10 @@ export type ReadAdvanceDto = {
      * ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)
      */
     nature?: AdvanceNature;
+    /**
+     * True when the advance is a situation with a recorded progress
+     */
+    hasProgress?: boolean;
     canceledAt?: number;
     /**
      * Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)
@@ -4064,6 +4068,18 @@ export type ReadTaskListCustomerDto = {
     note?: string | null;
 };
 
+export type ReadTaskListDto = {
+    docs: Array<ReadTaskV2ListItemDto>;
+    /**
+     * Tasks of the company that pass the filters, whatever the cursor
+     */
+    totalDocs: number;
+    /**
+     * Requested page size
+     */
+    limit: number;
+};
+
 export type ReadTaskListItemDto = {
     id: string;
     companyId: string;
@@ -4104,6 +4120,35 @@ export type ReadTaskListOpportunityDto = {
     createdAt: Date | null;
     updatedAt: Date | null;
     deletedAt: Date | null;
+};
+
+export type ReadTaskV2ListItemDto = {
+    id: string;
+    name: string | null;
+    description: string | null;
+    priority: number | null;
+    /**
+     * ISO-8601 date-time
+     */
+    dueDate: string | null;
+    /**
+     * ISO-8601 date-time; null while the task is not done
+     */
+    doneAt: string | null;
+    customerId: string | null;
+    opportunityId: string | null;
+    /**
+     * Rank of the requested sort
+     */
+    rank: string | null;
+    /**
+     * ISO-8601 date-time
+     */
+    createdAt: string;
+    /**
+     * ISO-8601 date-time
+     */
+    updatedAt: string;
 };
 
 export type ReadThemeAssetDto = {
@@ -4419,6 +4464,8 @@ export type TableDto = {
      */
     borderRadius: number;
 };
+
+export type TaskRankMode = 'rank' | 'opportunity' | 'date';
 
 export type TaxSystem = 'micro_bic' | 'micro_bnc' | 'micro_bic_or_bnc' | 'micro_ba' | 'micro_foncier' | 'micro_revenu_foncier_ir_2072_2044' | 'reel_simplifie_ir_2033_2031' | 'reel_normal_ir_2033_2031' | 'reel_simplifie_is_2033_2065' | 'reel_normal_is_2050_2065' | 'declaration_controlee_2035' | 'association_non_lucratif';
 
@@ -9889,6 +9936,56 @@ export type OpportunityControllerCreateOpportunityV2Responses = {
 };
 
 export type OpportunityControllerCreateOpportunityV2Response = OpportunityControllerCreateOpportunityV2Responses[keyof OpportunityControllerCreateOpportunityV2Responses];
+
+export type TaskV2ControllerListV2Data = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Page size, from 1 to 100
+         */
+        limit: number;
+        search?: string;
+        /**
+         * Id of the last task of the previous page: the page starts after it, in the requested order
+         */
+        lastTask?: string;
+        /**
+         * Rank the tasks are sorted on, ascending
+         */
+        rankMode?: TaskRankMode;
+        /**
+         * true: done tasks only; false: tasks not done only
+         */
+        isDone?: boolean;
+        /**
+         * Tasks of this customer only
+         */
+        customerId?: string;
+        /**
+         * Tasks of this opportunity only
+         */
+        opportunityId?: string;
+        /**
+         * Due date period [first day, last day], inclusive in Europe/Paris. Each bound is YYYY-MM-DD or an ISO-8601 date-time with Z or ±HH:mm.
+         */
+        range?: Array<string>;
+    };
+    url: '/v2/tasks';
+};
+
+export type TaskV2ControllerListV2Errors = {
+    /**
+     * `limit` is missing or out of 1 to 100, or `lastTask` is not a task of the current company
+     */
+    400: unknown;
+};
+
+export type TaskV2ControllerListV2Responses = {
+    200: ReadTaskListDto;
+};
+
+export type TaskV2ControllerListV2Response = TaskV2ControllerListV2Responses[keyof TaskV2ControllerListV2Responses];
 
 export type WebhookV2ControllerListV2Data = {
     body?: never;
