@@ -2848,6 +2848,11 @@ export const zReadTaskCollectionDto = z.object({
     data: z.array(zReadTaskListItemDto)
 });
 
+export const zReadTaskOpportunityDto = z.object({
+    id: z.string(),
+    name: z.string().nullable()
+});
+
 export const zReadTaskV2ListItemDto = z.object({
     id: z.string(),
     name: z.string().nullable(),
@@ -2857,6 +2862,10 @@ export const zReadTaskV2ListItemDto = z.object({
     doneAt: z.string().nullable(),
     customerId: z.string().nullable(),
     opportunityId: z.string().nullable(),
+    opportunity: z.union([
+        zReadTaskOpportunityDto,
+        z.unknown()
+    ]).nullable(),
     rank: z.string().nullable(),
     createdAt: z.string().register(z.globalRegistry, {
         description: 'ISO-8601 date-time'

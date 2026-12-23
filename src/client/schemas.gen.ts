@@ -11820,6 +11820,23 @@ export const ReadTaskListOpportunityDtoSchema = {
     ]
 } as const;
 
+export const ReadTaskOpportunityDtoSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        name: {
+            type: 'string',
+            nullable: true
+        }
+    },
+    required: [
+        'id',
+        'name'
+    ]
+} as const;
+
 export const ReadTaskV2ListItemDtoSchema = {
     type: 'object',
     properties: {
@@ -11856,6 +11873,21 @@ export const ReadTaskV2ListItemDtoSchema = {
             type: 'string',
             nullable: true
         },
+        opportunity: {
+            description: 'Null without opportunity, or when it is deleted or not found',
+            oneOf: [
+                {
+                    $ref: '#/components/schemas/ReadTaskOpportunityDto'
+                },
+                {
+                    type: 'object',
+                    nullable: true,
+                    enum: [
+                        null
+                    ]
+                }
+            ]
+        },
         rank: {
             type: 'string',
             nullable: true,
@@ -11879,6 +11911,7 @@ export const ReadTaskV2ListItemDtoSchema = {
         'doneAt',
         'customerId',
         'opportunityId',
+        'opportunity',
         'rank',
         'createdAt',
         'updatedAt'
