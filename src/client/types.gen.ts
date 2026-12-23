@@ -1014,7 +1014,7 @@ export type FinalizeRequirementDto = {
     metadata?: UrssafRoundingDriftMetadataDto;
 };
 
-export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasFinalizableProgress' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift' | 'hasSectionsPlanAccess';
+export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasFinalizableProgress' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift' | 'hasSectionsPlanAccess' | 'hasNoNegativeTotal';
 
 export type FlowItemDto = {
     /**
@@ -1597,6 +1597,10 @@ export type PushNotificationPreferencesDto = {
      * Notification push de création de la carte Abby
      */
     proAccountCardCreated: boolean;
+    /**
+     * Notifications push du mandat de facturation électronique
+     */
+    eInvoicingMandate: boolean;
 };
 
 export type QueryTransactionDto = {
@@ -1623,6 +1627,25 @@ export type QueryTransactionDto = {
 };
 
 export type RankTaskMode = 'opportunity' | 'date' | 'rank';
+
+export type RateLimitErrorDto = {
+    statusCode: number;
+    error: string;
+    error_description: string;
+    /**
+     * Seconds to wait before retrying.
+     */
+    retry_after: number;
+    /**
+     * Same value as `retry_after`.
+     */
+    retryAfterSeconds: number;
+    /**
+     * ISO 8601 date-time.
+     */
+    timestamp: string;
+    path: string;
+};
 
 export type ReadAccountDto = {
     id?: string;
@@ -2242,6 +2265,10 @@ export type ReadBillingCollectionItemDto = {
     canceledAt?: number;
     finalizeRequirements?: Array<FinalizeRequirementDto>;
     warnings?: Array<BillingWarningDto>;
+    /**
+     * ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »), draft included; null for a document that is not an advance (T-9851)
+     */
+    nature?: AdvanceNature | null;
     /**
      * Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)
      */
@@ -5469,6 +5496,19 @@ export type IncomeBookControllerGetIncomeBookData = {
     url: '/incomeBook/items';
 };
 
+export type IncomeBookControllerGetIncomeBookErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type IncomeBookControllerGetIncomeBookError = IncomeBookControllerGetIncomeBookErrors[keyof IncomeBookControllerGetIncomeBookErrors];
+
 export type IncomeBookControllerGetIncomeBookResponses = {
     200: ReadIncomeBookCollectionDto;
 };
@@ -5481,6 +5521,19 @@ export type IncomeBookControllerPostIncomeBookItemData = {
     query?: never;
     url: '/incomeBook';
 };
+
+export type IncomeBookControllerPostIncomeBookItemErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type IncomeBookControllerPostIncomeBookItemError = IncomeBookControllerPostIncomeBookItemErrors[keyof IncomeBookControllerPostIncomeBookItemErrors];
 
 export type IncomeBookControllerPostIncomeBookItemResponses = {
     201: ReadIncomeBookItemDto;
@@ -5497,6 +5550,19 @@ export type IncomeBookControllerDeletePurchaseIncomeBookItemData = {
     url: '/incomeBook/{id}';
 };
 
+export type IncomeBookControllerDeletePurchaseIncomeBookItemErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type IncomeBookControllerDeletePurchaseIncomeBookItemError = IncomeBookControllerDeletePurchaseIncomeBookItemErrors[keyof IncomeBookControllerDeletePurchaseIncomeBookItemErrors];
+
 export type IncomeBookControllerDeletePurchaseIncomeBookItemResponses = {
     200: unknown;
 };
@@ -5507,6 +5573,19 @@ export type OpportunityControllerCreateOpportunityData = {
     query?: never;
     url: '/opportunity';
 };
+
+export type OpportunityControllerCreateOpportunityErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerCreateOpportunityError = OpportunityControllerCreateOpportunityErrors[keyof OpportunityControllerCreateOpportunityErrors];
 
 export type OpportunityControllerCreateOpportunityResponses = {
     201: LegacyReadOpportunityDto;
@@ -5521,6 +5600,19 @@ export type OpportunityControllerGetCategoriesData = {
     url: '/opportunity/categories';
 };
 
+export type OpportunityControllerGetCategoriesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerGetCategoriesError = OpportunityControllerGetCategoriesErrors[keyof OpportunityControllerGetCategoriesErrors];
+
 export type OpportunityControllerGetCategoriesResponses = {
     200: unknown;
 };
@@ -5534,6 +5626,19 @@ export type OpportunityControllerDeleteOpportunityData = {
     url: '/opportunity/{id}';
 };
 
+export type OpportunityControllerDeleteOpportunityErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerDeleteOpportunityError = OpportunityControllerDeleteOpportunityErrors[keyof OpportunityControllerDeleteOpportunityErrors];
+
 export type OpportunityControllerDeleteOpportunityResponses = {
     200: unknown;
 };
@@ -5546,6 +5651,19 @@ export type OpportunityControllerGetOpportunityData = {
     query?: never;
     url: '/opportunity/{id}';
 };
+
+export type OpportunityControllerGetOpportunityErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerGetOpportunityError = OpportunityControllerGetOpportunityErrors[keyof OpportunityControllerGetOpportunityErrors];
 
 export type OpportunityControllerGetOpportunityResponses = {
     200: LegacyReadOpportunityDto;
@@ -5561,6 +5679,19 @@ export type OpportunityControllerUpdateOpportunityData = {
     query?: never;
     url: '/opportunity/{id}';
 };
+
+export type OpportunityControllerUpdateOpportunityErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerUpdateOpportunityError = OpportunityControllerUpdateOpportunityErrors[keyof OpportunityControllerUpdateOpportunityErrors];
 
 export type OpportunityControllerUpdateOpportunityResponses = {
     200: LegacyReadOpportunityDto;
@@ -5584,7 +5715,13 @@ export type ProviderControllerCreateProviderErrors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ProviderControllerCreateProviderError = ProviderControllerCreateProviderErrors[keyof ProviderControllerCreateProviderErrors];
 
 export type ProviderControllerCreateProviderResponses = {
     /**
@@ -5616,7 +5753,13 @@ export type ProviderControllerDeleteProviderErrors = {
      * Provider not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ProviderControllerDeleteProviderError = ProviderControllerDeleteProviderErrors[keyof ProviderControllerDeleteProviderErrors];
 
 export type ProviderControllerDeleteProviderResponses = {
     /**
@@ -5648,7 +5791,13 @@ export type ProviderControllerUpdateProviderErrors = {
      * Provider not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ProviderControllerUpdateProviderError = ProviderControllerUpdateProviderErrors[keyof ProviderControllerUpdateProviderErrors];
 
 export type ProviderControllerUpdateProviderResponses = {
     /**
@@ -5679,7 +5828,13 @@ export type ProvidersControllerGetProvidersErrors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ProvidersControllerGetProvidersError = ProvidersControllerGetProvidersErrors[keyof ProvidersControllerGetProvidersErrors];
 
 export type ProvidersControllerGetProvidersResponses = {
     /**
@@ -5706,7 +5861,13 @@ export type ProvidersControllerCreateProvidersErrors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ProvidersControllerCreateProvidersError = ProvidersControllerCreateProvidersErrors[keyof ProvidersControllerCreateProvidersErrors];
 
 export type ProvidersControllerCreateProvidersResponses = {
     /**
@@ -5721,6 +5882,19 @@ export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Data = {
     query?: never;
     url: '/v2/purchaseRegister';
 };
+
+export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Error = PurchaseRegisterControllerCreatePurchaseRegisterItemV2Errors[keyof PurchaseRegisterControllerCreatePurchaseRegisterItemV2Errors];
 
 export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Responses = {
     201: ReadAccountingBookDto;
@@ -5737,6 +5911,19 @@ export type PurchaseRegisterControllerDeletePurchaseRegisterItemV2Data = {
     url: '/v2/purchaseRegister/{id}';
 };
 
+export type PurchaseRegisterControllerDeletePurchaseRegisterItemV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type PurchaseRegisterControllerDeletePurchaseRegisterItemV2Error = PurchaseRegisterControllerDeletePurchaseRegisterItemV2Errors[keyof PurchaseRegisterControllerDeletePurchaseRegisterItemV2Errors];
+
 export type PurchaseRegisterControllerDeletePurchaseRegisterItemV2Responses = {
     200: unknown;
 };
@@ -5750,6 +5937,19 @@ export type PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemData = {
     url: '/purchaseRegister/{id}';
 };
 
+export type PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemError = PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemErrors[keyof PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemErrors];
+
 export type PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemResponses = {
     200: unknown;
 };
@@ -5760,6 +5960,19 @@ export type TaskControllerCreateTaskData = {
     query?: never;
     url: '/task';
 };
+
+export type TaskControllerCreateTaskErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type TaskControllerCreateTaskError = TaskControllerCreateTaskErrors[keyof TaskControllerCreateTaskErrors];
 
 export type TaskControllerCreateTaskResponses = {
     201: ReadTaskDto;
@@ -5776,6 +5989,19 @@ export type TaskControllerDeleteTaskData = {
     url: '/task/{id}';
 };
 
+export type TaskControllerDeleteTaskErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type TaskControllerDeleteTaskError = TaskControllerDeleteTaskErrors[keyof TaskControllerDeleteTaskErrors];
+
 export type TaskControllerDeleteTaskResponses = {
     200: unknown;
 };
@@ -5788,6 +6014,19 @@ export type TaskControllerUpdateTaskData = {
     query?: never;
     url: '/task/{id}';
 };
+
+export type TaskControllerUpdateTaskErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type TaskControllerUpdateTaskError = TaskControllerUpdateTaskErrors[keyof TaskControllerUpdateTaskErrors];
 
 export type TaskControllerUpdateTaskResponses = {
     200: unknown;
@@ -5809,6 +6048,19 @@ export type TasksControllerGetTasksData = {
     url: '/tasks';
 };
 
+export type TasksControllerGetTasksErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type TasksControllerGetTasksError = TasksControllerGetTasksErrors[keyof TasksControllerGetTasksErrors];
+
 export type TasksControllerGetTasksResponses = {
     200: ReadTaskCollectionDto;
 };
@@ -5821,6 +6073,19 @@ export type WebhookControllerPostWebhookCompanyData = {
     query?: never;
     url: '/webhook';
 };
+
+export type WebhookControllerPostWebhookCompanyErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type WebhookControllerPostWebhookCompanyError = WebhookControllerPostWebhookCompanyErrors[keyof WebhookControllerPostWebhookCompanyErrors];
 
 export type WebhookControllerPostWebhookCompanyResponses = {
     201: ReadWebhookDto;
@@ -5836,6 +6101,19 @@ export type WebhookControllerDeleteWebhookCompanyData = {
     query?: never;
     url: '/webhook/{id}';
 };
+
+export type WebhookControllerDeleteWebhookCompanyErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type WebhookControllerDeleteWebhookCompanyError = WebhookControllerDeleteWebhookCompanyErrors[keyof WebhookControllerDeleteWebhookCompanyErrors];
 
 export type WebhookControllerDeleteWebhookCompanyResponses = {
     200: unknown;
@@ -5859,7 +6137,13 @@ export type EstimateControllerCreateEstimateByContactOrOrganizationIdV2Errors = 
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerCreateEstimateByContactOrOrganizationIdV2Error = EstimateControllerCreateEstimateByContactOrOrganizationIdV2Errors[keyof EstimateControllerCreateEstimateByContactOrOrganizationIdV2Errors];
 
 export type EstimateControllerCreateEstimateByContactOrOrganizationIdV2Responses = {
     /**
@@ -5884,10 +6168,20 @@ export type EstimateControllerGetEstimateV2Data = {
 
 export type EstimateControllerGetEstimateV2Errors = {
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerGetEstimateV2Error = EstimateControllerGetEstimateV2Errors[keyof EstimateControllerGetEstimateV2Errors];
 
 export type EstimateControllerGetEstimateV2Responses = {
     200: ReadEstimateDto;
@@ -5916,7 +6210,13 @@ export type EstimateControllerUpdateTimelineV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUpdateTimelineV2Error = EstimateControllerUpdateTimelineV2Errors[keyof EstimateControllerUpdateTimelineV2Errors];
 
 export type EstimateControllerUpdateTimelineV2Responses = {
     /**
@@ -5948,7 +6248,13 @@ export type EstimateControllerSignV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerSignV2Error = EstimateControllerSignV2Errors[keyof EstimateControllerSignV2Errors];
 
 export type EstimateControllerSignV2Responses = {
     /**
@@ -5980,7 +6286,13 @@ export type EstimateControllerUnsignV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUnsignV2Error = EstimateControllerUnsignV2Errors[keyof EstimateControllerUnsignV2Errors];
 
 export type EstimateControllerUnsignV2Responses = {
     /**
@@ -6012,7 +6324,13 @@ export type EstimateControllerRefuseV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerRefuseV2Error = EstimateControllerRefuseV2Errors[keyof EstimateControllerRefuseV2Errors];
 
 export type EstimateControllerRefuseV2Responses = {
     /**
@@ -6044,7 +6362,13 @@ export type EstimateControllerUnrefuseV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUnrefuseV2Error = EstimateControllerUnrefuseV2Errors[keyof EstimateControllerUnrefuseV2Errors];
 
 export type EstimateControllerUnrefuseV2Responses = {
     /**
@@ -6080,7 +6404,13 @@ export type EstimateControllerCreateFinalInvoiceV2Errors = {
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerCreateFinalInvoiceV2Error = EstimateControllerCreateFinalInvoiceV2Errors[keyof EstimateControllerCreateFinalInvoiceV2Errors];
 
 export type EstimateControllerCreateFinalInvoiceV2Responses = {
     /**
@@ -6116,7 +6446,13 @@ export type EstimateControllerCreateAdvanceV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerCreateAdvanceV2Error = EstimateControllerCreateAdvanceV2Errors[keyof EstimateControllerCreateAdvanceV2Errors];
 
 export type EstimateControllerCreateAdvanceV2Responses = {
     /**
@@ -6152,7 +6488,13 @@ export type EstimateControllerUpdateGeneralInformationsV2Errors = {
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUpdateGeneralInformationsV2Error = EstimateControllerUpdateGeneralInformationsV2Errors[keyof EstimateControllerUpdateGeneralInformationsV2Errors];
 
 export type EstimateControllerUpdateGeneralInformationsV2Responses = {
     /**
@@ -6184,7 +6526,13 @@ export type EstimateControllerUpdateLocaleV2Errors = {
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUpdateLocaleV2Error = EstimateControllerUpdateLocaleV2Errors[keyof EstimateControllerUpdateLocaleV2Errors];
 
 export type EstimateControllerUpdateLocaleV2Responses = {
     /**
@@ -6216,7 +6564,13 @@ export type EstimateControllerUpdateCurrencyV2Errors = {
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUpdateCurrencyV2Error = EstimateControllerUpdateCurrencyV2Errors[keyof EstimateControllerUpdateCurrencyV2Errors];
 
 export type EstimateControllerUpdateCurrencyV2Responses = {
     /**
@@ -6252,7 +6606,13 @@ export type EstimateControllerUpdateAdvanceLinesV2Errors = {
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerUpdateAdvanceLinesV2Error = EstimateControllerUpdateAdvanceLinesV2Errors[keyof EstimateControllerUpdateAdvanceLinesV2Errors];
 
 export type EstimateControllerUpdateAdvanceLinesV2Responses = {
     /**
@@ -6288,7 +6648,13 @@ export type EstimateControllerRevertToDraftV2Errors = {
      * Estimate not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EstimateControllerRevertToDraftV2Error = EstimateControllerRevertToDraftV2Errors[keyof EstimateControllerRevertToDraftV2Errors];
 
 export type EstimateControllerRevertToDraftV2Responses = {
     /**
@@ -6320,7 +6686,13 @@ export type InvoiceControllerGetInvoiceV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerGetInvoiceV2Error = InvoiceControllerGetInvoiceV2Errors[keyof InvoiceControllerGetInvoiceV2Errors];
 
 export type InvoiceControllerGetInvoiceV2Responses = {
     /**
@@ -6349,7 +6721,13 @@ export type InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Error = InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Errors[keyof InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Errors];
 
 export type InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Responses = {
     /**
@@ -6393,7 +6771,13 @@ export type InvoiceControllerUpdateInvoiceLinesV2Errors = {
      * Conflict - `LINES_REWRITE_WITHOUT_COMMON_LINE`: the document has sections and the request, without `sections`, shares no line with it (empty `lines` included). Send `sections`, or `sections: []` to remove the structure. The document is unchanged.
      */
     409: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceLinesV2Error = InvoiceControllerUpdateInvoiceLinesV2Errors[keyof InvoiceControllerUpdateInvoiceLinesV2Errors];
 
 export type InvoiceControllerUpdateInvoiceLinesV2Responses = {
     /**
@@ -6425,7 +6809,13 @@ export type InvoiceControllerUpdateInvoiceDeliveryAddressV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceDeliveryAddressV2Error = InvoiceControllerUpdateInvoiceDeliveryAddressV2Errors[keyof InvoiceControllerUpdateInvoiceDeliveryAddressV2Errors];
 
 export type InvoiceControllerUpdateInvoiceDeliveryAddressV2Responses = {
     /**
@@ -6457,7 +6847,13 @@ export type InvoiceControllerUpdateTimelineV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateTimelineV2Error = InvoiceControllerUpdateTimelineV2Errors[keyof InvoiceControllerUpdateTimelineV2Errors];
 
 export type InvoiceControllerUpdateTimelineV2Responses = {
     /**
@@ -6489,7 +6885,13 @@ export type InvoiceControllerUpdateInvoicePaymentRequestV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoicePaymentRequestV2Error = InvoiceControllerUpdateInvoicePaymentRequestV2Errors[keyof InvoiceControllerUpdateInvoicePaymentRequestV2Errors];
 
 export type InvoiceControllerUpdateInvoicePaymentRequestV2Responses = {
     /**
@@ -6525,7 +6927,13 @@ export type InvoiceControllerFinalizeInvoiceV2Errors = {
      * data.code billing.numbering.not_confirmed: numbering not verified yet, invoice format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, invoice format not compliant.
      */
     422: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerFinalizeInvoiceV2Error = InvoiceControllerFinalizeInvoiceV2Errors[keyof InvoiceControllerFinalizeInvoiceV2Errors];
 
 export type InvoiceControllerFinalizeInvoiceV2Responses = {
     /**
@@ -6557,7 +6965,13 @@ export type InvoiceControllerUpdateInvoiceGeneralInformationsV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceGeneralInformationsV2Error = InvoiceControllerUpdateInvoiceGeneralInformationsV2Errors[keyof InvoiceControllerUpdateInvoiceGeneralInformationsV2Errors];
 
 export type InvoiceControllerUpdateInvoiceGeneralInformationsV2Responses = {
     /**
@@ -6597,7 +7011,13 @@ export type InvoiceControllerActivateOnlinePaymentV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerActivateOnlinePaymentV2Error = InvoiceControllerActivateOnlinePaymentV2Errors[keyof InvoiceControllerActivateOnlinePaymentV2Errors];
 
 export type InvoiceControllerActivateOnlinePaymentV2Responses = {
     /**
@@ -6629,7 +7049,13 @@ export type InvoiceControllerUpdateInvoiceLocaleV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceLocaleV2Error = InvoiceControllerUpdateInvoiceLocaleV2Errors[keyof InvoiceControllerUpdateInvoiceLocaleV2Errors];
 
 export type InvoiceControllerUpdateInvoiceLocaleV2Responses = {
     /**
@@ -6661,7 +7087,13 @@ export type InvoiceControllerUpdateInvoiceCurrencyV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceCurrencyV2Error = InvoiceControllerUpdateInvoiceCurrencyV2Errors[keyof InvoiceControllerUpdateInvoiceCurrencyV2Errors];
 
 export type InvoiceControllerUpdateInvoiceCurrencyV2Responses = {
     /**
@@ -6693,7 +7125,13 @@ export type InvoiceControllerUpdateDisplaySettingsV2Errors = {
      * Facture non trouvée
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateDisplaySettingsV2Error = InvoiceControllerUpdateDisplaySettingsV2Errors[keyof InvoiceControllerUpdateDisplaySettingsV2Errors];
 
 export type InvoiceControllerUpdateDisplaySettingsV2Responses = {
     /**
@@ -6725,7 +7163,13 @@ export type InvoiceControllerUpdateInvoiceBankInformationV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceBankInformationV2Error = InvoiceControllerUpdateInvoiceBankInformationV2Errors[keyof InvoiceControllerUpdateInvoiceBankInformationV2Errors];
 
 export type InvoiceControllerUpdateInvoiceBankInformationV2Responses = {
     /**
@@ -6757,7 +7201,13 @@ export type InvoiceControllerDeleteInvoiceFrequencyV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerDeleteInvoiceFrequencyV2Error = InvoiceControllerDeleteInvoiceFrequencyV2Errors[keyof InvoiceControllerDeleteInvoiceFrequencyV2Errors];
 
 export type InvoiceControllerDeleteInvoiceFrequencyV2Responses = {
     /**
@@ -6789,7 +7239,13 @@ export type InvoiceControllerCreateInvoiceFrequencyV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerCreateInvoiceFrequencyV2Error = InvoiceControllerCreateInvoiceFrequencyV2Errors[keyof InvoiceControllerCreateInvoiceFrequencyV2Errors];
 
 export type InvoiceControllerCreateInvoiceFrequencyV2Responses = {
     /**
@@ -6825,7 +7281,13 @@ export type InvoiceControllerUpdateInvoiceFrequencyV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerUpdateInvoiceFrequencyV2Error = InvoiceControllerUpdateInvoiceFrequencyV2Errors[keyof InvoiceControllerUpdateInvoiceFrequencyV2Errors];
 
 export type InvoiceControllerUpdateInvoiceFrequencyV2Responses = {
     /**
@@ -6857,7 +7319,13 @@ export type InvoiceControllerCreateAssetV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerCreateAssetV2Error = InvoiceControllerCreateAssetV2Errors[keyof InvoiceControllerCreateAssetV2Errors];
 
 export type InvoiceControllerCreateAssetV2Responses = {
     /**
@@ -6889,7 +7357,13 @@ export type InvoiceControllerCancelInvoiceV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type InvoiceControllerCancelInvoiceV2Error = InvoiceControllerCancelInvoiceV2Errors[keyof InvoiceControllerCancelInvoiceV2Errors];
 
 export type InvoiceControllerCancelInvoiceV2Responses = {
     /**
@@ -6933,6 +7407,19 @@ export type BillingsControllerGetBillingsV2Data = {
     url: '/v2/billings';
 };
 
+export type BillingsControllerGetBillingsV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type BillingsControllerGetBillingsV2Error = BillingsControllerGetBillingsV2Errors[keyof BillingsControllerGetBillingsV2Errors];
+
 export type BillingsControllerGetBillingsV2Responses = {
     /**
      * The billings records
@@ -6973,6 +7460,19 @@ export type BillingsControllerGetBillingStatisticsV2Data = {
     url: '/v2/billings/statistics';
 };
 
+export type BillingsControllerGetBillingStatisticsV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type BillingsControllerGetBillingStatisticsV2Error = BillingsControllerGetBillingStatisticsV2Errors[keyof BillingsControllerGetBillingStatisticsV2Errors];
+
 export type BillingsControllerGetBillingStatisticsV2Responses = {
     /**
      * The billing statistics
@@ -7005,7 +7505,13 @@ export type BillingControllerDownloadPdfV2Errors = {
      * Billing document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerDownloadPdfV2Error = BillingControllerDownloadPdfV2Errors[keyof BillingControllerDownloadPdfV2Errors];
 
 export type BillingControllerDownloadPdfV2Responses = {
     200: Blob | File;
@@ -7034,7 +7540,13 @@ export type BillingControllerArchiveBillingDocumentV2Errors = {
      * Document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerArchiveBillingDocumentV2Error = BillingControllerArchiveBillingDocumentV2Errors[keyof BillingControllerArchiveBillingDocumentV2Errors];
 
 export type BillingControllerArchiveBillingDocumentV2Responses = {
     /**
@@ -7066,7 +7578,13 @@ export type BillingControllerUnarchiveBillingDocumentV2Errors = {
      * Document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUnarchiveBillingDocumentV2Error = BillingControllerUnarchiveBillingDocumentV2Errors[keyof BillingControllerUnarchiveBillingDocumentV2Errors];
 
 export type BillingControllerUnarchiveBillingDocumentV2Responses = {
     /**
@@ -7098,7 +7616,13 @@ export type BillingControllerUpdateTitleV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUpdateTitleV2Error = BillingControllerUpdateTitleV2Errors[keyof BillingControllerUpdateTitleV2Errors];
 
 export type BillingControllerUpdateTitleV2Responses = {
     /**
@@ -7130,7 +7654,13 @@ export type BillingControllerAddBillingAttachmentV2Errors = {
      * Billing or file not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerAddBillingAttachmentV2Error = BillingControllerAddBillingAttachmentV2Errors[keyof BillingControllerAddBillingAttachmentV2Errors];
 
 export type BillingControllerAddBillingAttachmentV2Responses = {
     /**
@@ -7162,7 +7692,13 @@ export type BillingControllerDeleteBillingDocumentV2Errors = {
      * Document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerDeleteBillingDocumentV2Error = BillingControllerDeleteBillingDocumentV2Errors[keyof BillingControllerDeleteBillingDocumentV2Errors];
 
 export type BillingControllerDeleteBillingDocumentV2Responses = {
     /**
@@ -7194,7 +7730,13 @@ export type BillingControllerGetBillingByIdV2Errors = {
      * Billing document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerGetBillingByIdV2Error = BillingControllerGetBillingByIdV2Errors[keyof BillingControllerGetBillingByIdV2Errors];
 
 export type BillingControllerGetBillingByIdV2Responses = {
     /**
@@ -7230,7 +7772,13 @@ export type BillingControllerRenderEmailV2Errors = {
      * Document non trouvée
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerRenderEmailV2Error = BillingControllerRenderEmailV2Errors[keyof BillingControllerRenderEmailV2Errors];
 
 export type BillingControllerRenderEmailV2Responses = {
     /**
@@ -7266,7 +7814,13 @@ export type BillingControllerSendEmailTestV2Errors = {
      * Document non trouvée
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerSendEmailTestV2Error = BillingControllerSendEmailTestV2Errors[keyof BillingControllerSendEmailTestV2Errors];
 
 export type BillingControllerSendEmailTestV2Responses = {
     /**
@@ -7306,7 +7860,13 @@ export type BillingControllerSendByEmailV2Errors = {
      * Billing document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerSendByEmailV2Error = BillingControllerSendByEmailV2Errors[keyof BillingControllerSendByEmailV2Errors];
 
 export type BillingControllerSendByEmailV2Responses = {
     /**
@@ -7342,7 +7902,13 @@ export type BillingControllerUpdateBankInformationV2Errors = {
      * Billing not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUpdateBankInformationV2Error = BillingControllerUpdateBankInformationV2Errors[keyof BillingControllerUpdateBankInformationV2Errors];
 
 export type BillingControllerUpdateBankInformationV2Responses = {
     /**
@@ -7378,7 +7944,13 @@ export type BillingControllerUpdateBillingDeliveryAddressV2Errors = {
      * Billing not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUpdateBillingDeliveryAddressV2Error = BillingControllerUpdateBillingDeliveryAddressV2Errors[keyof BillingControllerUpdateBillingDeliveryAddressV2Errors];
 
 export type BillingControllerUpdateBillingDeliveryAddressV2Responses = {
     /**
@@ -7422,7 +7994,13 @@ export type BillingControllerFinalizeV2Errors = {
      * data.code billing.numbering.not_confirmed: numbering not verified yet, type format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, type format not compliant. data.code billing.numbering.number_too_long. data: number, max (NUMBER_MAX_LENGTH), counter. data.code billing.numbering.rank_out_of_bounds. data: rank, min (next counter rank), max (next free rank)
      */
     422: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerFinalizeV2Error = BillingControllerFinalizeV2Errors[keyof BillingControllerFinalizeV2Errors];
 
 export type BillingControllerFinalizeV2Responses = {
     /**
@@ -7466,7 +8044,13 @@ export type BillingControllerUpdateLinesV2Errors = {
      * Conflict - `LINES_REWRITE_WITHOUT_COMMON_LINE`: the document has sections and the request, without `sections`, shares no line with it (empty `lines` included). Send `sections`, or `sections: []` to remove the structure. The document is unchanged.
      */
     409: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUpdateLinesV2Error = BillingControllerUpdateLinesV2Errors[keyof BillingControllerUpdateLinesV2Errors];
 
 export type BillingControllerUpdateLinesV2Responses = {
     /**
@@ -7506,7 +8090,13 @@ export type BillingControllerMigrateSapProductsV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerMigrateSapProductsV2Error = BillingControllerMigrateSapProductsV2Errors[keyof BillingControllerMigrateSapProductsV2Errors];
 
 export type BillingControllerMigrateSapProductsV2Responses = {
     /**
@@ -7530,6 +8120,19 @@ export type BillingControllerToggleIncludeDiscountDisbursementV2Data = {
     query?: never;
     url: '/v2/billing/{billingId}/include-discount-disbursement';
 };
+
+export type BillingControllerToggleIncludeDiscountDisbursementV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type BillingControllerToggleIncludeDiscountDisbursementV2Error = BillingControllerToggleIncludeDiscountDisbursementV2Errors[keyof BillingControllerToggleIncludeDiscountDisbursementV2Errors];
 
 export type BillingControllerToggleIncludeDiscountDisbursementV2Responses = {
     /**
@@ -7561,7 +8164,13 @@ export type BillingControllerUpdateDisplaySettingsV2Errors = {
      * Billing document not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUpdateDisplaySettingsV2Error = BillingControllerUpdateDisplaySettingsV2Errors[keyof BillingControllerUpdateDisplaySettingsV2Errors];
 
 export type BillingControllerUpdateDisplaySettingsV2Responses = {
     /**
@@ -7597,7 +8206,13 @@ export type BillingControllerUpdateDocumentThemeV2Errors = {
      * Billing document or theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerUpdateDocumentThemeV2Error = BillingControllerUpdateDocumentThemeV2Errors[keyof BillingControllerUpdateDocumentThemeV2Errors];
 
 export type BillingControllerUpdateDocumentThemeV2Responses = {
     /**
@@ -7624,7 +8239,13 @@ export type BillingControllerRetrievePaymentAccountV2Errors = {
      * Payment account not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingControllerRetrievePaymentAccountV2Error = BillingControllerRetrievePaymentAccountV2Errors[keyof BillingControllerRetrievePaymentAccountV2Errors];
 
 export type BillingControllerRetrievePaymentAccountV2Responses = {
     /**
@@ -7656,7 +8277,13 @@ export type AdvanceControllerGetByIdV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerGetByIdV2Error = AdvanceControllerGetByIdV2Errors[keyof AdvanceControllerGetByIdV2Errors];
 
 export type AdvanceControllerGetByIdV2Responses = {
     /**
@@ -7688,7 +8315,13 @@ export type AdvanceControllerUpdateGeneralInformationsV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerUpdateGeneralInformationsV2Error = AdvanceControllerUpdateGeneralInformationsV2Errors[keyof AdvanceControllerUpdateGeneralInformationsV2Errors];
 
 export type AdvanceControllerUpdateGeneralInformationsV2Responses = {
     /**
@@ -7728,7 +8361,13 @@ export type AdvanceControllerActivateOnlinePaymentV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerActivateOnlinePaymentV2Error = AdvanceControllerActivateOnlinePaymentV2Errors[keyof AdvanceControllerActivateOnlinePaymentV2Errors];
 
 export type AdvanceControllerActivateOnlinePaymentV2Responses = {
     /**
@@ -7760,7 +8399,13 @@ export type AdvanceControllerUpdateTimelineV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerUpdateTimelineV2Error = AdvanceControllerUpdateTimelineV2Errors[keyof AdvanceControllerUpdateTimelineV2Errors];
 
 export type AdvanceControllerUpdateTimelineV2Responses = {
     /**
@@ -7796,7 +8441,13 @@ export type AdvanceControllerUpdateAmountV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerUpdateAmountV2Error = AdvanceControllerUpdateAmountV2Errors[keyof AdvanceControllerUpdateAmountV2Errors];
 
 export type AdvanceControllerUpdateAmountV2Responses = {
     /**
@@ -7828,7 +8479,13 @@ export type AdvanceControllerCreateAssetV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerCreateAssetV2Error = AdvanceControllerCreateAssetV2Errors[keyof AdvanceControllerCreateAssetV2Errors];
 
 export type AdvanceControllerCreateAssetV2Responses = {
     /**
@@ -7860,7 +8517,13 @@ export type AdvanceControllerCancelAdvanceV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AdvanceControllerCancelAdvanceV2Error = AdvanceControllerCancelAdvanceV2Errors[keyof AdvanceControllerCancelAdvanceV2Errors];
 
 export type AdvanceControllerCancelAdvanceV2Responses = {
     /**
@@ -7884,6 +8547,19 @@ export type CustomersControllerPaginateV2Data = {
     url: '/v2/billing/customers';
 };
 
+export type CustomersControllerPaginateV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CustomersControllerPaginateV2Error = CustomersControllerPaginateV2Errors[keyof CustomersControllerPaginateV2Errors];
+
 export type CustomersControllerPaginateV2Responses = {
     200: ReadCustomerCollectionDto;
 };
@@ -7899,6 +8575,19 @@ export type CustomerControllerRetrieveCustomerByContactV2Data = {
     url: '/v2/customer/contact/{id}';
 };
 
+export type CustomerControllerRetrieveCustomerByContactV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CustomerControllerRetrieveCustomerByContactV2Error = CustomerControllerRetrieveCustomerByContactV2Errors[keyof CustomerControllerRetrieveCustomerByContactV2Errors];
+
 export type CustomerControllerRetrieveCustomerByContactV2Responses = {
     200: ReadCustomerDto;
 };
@@ -7913,6 +8602,19 @@ export type CustomerControllerRetrieveCustomerByOrganizationV2Data = {
     query?: never;
     url: '/v2/customer/organization/{id}';
 };
+
+export type CustomerControllerRetrieveCustomerByOrganizationV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CustomerControllerRetrieveCustomerByOrganizationV2Error = CustomerControllerRetrieveCustomerByOrganizationV2Errors[keyof CustomerControllerRetrieveCustomerByOrganizationV2Errors];
 
 export type CustomerControllerRetrieveCustomerByOrganizationV2Responses = {
     200: ReadCustomerDto;
@@ -7934,10 +8636,20 @@ export type AssetControllerGetAssetV2Data = {
 
 export type AssetControllerGetAssetV2Errors = {
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AssetControllerGetAssetV2Error = AssetControllerGetAssetV2Errors[keyof AssetControllerGetAssetV2Errors];
 
 export type AssetControllerGetAssetV2Responses = {
     /**
@@ -7969,7 +8681,13 @@ export type AssetControllerCreateAssetByContactOrOrganizationIdV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AssetControllerCreateAssetByContactOrOrganizationIdV2Error = AssetControllerCreateAssetByContactOrOrganizationIdV2Errors[keyof AssetControllerCreateAssetByContactOrOrganizationIdV2Errors];
 
 export type AssetControllerCreateAssetByContactOrOrganizationIdV2Responses = {
     /**
@@ -8001,7 +8719,13 @@ export type AssetControllerUpdateGeneralInformationsV2Errors = {
      * Asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AssetControllerUpdateGeneralInformationsV2Error = AssetControllerUpdateGeneralInformationsV2Errors[keyof AssetControllerUpdateGeneralInformationsV2Errors];
 
 export type AssetControllerUpdateGeneralInformationsV2Responses = {
     /**
@@ -8033,7 +8757,13 @@ export type AssetControllerUpdateTimelineV2Errors = {
      * Asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AssetControllerUpdateTimelineV2Error = AssetControllerUpdateTimelineV2Errors[keyof AssetControllerUpdateTimelineV2Errors];
 
 export type AssetControllerUpdateTimelineV2Responses = {
     /**
@@ -8065,7 +8795,13 @@ export type AssetControllerUpdateLocaleV2Errors = {
      * Asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AssetControllerUpdateLocaleV2Error = AssetControllerUpdateLocaleV2Errors[keyof AssetControllerUpdateLocaleV2Errors];
 
 export type AssetControllerUpdateLocaleV2Responses = {
     /**
@@ -8097,7 +8833,13 @@ export type AssetControllerUpdateCurrencyV2Errors = {
      * Asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AssetControllerUpdateCurrencyV2Error = AssetControllerUpdateCurrencyV2Errors[keyof AssetControllerUpdateCurrencyV2Errors];
 
 export type AssetControllerUpdateCurrencyV2Responses = {
     /**
@@ -8120,7 +8862,13 @@ export type BillingThemeControllerListThemesV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerListThemesV2Error = BillingThemeControllerListThemesV2Errors[keyof BillingThemeControllerListThemesV2Errors];
 
 export type BillingThemeControllerListThemesV2Responses = {
     /**
@@ -8147,7 +8895,13 @@ export type BillingThemeControllerCreateThemeV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerCreateThemeV2Error = BillingThemeControllerCreateThemeV2Errors[keyof BillingThemeControllerCreateThemeV2Errors];
 
 export type BillingThemeControllerCreateThemeV2Responses = {
     /**
@@ -8167,10 +8921,20 @@ export type BillingThemeControllerGetThemeAssignmentsV2Data = {
 
 export type BillingThemeControllerGetThemeAssignmentsV2Errors = {
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Assignments not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerGetThemeAssignmentsV2Error = BillingThemeControllerGetThemeAssignmentsV2Errors[keyof BillingThemeControllerGetThemeAssignmentsV2Errors];
 
 export type BillingThemeControllerGetThemeAssignmentsV2Responses = {
     /**
@@ -8193,7 +8957,17 @@ export type BillingThemeControllerSetThemeAssignmentsV2Errors = {
      * Invalid input data
      */
     400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerSetThemeAssignmentsV2Error = BillingThemeControllerSetThemeAssignmentsV2Errors[keyof BillingThemeControllerSetThemeAssignmentsV2Errors];
 
 export type BillingThemeControllerSetThemeAssignmentsV2Responses = {
     /**
@@ -8229,7 +9003,13 @@ export type BillingThemeControllerDeleteThemeV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerDeleteThemeV2Error = BillingThemeControllerDeleteThemeV2Errors[keyof BillingThemeControllerDeleteThemeV2Errors];
 
 export type BillingThemeControllerDeleteThemeV2Responses = {
     /**
@@ -8261,7 +9041,13 @@ export type BillingThemeControllerGetThemeV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerGetThemeV2Error = BillingThemeControllerGetThemeV2Errors[keyof BillingThemeControllerGetThemeV2Errors];
 
 export type BillingThemeControllerGetThemeV2Responses = {
     /**
@@ -8290,6 +9076,10 @@ export type BillingThemeControllerUpdateThemeV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8297,7 +9087,13 @@ export type BillingThemeControllerUpdateThemeV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeV2Error = BillingThemeControllerUpdateThemeV2Errors[keyof BillingThemeControllerUpdateThemeV2Errors];
 
 export type BillingThemeControllerUpdateThemeV2Responses = {
     /**
@@ -8326,10 +9122,20 @@ export type BillingThemeControllerUpdateThemeNameV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeNameV2Error = BillingThemeControllerUpdateThemeNameV2Errors[keyof BillingThemeControllerUpdateThemeNameV2Errors];
 
 export type BillingThemeControllerUpdateThemeNameV2Responses = {
     /**
@@ -8358,6 +9164,10 @@ export type BillingThemeControllerUpdateThemeStructureV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8365,7 +9175,13 @@ export type BillingThemeControllerUpdateThemeStructureV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeStructureV2Error = BillingThemeControllerUpdateThemeStructureV2Errors[keyof BillingThemeControllerUpdateThemeStructureV2Errors];
 
 export type BillingThemeControllerUpdateThemeStructureV2Responses = {
     /**
@@ -8394,10 +9210,20 @@ export type BillingThemeControllerUpdateThemeColorsV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeColorsV2Error = BillingThemeControllerUpdateThemeColorsV2Errors[keyof BillingThemeControllerUpdateThemeColorsV2Errors];
 
 export type BillingThemeControllerUpdateThemeColorsV2Responses = {
     /**
@@ -8426,10 +9252,20 @@ export type BillingThemeControllerUpdateThemeLogoV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeLogoV2Error = BillingThemeControllerUpdateThemeLogoV2Errors[keyof BillingThemeControllerUpdateThemeLogoV2Errors];
 
 export type BillingThemeControllerUpdateThemeLogoV2Responses = {
     /**
@@ -8458,6 +9294,10 @@ export type BillingThemeControllerUpdateThemeTypographyV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8465,7 +9305,13 @@ export type BillingThemeControllerUpdateThemeTypographyV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeTypographyV2Error = BillingThemeControllerUpdateThemeTypographyV2Errors[keyof BillingThemeControllerUpdateThemeTypographyV2Errors];
 
 export type BillingThemeControllerUpdateThemeTypographyV2Responses = {
     /**
@@ -8494,6 +9340,10 @@ export type BillingThemeControllerUpdateThemeTableV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8501,7 +9351,13 @@ export type BillingThemeControllerUpdateThemeTableV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeTableV2Error = BillingThemeControllerUpdateThemeTableV2Errors[keyof BillingThemeControllerUpdateThemeTableV2Errors];
 
 export type BillingThemeControllerUpdateThemeTableV2Responses = {
     /**
@@ -8530,6 +9386,10 @@ export type BillingThemeControllerUpdateThemeDecorationV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8537,7 +9397,13 @@ export type BillingThemeControllerUpdateThemeDecorationV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeDecorationV2Error = BillingThemeControllerUpdateThemeDecorationV2Errors[keyof BillingThemeControllerUpdateThemeDecorationV2Errors];
 
 export type BillingThemeControllerUpdateThemeDecorationV2Responses = {
     /**
@@ -8566,6 +9432,10 @@ export type BillingThemeControllerUpdateThemeFooterV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8573,7 +9443,13 @@ export type BillingThemeControllerUpdateThemeFooterV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeFooterV2Error = BillingThemeControllerUpdateThemeFooterV2Errors[keyof BillingThemeControllerUpdateThemeFooterV2Errors];
 
 export type BillingThemeControllerUpdateThemeFooterV2Responses = {
     /**
@@ -8602,10 +9478,20 @@ export type BillingThemeControllerUpdateThemeMarginsV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeMarginsV2Error = BillingThemeControllerUpdateThemeMarginsV2Errors[keyof BillingThemeControllerUpdateThemeMarginsV2Errors];
 
 export type BillingThemeControllerUpdateThemeMarginsV2Responses = {
     /**
@@ -8634,10 +9520,20 @@ export type BillingThemeControllerUpdateThemeArticleImageSizeV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeArticleImageSizeV2Error = BillingThemeControllerUpdateThemeArticleImageSizeV2Errors[keyof BillingThemeControllerUpdateThemeArticleImageSizeV2Errors];
 
 export type BillingThemeControllerUpdateThemeArticleImageSizeV2Responses = {
     /**
@@ -8666,6 +9562,10 @@ export type BillingThemeControllerUpdateThemeLinksV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Advanced customization not allowed by the plan
      */
     403: unknown;
@@ -8673,7 +9573,13 @@ export type BillingThemeControllerUpdateThemeLinksV2Errors = {
      * Theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeLinksV2Error = BillingThemeControllerUpdateThemeLinksV2Errors[keyof BillingThemeControllerUpdateThemeLinksV2Errors];
 
 export type BillingThemeControllerUpdateThemeLinksV2Responses = {
     /**
@@ -8702,10 +9608,20 @@ export type BillingThemeControllerUpdateThemeDocumentTypesV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Assignments not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerUpdateThemeDocumentTypesV2Error = BillingThemeControllerUpdateThemeDocumentTypesV2Errors[keyof BillingThemeControllerUpdateThemeDocumentTypesV2Errors];
 
 export type BillingThemeControllerUpdateThemeDocumentTypesV2Responses = {
     /**
@@ -8741,7 +9657,13 @@ export type BillingThemeControllerDuplicateThemeV2Errors = {
      * Source theme not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeControllerDuplicateThemeV2Error = BillingThemeControllerDuplicateThemeV2Errors[keyof BillingThemeControllerDuplicateThemeV2Errors];
 
 export type BillingThemeControllerDuplicateThemeV2Responses = {
     /**
@@ -8772,7 +9694,13 @@ export type BillingThemeAssetControllerUploadV2Errors = {
      * Category cover while client-portal-branding is off for the company
      */
     403: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeAssetControllerUploadV2Error = BillingThemeAssetControllerUploadV2Errors[keyof BillingThemeAssetControllerUploadV2Errors];
 
 export type BillingThemeAssetControllerUploadV2Responses = {
     /**
@@ -8812,7 +9740,13 @@ export type BillingThemeAssetControllerGetSuggestedColorsV2Errors = {
      * Theme asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeAssetControllerGetSuggestedColorsV2Error = BillingThemeAssetControllerGetSuggestedColorsV2Errors[keyof BillingThemeAssetControllerGetSuggestedColorsV2Errors];
 
 export type BillingThemeAssetControllerGetSuggestedColorsV2Responses = {
     /**
@@ -8844,7 +9778,13 @@ export type BillingThemeAssetControllerListV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeAssetControllerListV2Error = BillingThemeAssetControllerListV2Errors[keyof BillingThemeAssetControllerListV2Errors];
 
 export type BillingThemeAssetControllerListV2Responses = {
     /**
@@ -8876,7 +9816,13 @@ export type BillingThemeAssetControllerDeleteV2Errors = {
      * Asset not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type BillingThemeAssetControllerDeleteV2Error = BillingThemeAssetControllerDeleteV2Errors[keyof BillingThemeAssetControllerDeleteV2Errors];
 
 export type BillingThemeAssetControllerDeleteV2Responses = {
     /**
@@ -8900,10 +9846,20 @@ export type ArticleImageControllerCreateUploadUrlV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Feature disabled for the company
      */
     403: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ArticleImageControllerCreateUploadUrlV2Error = ArticleImageControllerCreateUploadUrlV2Errors[keyof ArticleImageControllerCreateUploadUrlV2Errors];
 
 export type ArticleImageControllerCreateUploadUrlV2Responses = {
     201: ReadArticleImageUploadUrlDto;
@@ -8929,6 +9885,10 @@ export type ArticleImageControllerConfirmV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Feature disabled for the company
      */
     403: unknown;
@@ -8936,7 +9896,13 @@ export type ArticleImageControllerConfirmV2Errors = {
      * No article image file of the company has this ID
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ArticleImageControllerConfirmV2Error = ArticleImageControllerConfirmV2Errors[keyof ArticleImageControllerConfirmV2Errors];
 
 export type ArticleImageControllerConfirmV2Responses = {
     200: ReadArticleImageDto;
@@ -8956,7 +9922,13 @@ export type CompanyControllerGetMeV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type CompanyControllerGetMeV2Error = CompanyControllerGetMeV2Errors[keyof CompanyControllerGetMeV2Errors];
 
 export type CompanyControllerGetMeV2Responses = {
     /**
@@ -8999,6 +9971,19 @@ export type CatalogControllerPaginateV2Data = {
     url: '/v2/catalog';
 };
 
+export type CatalogControllerPaginateV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CatalogControllerPaginateV2Error = CatalogControllerPaginateV2Errors[keyof CatalogControllerPaginateV2Errors];
+
 export type CatalogControllerPaginateV2Responses = {
     200: ReadCatalogCollectionDto;
 };
@@ -9013,6 +9998,19 @@ export type CatalogControllerRemoveV2Data = {
     query?: never;
     url: '/v2/catalog/product/{productId}';
 };
+
+export type CatalogControllerRemoveV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CatalogControllerRemoveV2Error = CatalogControllerRemoveV2Errors[keyof CatalogControllerRemoveV2Errors];
 
 export type CatalogControllerRemoveV2Responses = {
     /**
@@ -9030,6 +10028,19 @@ export type CatalogControllerRetrieveV2Data = {
     url: '/v2/catalog/product/{productId}';
 };
 
+export type CatalogControllerRetrieveV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CatalogControllerRetrieveV2Error = CatalogControllerRetrieveV2Errors[keyof CatalogControllerRetrieveV2Errors];
+
 export type CatalogControllerRetrieveV2Responses = {
     200: ReadProductDto;
 };
@@ -9045,6 +10056,19 @@ export type CatalogControllerUpdateV2Data = {
     url: '/v2/catalog/product/{productId}';
 };
 
+export type CatalogControllerUpdateV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CatalogControllerUpdateV2Error = CatalogControllerUpdateV2Errors[keyof CatalogControllerUpdateV2Errors];
+
 export type CatalogControllerUpdateV2Responses = {
     200: ReadProductDto;
 };
@@ -9057,6 +10081,19 @@ export type CatalogControllerCreateV2Data = {
     query?: never;
     url: '/v2/catalog/product';
 };
+
+export type CatalogControllerCreateV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type CatalogControllerCreateV2Error = CatalogControllerCreateV2Errors[keyof CatalogControllerCreateV2Errors];
 
 export type CatalogControllerCreateV2Responses = {
     201: ReadProductDto;
@@ -9080,7 +10117,13 @@ export type ContactControllerCreateContactErrors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ContactControllerCreateContactError = ContactControllerCreateContactErrors[keyof ContactControllerCreateContactErrors];
 
 export type ContactControllerCreateContactResponses = {
     /**
@@ -9109,7 +10152,13 @@ export type ContactControllerDeleteContactErrors = {
      * Contact not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ContactControllerDeleteContactError = ContactControllerDeleteContactErrors[keyof ContactControllerDeleteContactErrors];
 
 export type ContactControllerDeleteContactResponses = {
     /**
@@ -9136,7 +10185,13 @@ export type ContactControllerGetContactErrors = {
      * Contact not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ContactControllerGetContactError = ContactControllerGetContactErrors[keyof ContactControllerGetContactErrors];
 
 export type ContactControllerGetContactResponses = {
     /**
@@ -9169,7 +10224,13 @@ export type ContactControllerUpdateContactErrors = {
      * Contact not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ContactControllerUpdateContactError = ContactControllerUpdateContactErrors[keyof ContactControllerUpdateContactErrors];
 
 export type ContactControllerUpdateContactResponses = {
     /**
@@ -9198,7 +10259,13 @@ export type ContactControllerGetContactByLegacyIdErrors = {
      * Contact not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type ContactControllerGetContactByLegacyIdError = ContactControllerGetContactByLegacyIdErrors[keyof ContactControllerGetContactByLegacyIdErrors];
 
 export type ContactControllerGetContactByLegacyIdResponses = {
     /**
@@ -9226,8 +10293,14 @@ export type ContactsControllerRetrieveContactsData = {
 
 export type ContactsControllerRetrieveContactsErrors = {
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
     500: unknown;
 };
+
+export type ContactsControllerRetrieveContactsError = ContactsControllerRetrieveContactsErrors[keyof ContactsControllerRetrieveContactsErrors];
 
 export type ContactsControllerRetrieveContactsResponses = {
     /**
@@ -9245,6 +10318,19 @@ export type OrganizationControllerCreateOrganizationData = {
     url: '/organization';
 };
 
+export type OrganizationControllerCreateOrganizationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerCreateOrganizationError = OrganizationControllerCreateOrganizationErrors[keyof OrganizationControllerCreateOrganizationErrors];
+
 export type OrganizationControllerCreateOrganizationResponses = {
     201: ReadOrganizationDto;
 };
@@ -9259,6 +10345,19 @@ export type OrganizationControllerRetrieveOrganizationData = {
     query?: never;
     url: '/organization/{id}';
 };
+
+export type OrganizationControllerRetrieveOrganizationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerRetrieveOrganizationError = OrganizationControllerRetrieveOrganizationErrors[keyof OrganizationControllerRetrieveOrganizationErrors];
 
 export type OrganizationControllerRetrieveOrganizationResponses = {
     200: ReadOrganizationDto;
@@ -9275,6 +10374,19 @@ export type OrganizationControllerUpdateOrganizationData = {
     url: '/organization/{id}';
 };
 
+export type OrganizationControllerUpdateOrganizationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerUpdateOrganizationError = OrganizationControllerUpdateOrganizationErrors[keyof OrganizationControllerUpdateOrganizationErrors];
+
 export type OrganizationControllerUpdateOrganizationResponses = {
     200: ReadOrganizationDto;
 };
@@ -9289,6 +10401,19 @@ export type OrganizationControllerRetrieveOrganizationContactsData = {
     query?: never;
     url: '/organization/{id}/contacts';
 };
+
+export type OrganizationControllerRetrieveOrganizationContactsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerRetrieveOrganizationContactsError = OrganizationControllerRetrieveOrganizationContactsErrors[keyof OrganizationControllerRetrieveOrganizationContactsErrors];
 
 export type OrganizationControllerRetrieveOrganizationContactsResponses = {
     200: Array<ReadContactListItemDto>;
@@ -9305,6 +10430,19 @@ export type OrganizationControllerCreateOrganizationContactData = {
     url: '/organization/{id}/contact';
 };
 
+export type OrganizationControllerCreateOrganizationContactErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerCreateOrganizationContactError = OrganizationControllerCreateOrganizationContactErrors[keyof OrganizationControllerCreateOrganizationContactErrors];
+
 export type OrganizationControllerCreateOrganizationContactResponses = {
     201: ReadContactDto;
 };
@@ -9319,6 +10457,19 @@ export type OrganizationControllerUpdateOrganizationContactData = {
     query?: never;
     url: '/organization/contact/{id}';
 };
+
+export type OrganizationControllerUpdateOrganizationContactErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerUpdateOrganizationContactError = OrganizationControllerUpdateOrganizationContactErrors[keyof OrganizationControllerUpdateOrganizationContactErrors];
 
 export type OrganizationControllerUpdateOrganizationContactResponses = {
     200: ReadContactDto;
@@ -9335,6 +10486,19 @@ export type OrganizationControllerDeleteOrganizationData = {
     url: '/organization/{organizationId}';
 };
 
+export type OrganizationControllerDeleteOrganizationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerDeleteOrganizationError = OrganizationControllerDeleteOrganizationErrors[keyof OrganizationControllerDeleteOrganizationErrors];
+
 export type OrganizationControllerDeleteOrganizationResponses = {
     200: unknown;
 };
@@ -9347,6 +10511,19 @@ export type OrganizationControllerSetDefaultContactData = {
     query?: never;
     url: '/organization/{organizationId}/default-contact';
 };
+
+export type OrganizationControllerSetDefaultContactErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationControllerSetDefaultContactError = OrganizationControllerSetDefaultContactErrors[keyof OrganizationControllerSetDefaultContactErrors];
 
 export type OrganizationControllerSetDefaultContactResponses = {
     200: unknown;
@@ -9365,6 +10542,19 @@ export type OrganizationsControllerRetrieveOrganizationsData = {
     };
     url: '/organizations';
 };
+
+export type OrganizationsControllerRetrieveOrganizationsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OrganizationsControllerRetrieveOrganizationsError = OrganizationsControllerRetrieveOrganizationsErrors[keyof OrganizationsControllerRetrieveOrganizationsErrors];
 
 export type OrganizationsControllerRetrieveOrganizationsResponses = {
     200: ReadOrganizationsDto;
@@ -9408,6 +10598,19 @@ export type EInvoicingControllerGetIncomeFLowsV2Data = {
     url: '/v2/e-invoicing/income-flow';
 };
 
+export type EInvoicingControllerGetIncomeFLowsV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type EInvoicingControllerGetIncomeFLowsV2Error = EInvoicingControllerGetIncomeFLowsV2Errors[keyof EInvoicingControllerGetIncomeFLowsV2Errors];
+
 export type EInvoicingControllerGetIncomeFLowsV2Responses = {
     200: ListFlowsResponseDto;
 };
@@ -9425,10 +10628,20 @@ export type EInvoicingControllerGetFlowPfFileV2Data = {
 
 export type EInvoicingControllerGetFlowPfFileV2Errors = {
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Facture ou fichier introuvable
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EInvoicingControllerGetFlowPfFileV2Error = EInvoicingControllerGetFlowPfFileV2Errors[keyof EInvoicingControllerGetFlowPfFileV2Errors];
 
 export type EInvoicingControllerGetFlowPfFileV2Responses = {
     200: Blob | File;
@@ -9451,10 +10664,20 @@ export type EInvoicingControllerGetFlowXmlFileV2Errors = {
      */
     400: unknown;
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * Facture ou fichier introuvable
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type EInvoicingControllerGetFlowXmlFileV2Error = EInvoicingControllerGetFlowXmlFileV2Errors[keyof EInvoicingControllerGetFlowXmlFileV2Errors];
 
 export type EInvoicingControllerGetFlowXmlFileV2Responses = {
     200: Blob | File;
@@ -9480,7 +10703,13 @@ export type TransactionsControllerRetrieveTransactionByIdV2Errors = {
      * Resource not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type TransactionsControllerRetrieveTransactionByIdV2Error = TransactionsControllerRetrieveTransactionByIdV2Errors[keyof TransactionsControllerRetrieveTransactionByIdV2Errors];
 
 export type TransactionsControllerRetrieveTransactionByIdV2Responses = {
     /**
@@ -9516,7 +10745,13 @@ export type AccountingBillingControllerReconciliateInvoiceV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AccountingBillingControllerReconciliateInvoiceV2Error = AccountingBillingControllerReconciliateInvoiceV2Errors[keyof AccountingBillingControllerReconciliateInvoiceV2Errors];
 
 export type AccountingBillingControllerReconciliateInvoiceV2Responses = {
     /**
@@ -9550,7 +10785,13 @@ export type AccountingBillingControllerReconciliateAdvanceV2Errors = {
      * Advance not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AccountingBillingControllerReconciliateAdvanceV2Error = AccountingBillingControllerReconciliateAdvanceV2Errors[keyof AccountingBillingControllerReconciliateAdvanceV2Errors];
 
 export type AccountingBillingControllerReconciliateAdvanceV2Responses = {
     /**
@@ -9576,7 +10817,13 @@ export type AccountingBillingControllerGetInvoicePaymentsV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AccountingBillingControllerGetInvoicePaymentsV2Error = AccountingBillingControllerGetInvoicePaymentsV2Errors[keyof AccountingBillingControllerGetInvoicePaymentsV2Errors];
 
 export type AccountingBillingControllerGetInvoicePaymentsV2Responses = {
     /**
@@ -9612,7 +10859,13 @@ export type AccountingBillingControllerMarkInvoiceAsUnpaidV2Errors = {
      * Invoice not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type AccountingBillingControllerMarkInvoiceAsUnpaidV2Error = AccountingBillingControllerMarkInvoiceAsUnpaidV2Errors[keyof AccountingBillingControllerMarkInvoiceAsUnpaidV2Errors];
 
 export type AccountingBillingControllerMarkInvoiceAsUnpaidV2Responses = {
     /**
@@ -9632,6 +10885,19 @@ export type AccountingAccountControllerListV2Data = {
     };
     url: '/v2/accounting-accounts';
 };
+
+export type AccountingAccountControllerListV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type AccountingAccountControllerListV2Error = AccountingAccountControllerListV2Errors[keyof AccountingAccountControllerListV2Errors];
 
 export type AccountingAccountControllerListV2Responses = {
     200: Array<ReadAccountingAccountListItemDto>;
@@ -9660,7 +10926,13 @@ export type PurchaseRegisterControllerRemoveV3Errors = {
      * Purchase register entry not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type PurchaseRegisterControllerRemoveV3Error = PurchaseRegisterControllerRemoveV3Errors[keyof PurchaseRegisterControllerRemoveV3Errors];
 
 export type PurchaseRegisterControllerRemoveV3Responses = {
     /**
@@ -9692,7 +10964,13 @@ export type PurchaseRegisterControllerRetrieveV3Errors = {
      * Purchase register entry not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type PurchaseRegisterControllerRetrieveV3Error = PurchaseRegisterControllerRetrieveV3Errors[keyof PurchaseRegisterControllerRetrieveV3Errors];
 
 export type PurchaseRegisterControllerRetrieveV3Responses = {
     /**
@@ -9728,7 +11006,13 @@ export type PurchaseRegisterControllerUpdateV3Errors = {
      * Purchase register entry not found
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type PurchaseRegisterControllerUpdateV3Error = PurchaseRegisterControllerUpdateV3Errors[keyof PurchaseRegisterControllerUpdateV3Errors];
 
 export type PurchaseRegisterControllerUpdateV3Responses = {
     /**
@@ -9786,7 +11070,13 @@ export type PurchaseRegisterControllerPaginateV3Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type PurchaseRegisterControllerPaginateV3Error = PurchaseRegisterControllerPaginateV3Errors[keyof PurchaseRegisterControllerPaginateV3Errors];
 
 export type PurchaseRegisterControllerPaginateV3Responses = {
     /**
@@ -9813,7 +11103,13 @@ export type PurchaseRegisterControllerCreateV3Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type PurchaseRegisterControllerCreateV3Error = PurchaseRegisterControllerCreateV3Errors[keyof PurchaseRegisterControllerCreateV3Errors];
 
 export type PurchaseRegisterControllerCreateV3Responses = {
     /**
@@ -9853,7 +11149,17 @@ export type IncomeBookV2ControllerRetrieveStatisticsV2Errors = {
      * `from` or `to` is missing or is not a date
      */
     400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type IncomeBookV2ControllerRetrieveStatisticsV2Error = IncomeBookV2ControllerRetrieveStatisticsV2Errors[keyof IncomeBookV2ControllerRetrieveStatisticsV2Errors];
 
 export type IncomeBookV2ControllerRetrieveStatisticsV2Responses = {
     200: ReadAccountingIncomeBookStatisticsDto;
@@ -9902,7 +11208,17 @@ export type IncomeBookV2ControllerListEntriesV2Errors = {
      * Invalid pagination, invalid filter, or `from` is after `to`
      */
     400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type IncomeBookV2ControllerListEntriesV2Error = IncomeBookV2ControllerListEntriesV2Errors[keyof IncomeBookV2ControllerListEntriesV2Errors];
 
 export type IncomeBookV2ControllerListEntriesV2Responses = {
     200: ReadAccountingIncomeBookCollectionDto;
@@ -9921,10 +11237,20 @@ export type IncomeBookV2ControllerRetrieveEntryV2Data = {
 
 export type IncomeBookV2ControllerRetrieveEntryV2Errors = {
     /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
      * No entry with this id in the current company
      */
     404: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type IncomeBookV2ControllerRetrieveEntryV2Error = IncomeBookV2ControllerRetrieveEntryV2Errors[keyof IncomeBookV2ControllerRetrieveEntryV2Errors];
 
 export type IncomeBookV2ControllerRetrieveEntryV2Responses = {
     200: ReadAccountingIncomeBookEntryDto;
@@ -9964,6 +11290,19 @@ export type OpportunitiesControllerRetrieveOpportunitiesV2Data = {
     url: '/v2/opportunities';
 };
 
+export type OpportunitiesControllerRetrieveOpportunitiesV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunitiesControllerRetrieveOpportunitiesV2Error = OpportunitiesControllerRetrieveOpportunitiesV2Errors[keyof OpportunitiesControllerRetrieveOpportunitiesV2Errors];
+
 export type OpportunitiesControllerRetrieveOpportunitiesV2Responses = {
     200: ReadOpportunityListDto;
 };
@@ -9976,6 +11315,19 @@ export type OpportunitiesControllerRetrieveAllOpportunitiesV2Data = {
     query?: never;
     url: '/v2/opportunities/all';
 };
+
+export type OpportunitiesControllerRetrieveAllOpportunitiesV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunitiesControllerRetrieveAllOpportunitiesV2Error = OpportunitiesControllerRetrieveAllOpportunitiesV2Errors[keyof OpportunitiesControllerRetrieveAllOpportunitiesV2Errors];
 
 export type OpportunitiesControllerRetrieveAllOpportunitiesV2Responses = {
     /**
@@ -9993,6 +11345,19 @@ export type OpportunityControllerRetrieveCategoriesV2Data = {
     url: '/v2/opportunity/categories';
 };
 
+export type OpportunityControllerRetrieveCategoriesV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerRetrieveCategoriesV2Error = OpportunityControllerRetrieveCategoriesV2Errors[keyof OpportunityControllerRetrieveCategoriesV2Errors];
+
 export type OpportunityControllerRetrieveCategoriesV2Responses = {
     200: Array<ReadCategoryDto>;
 };
@@ -10008,6 +11373,19 @@ export type OpportunityControllerDeleteOpportunityV2Data = {
     url: '/v2/opportunity/{id}';
 };
 
+export type OpportunityControllerDeleteOpportunityV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerDeleteOpportunityV2Error = OpportunityControllerDeleteOpportunityV2Errors[keyof OpportunityControllerDeleteOpportunityV2Errors];
+
 export type OpportunityControllerDeleteOpportunityV2Responses = {
     200: unknown;
 };
@@ -10020,6 +11398,19 @@ export type OpportunityControllerRetrieveOpportunityV2Data = {
     query?: never;
     url: '/v2/opportunity/{id}';
 };
+
+export type OpportunityControllerRetrieveOpportunityV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerRetrieveOpportunityV2Error = OpportunityControllerRetrieveOpportunityV2Errors[keyof OpportunityControllerRetrieveOpportunityV2Errors];
 
 export type OpportunityControllerRetrieveOpportunityV2Responses = {
     200: ReadOpportunityDto;
@@ -10036,6 +11427,19 @@ export type OpportunityControllerUpdateOpportunityV2Data = {
     url: '/v2/opportunity/{id}';
 };
 
+export type OpportunityControllerUpdateOpportunityV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerUpdateOpportunityV2Error = OpportunityControllerUpdateOpportunityV2Errors[keyof OpportunityControllerUpdateOpportunityV2Errors];
+
 export type OpportunityControllerUpdateOpportunityV2Responses = {
     200: ReadOpportunityDto;
 };
@@ -10048,6 +11452,19 @@ export type OpportunityControllerCreateOpportunityV2Data = {
     query?: never;
     url: '/v2/opportunity';
 };
+
+export type OpportunityControllerCreateOpportunityV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type OpportunityControllerCreateOpportunityV2Error = OpportunityControllerCreateOpportunityV2Errors[keyof OpportunityControllerCreateOpportunityV2Errors];
 
 export type OpportunityControllerCreateOpportunityV2Responses = {
     201: ReadOpportunityDto;
@@ -10097,7 +11514,17 @@ export type TaskV2ControllerListV2Errors = {
      * `limit` is missing or out of 1 to 100, or `lastTask` is not a task of the current company
      */
     400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type TaskV2ControllerListV2Error = TaskV2ControllerListV2Errors[keyof TaskV2ControllerListV2Errors];
 
 export type TaskV2ControllerListV2Responses = {
     200: ReadTaskListDto;
@@ -10112,6 +11539,19 @@ export type WebhookV2ControllerListV2Data = {
     url: '/v2/webhooks';
 };
 
+export type WebhookV2ControllerListV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type WebhookV2ControllerListV2Error = WebhookV2ControllerListV2Errors[keyof WebhookV2ControllerListV2Errors];
+
 export type WebhookV2ControllerListV2Responses = {
     200: Array<WebhookV2Dto>;
 };
@@ -10124,6 +11564,19 @@ export type WebhookV2ControllerCreateV2Data = {
     query?: never;
     url: '/v2/webhooks';
 };
+
+export type WebhookV2ControllerCreateV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type WebhookV2ControllerCreateV2Error = WebhookV2ControllerCreateV2Errors[keyof WebhookV2ControllerCreateV2Errors];
 
 export type WebhookV2ControllerCreateV2Responses = {
     201: CreatedWebhookV2Dto;
@@ -10140,6 +11593,19 @@ export type WebhookV2ControllerRemoveV2Data = {
     url: '/v2/webhooks/{id}';
 };
 
+export type WebhookV2ControllerRemoveV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type WebhookV2ControllerRemoveV2Error = WebhookV2ControllerRemoveV2Errors[keyof WebhookV2ControllerRemoveV2Errors];
+
 export type WebhookV2ControllerRemoveV2Responses = {
     204: void;
 };
@@ -10154,6 +11620,19 @@ export type WebhookV2ControllerUpdateV2Data = {
     query?: never;
     url: '/v2/webhooks/{id}';
 };
+
+export type WebhookV2ControllerUpdateV2Errors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+};
+
+export type WebhookV2ControllerUpdateV2Error = WebhookV2ControllerUpdateV2Errors[keyof WebhookV2ControllerUpdateV2Errors];
 
 export type WebhookV2ControllerUpdateV2Responses = {
     200: WebhookV2Dto;
@@ -10172,10 +11651,16 @@ export type WebhookV2ControllerTestV2Data = {
 
 export type WebhookV2ControllerTestV2Errors = {
     /**
-     * More than 10 test sends in 60 seconds for the company; see `Retry-After`.
+     * Unauthorized
      */
-    429: unknown;
+    401: unknown;
+    /**
+     * More than 10 test sends in 60 seconds for the company; see `Retry-After`. Or: The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
 };
+
+export type WebhookV2ControllerTestV2Error = WebhookV2ControllerTestV2Errors[keyof WebhookV2ControllerTestV2Errors];
 
 export type WebhookV2ControllerTestV2Responses = {
     200: WebhookTestSendV2Dto;
