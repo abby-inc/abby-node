@@ -4218,6 +4218,11 @@ export type ReadTaskListOpportunityDto = {
     deletedAt: Date | null;
 };
 
+export type ReadTaskOpportunityDto = {
+    id: string;
+    name: string | null;
+};
+
 export type ReadTaskV2ListItemDto = {
     id: string;
     name: string | null;
@@ -4233,6 +4238,10 @@ export type ReadTaskV2ListItemDto = {
     doneAt: string | null;
     customerId: string | null;
     opportunityId: string | null;
+    /**
+     * Null without opportunity, or when it is deleted or not found
+     */
+    opportunity: ReadTaskOpportunityDto | null;
     /**
      * Rank of the requested sort
      */
