@@ -995,7 +995,8 @@ export const zFinalizeRequirementName = z.enum([
     'hasValidReminder',
     'hasValidPaymentRequestAdvanceAmount',
     'hasNoUrssafRoundingDrift',
-    'hasSectionsPlanAccess'
+    'hasSectionsPlanAccess',
+    'hasNoNegativeTotal'
 ]);
 
 export const zFlowLastEventDto = z.object({
@@ -1915,6 +1916,9 @@ export const zPushNotificationPreferencesDto = z.object({
     }),
     proAccountCardCreated: z.boolean().register(z.globalRegistry, {
         description: 'Notification push de création de la carte Abby'
+    }),
+    eInvoicingMandate: z.boolean().register(z.globalRegistry, {
+        description: 'Notifications push du mandat de facturation électronique'
     })
 });
 
@@ -1937,6 +1941,22 @@ export const zCreateTaskDto = z.object({
     opportunityId: z.string().optional(),
     priority: z.number().optional(),
     dueDate: z.iso.datetime({ offset: true }).optional()
+});
+
+export const zRateLimitErrorDto = z.object({
+    statusCode: z.int(),
+    error: z.string(),
+    error_description: z.string(),
+    retry_after: z.int().register(z.globalRegistry, {
+        description: 'Seconds to wait before retrying.'
+    }),
+    retryAfterSeconds: z.int().register(z.globalRegistry, {
+        description: 'Same value as `retry_after`.'
+    }),
+    timestamp: z.string().register(z.globalRegistry, {
+        description: 'ISO 8601 date-time.'
+    }),
+    path: z.string()
 });
 
 export const zReadAccountDto = z.object({
@@ -4199,6 +4219,7 @@ export const zReadBillingCollectionItemDto = z.object({
     canceledAt: z.number().optional(),
     finalizeRequirements: z.array(zFinalizeRequirementDto).optional(),
     warnings: z.array(zBillingWarningDto).optional(),
+    nature: zAdvanceNature.nullish(),
     progressRank: z.number().nullish()
 });
 

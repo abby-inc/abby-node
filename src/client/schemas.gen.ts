@@ -3031,7 +3031,8 @@ export const FinalizeRequirementNameSchema = {
         'hasValidReminder',
         'hasValidPaymentRequestAdvanceAmount',
         'hasNoUrssafRoundingDrift',
-        'hasSectionsPlanAccess'
+        'hasSectionsPlanAccess',
+        'hasNoNegativeTotal'
     ]
 } as const;
 
@@ -4675,6 +4676,10 @@ export const PushNotificationPreferencesDtoSchema = {
         proAccountCardCreated: {
             type: 'boolean',
             description: 'Notification push de création de la carte Abby'
+        },
+        eInvoicingMandate: {
+            type: 'boolean',
+            description: 'Notifications push du mandat de facturation électronique'
         }
     },
     required: [
@@ -4683,7 +4688,8 @@ export const PushNotificationPreferencesDtoSchema = {
         'urssafReminder',
         'eInvoicingRegistration',
         'eInvoicingPlatformChange',
-        'proAccountCardCreated'
+        'proAccountCardCreated',
+        'eInvoicingMandate'
     ]
 } as const;
 
@@ -4799,6 +4805,47 @@ export const RankTaskModeSchema = {
         'date',
         'rank'
     ]
+} as const;
+
+export const RateLimitErrorDtoSchema = {
+    type: 'object',
+    required: [
+        'statusCode',
+        'error',
+        'error_description',
+        'retry_after',
+        'retryAfterSeconds',
+        'timestamp',
+        'path'
+    ],
+    properties: {
+        statusCode: {
+            type: 'integer',
+            example: 429
+        },
+        error: {
+            type: 'string',
+            example: 'too_many_requests'
+        },
+        error_description: {
+            type: 'string'
+        },
+        retry_after: {
+            type: 'integer',
+            description: 'Seconds to wait before retrying.'
+        },
+        retryAfterSeconds: {
+            type: 'integer',
+            description: 'Same value as `retry_after`.'
+        },
+        timestamp: {
+            type: 'string',
+            description: 'ISO 8601 date-time.'
+        },
+        path: {
+            type: 'string'
+        }
+    }
 } as const;
 
 export const ReadAccountDtoSchema = {
@@ -6620,6 +6667,16 @@ export const ReadBillingCollectionItemDtoSchema = {
             items: {
                 $ref: '#/components/schemas/BillingWarningDto'
             }
+        },
+        nature: {
+            nullable: true,
+            example: 'PROGRESS',
+            description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »), draft included; null for a document that is not an advance (T-9851)',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/AdvanceNature'
+                }
+            ]
         },
         progressRank: {
             type: 'number',
