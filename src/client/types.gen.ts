@@ -2958,6 +2958,10 @@ export type ReadContactListItemDto = {
      */
     fullname: string;
     /**
+     * Contact last name, empty string when the contact has none
+     */
+    lastname?: string;
+    /**
      * Organization information
      */
     organization?: ContactListOrganizationDto;
