@@ -1838,10 +1838,6 @@ export type ReadAccountingIncomeBookEntryFileDto = {
 export type ReadAccountingIncomeBookListItemDto = {
     id: string;
     /**
-     * Unix timestamp, in seconds
-     */
-    paymentReceivedAt: number;
-    /**
      * In cents
      */
     amountWithoutTax: number | null;
@@ -1878,6 +1874,10 @@ export type ReadAccountingIncomeBookListItemDto = {
     transactionId: string | null;
     file: ReadAccountingIncomeBookEntryFileDto | null;
     isTaxIncluded: boolean;
+    /**
+     * Unix timestamp, in seconds; null when the stored entry has no payment date
+     */
+    paymentReceivedAt: number | null;
     /**
      * The customer of the linked invoice, as stored at payment
      */

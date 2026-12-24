@@ -5385,10 +5385,6 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         id: {
             type: 'string'
         },
-        paymentReceivedAt: {
-            type: 'number',
-            description: 'Unix timestamp, in seconds'
-        },
         amountWithoutTax: {
             type: 'number',
             nullable: true,
@@ -5480,6 +5476,11 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         isTaxIncluded: {
             type: 'boolean'
         },
+        paymentReceivedAt: {
+            type: 'number',
+            nullable: true,
+            description: 'Unix timestamp, in seconds; null when the stored entry has no payment date'
+        },
         billingCustomerName: {
             type: 'string',
             nullable: true,
@@ -5493,7 +5494,6 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
     },
     required: [
         'id',
-        'paymentReceivedAt',
         'amountWithoutTax',
         'amountWithTax',
         'vatAmount',
@@ -5510,6 +5510,7 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         'transactionId',
         'file',
         'isTaxIncluded',
+        'paymentReceivedAt',
         'billingCustomerName',
         'contactName'
     ]
