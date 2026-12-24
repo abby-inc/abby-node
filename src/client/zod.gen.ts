@@ -4398,9 +4398,6 @@ export const zReadAccountingIncomeBookEntryDto = z.object({
 
 export const zReadAccountingIncomeBookListItemDto = z.object({
     id: z.string(),
-    paymentReceivedAt: z.number().register(z.globalRegistry, {
-        description: 'Unix timestamp, in seconds'
-    }),
     amountWithoutTax: z.number().nullable(),
     amountWithTax: z.number().nullable(),
     vatAmount: z.number().nullable(),
@@ -4417,6 +4414,7 @@ export const zReadAccountingIncomeBookListItemDto = z.object({
     transactionId: z.string().nullable(),
     file: zReadAccountingIncomeBookEntryFileDto.nullable(),
     isTaxIncluded: z.boolean(),
+    paymentReceivedAt: z.number().nullable(),
     billingCustomerName: z.string().nullable(),
     contactName: z.string().nullable()
 });
