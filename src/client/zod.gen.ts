@@ -3645,6 +3645,9 @@ export const zReadContactListItemDto = z.object({
     fullname: z.string().register(z.globalRegistry, {
         description: 'Contact full name'
     }),
+    firstname: z.string().register(z.globalRegistry, {
+        description: 'Contact first name, empty string when the contact has none'
+    }).optional(),
     lastname: z.string().register(z.globalRegistry, {
         description: 'Contact last name, empty string when the contact has none'
     }).optional(),

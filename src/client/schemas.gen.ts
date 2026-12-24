@@ -8373,6 +8373,11 @@ export const ReadContactListItemDtoSchema = {
             description: 'Contact full name',
             example: 'John Doe'
         },
+        firstname: {
+            type: 'string',
+            description: 'Contact first name, empty string when the contact has none',
+            example: 'John'
+        },
         lastname: {
             type: 'string',
             description: 'Contact last name, empty string when the contact has none',
