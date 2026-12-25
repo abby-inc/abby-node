@@ -11020,7 +11020,7 @@ export type PurchaseRegisterControllerUpdateV3Errors = {
      */
     401: unknown;
     /**
-     * Purchase register entry not found
+     * Purchase register entry or provider not found
      */
     404: unknown;
     /**
@@ -11113,13 +11113,17 @@ export type PurchaseRegisterControllerCreateV3Data = {
 
 export type PurchaseRegisterControllerCreateV3Errors = {
     /**
-     * Invalid payload (e.g. entries do not balance amount, or thirdPartyId is not a provider)
+     * Invalid payload (e.g. entries do not balance amount)
      */
     400: unknown;
     /**
      * Unauthorized
      */
     401: unknown;
+    /**
+     * Provider or attached file not found
+     */
+    404: unknown;
     /**
      * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
      */
