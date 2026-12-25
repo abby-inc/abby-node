@@ -81,7 +81,6 @@ The SDK provides several services to interact with different parts of the Abby A
 - `abby.opportunity`: CRM and opportunities management.
 - `abby.asset`: Manage business assets.
 - `abby.advance`: Manage advance payments.
-- `abby.customerPortal`: Customer portal payments and billing themes.
 
 ### Basic Example
 
@@ -466,6 +465,8 @@ This SDK uses **independent versioning** from the Abby API:
 ```
 
 This allows the SDK to receive bug fixes and improvements independently from API changes.
+
+SDK update PRs opened automatically by an API spec change are auto-merged and published once CI passes. Manual runs of the Generate SDK workflow need a human merge.
 
 ## Development
 
