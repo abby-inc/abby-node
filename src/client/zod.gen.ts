@@ -2,6 +2,33 @@
 
 import * as z from 'zod';
 
+/**
+ * File extension
+ */
+export const zArticleImageAllowedExtensions = z.enum([
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'heic',
+    'heif'
+]).register(z.globalRegistry, {
+    description: 'File extension'
+});
+
+/**
+ * Declared MIME type; the confirm step reads the stored bytes and never trusts it
+ */
+export const zArticleImageAllowedMimeTypes = z.enum([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/heic',
+    'image/heif'
+]).register(z.globalRegistry, {
+    description: 'Declared MIME type; the confirm step reads the stored bytes and never trusts it'
+});
+
 export const zAccountingAccountDto = z.object({
     id: z.string(),
     name: z.string(),
@@ -21,6 +48,12 @@ export const zAccountingAccountDto = z.object({
 
 export const zAccountingBookType = z.enum(['income', 'purchase']);
 
+export const zAddBillingAttachmentDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'The id of the attachment'
+    })
+});
+
 export const zAddressType = z.union([
     z.literal(4),
     z.literal(1),
@@ -35,12 +68,80 @@ export const zAdvanceMode = z.enum(['AMOUNT', 'PERCENTAGE']).register(z.globalRe
     description: 'The mode of the advance (amount or percentage)'
 });
 
+/**
+ * ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)
+ */
+export const zAdvanceNature = z.enum(['ADVANCE', 'PROGRESS']).register(z.globalRegistry, {
+    description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »)'
+});
+
 export const zAnnotateEntryDto = z.object({
     vatId: z.number().optional(),
     accountingAccountNumber: z.number().optional(),
     isPersonal: z.boolean(),
     amount: z.number()
 });
+
+export const zAnyVatMention = z.enum([
+    'not_subject',
+    'second_hand_good',
+    'art_object',
+    'collection_antique',
+    'travel_agency',
+    'vat_not_applicable',
+    'vat_not_applicable_2',
+    'vat_exemption',
+    'vat_exemption_eu_sale',
+    'vat_exemption_eu_service',
+    'vat_construction',
+    'vat_psychologist',
+    'vat_psychologist_2',
+    'vat_reverse_charge',
+    'vat_reverse_charge_2',
+    'vat_reverse_charge_3',
+    'vat_reverse_charge_4',
+    'vat_reduced_rate',
+    'vat_reduced_rate_2',
+    'vat_article_261c_cgi',
+    'vat_exemption_294_cgi',
+    'cibs_franchise_in_base',
+    'cibs_health_regulated_professions',
+    'cibs_health_therapists',
+    'cibs_health_medical_biology',
+    'cibs_health_dental_prostheses',
+    'cibs_education_private_lessons',
+    'cibs_education_continuing_training',
+    'cibs_education_training_related',
+    'cibs_education_apprenticeship',
+    'cibs_education_school',
+    'cibs_education_university',
+    'cibs_education_agricultural',
+    'cibs_education_related_services',
+    'cibs_finance_insurance',
+    'cibs_finance_credit',
+    'cibs_finance_credit_brokerage',
+    'cibs_finance_guarantees',
+    'cibs_finance_payments',
+    'cibs_finance_currencies',
+    'cibs_finance_securities',
+    'cibs_finance_fund_management',
+    'cibs_finance_gold',
+    'cibs_finance_stamps',
+    'cibs_international_service_outside_france',
+    'cibs_international_intangible_service_outside_eu',
+    'cibs_international_eu_goods_delivery',
+    'cibs_international_export',
+    'cibs_international_drom_delivery',
+    'cibs_margin_second_hand_good',
+    'cibs_margin_art_object',
+    'cibs_margin_collection_antique',
+    'cibs_margin_travel_agency',
+    'cibs_reverse_charge_eu_service',
+    'cibs_reverse_charge_eu_service_directive',
+    'cibs_reverse_charge_construction',
+    'cibs_reduced_rate_housing_works',
+    'cibs_reduced_rate_home_help'
+]);
 
 export const zAssociatedInvoicesDto = z.object({
     id: z.string(),
@@ -124,6 +225,15 @@ export const zCancelBillingDto = z.object({
     })
 });
 
+export const zCancelInvoiceDto = z.object({
+    wantArchiveAfterCancellation: z.boolean().register(z.globalRegistry, {
+        description: 'Whether to archive the document after cancellation'
+    }),
+    withoutSections: z.boolean().register(z.globalRegistry, {
+        description: 'Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.'
+    }).optional().default(false)
+});
+
 export const zCatalogOrderBy = z.enum(['createdAt', 'designation']);
 
 /**
@@ -177,7 +287,11 @@ export const zContactListOrganizationDto = z.object({
     }).optional()
 });
 
-export const zContactOrderBy = z.enum(['name', 'createdAt']);
+export const zContactOrderBy = z.enum([
+    'name',
+    'createdAt',
+    'firstname'
+]);
 
 export const zContactOrganizationDto = z.object({
     id: z.string().register(z.globalRegistry, {
@@ -502,6 +616,23 @@ export const zCreateAdvanceDto = z.object({
     }).optional()
 });
 
+export const zCreateArticleImageUploadUrlDto = z.object({
+    fileName: z.string().max(255).register(z.globalRegistry, {
+        description: 'File name'
+    }),
+    mimeType: zArticleImageAllowedMimeTypes,
+    extension: zArticleImageAllowedExtensions,
+    size: z.number().register(z.globalRegistry, {
+        description: 'Declared size in bytes'
+    })
+});
+
+export const zCreateAssetFromInvoiceDto = z.object({
+    prefillAtZero: z.boolean().register(z.globalRegistry, {
+        description: 'Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.'
+    }).optional().default(false)
+});
+
 export const zCreateBillingThemeDto = z.object({
     name: z.string().register(z.globalRegistry, {
         description: 'Name of the theme'
@@ -546,6 +677,22 @@ export const zCreateWebhookDto = z.object({
     isActivated: z.boolean(),
     url: z.string(),
     events: z.array(z.string())
+});
+
+export const zCreatedWebhookV2Dto = z.object({
+    id: z.string(),
+    url: z.string(),
+    description: z.string().nullish(),
+    events: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Stored names; a webhook created outside /v2 may hold names outside the public list'
+    }),
+    isActivated: z.boolean(),
+    isSigned: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the webhook has a signing secret (false for webhooks created outside /v2)'
+    }),
+    secret: z.string().register(z.globalRegistry, {
+        description: '`whsec_` followed by 32 random bytes, base64url-encoded. Returned only by this response.'
+    })
 });
 
 export const zCreationCompanyStep = z.enum([
@@ -653,17 +800,6 @@ export const zCurrencyOrigin = z.enum([
     'FIXED'
 ]);
 
-export const zCustomerPortalCompanyDto = z.object({
-    commercialName: z.string(),
-    name: z.string()
-});
-
-export const zCustomerPortalCustomerDto = z.object({
-    name: z.string(),
-    firstname: z.string().optional(),
-    lastname: z.string().optional()
-});
-
 export const zDeclarationPlatform = z.union([
     z.literal(6),
     z.literal(1),
@@ -727,9 +863,19 @@ export const zDismissPreferencesDto = z.object({
     PRO_ACCOUNT_BANK_DETAILS: zDismissStateDto.optional(),
     PRO_ACCOUNT_PAYMENT_SETTINGS: zDismissStateDto.optional(),
     PRO_ACCOUNT_BILLING_DOCUMENT: zDismissStateDto.optional(),
+    MCP_PROMO: zDismissStateDto.optional(),
+    MCP_SETTINGS_BADGE: zDismissStateDto.optional(),
     PRO_ACCOUNT_CARD_WALLET_TUTORIAL: zDismissStateDto.optional(),
     PRO_ACCOUNT_INTERNATIONAL_WIRES: zDismissStateDto.optional(),
-    PRO_ACCOUNT_GROUPED_WIRES: zDismissStateDto.optional()
+    PRO_ACCOUNT_GROUPED_WIRES: zDismissStateDto.optional(),
+    TRIAL_RETRY_INVITATION: zDismissStateDto.optional(),
+    NUMBERING_2027_ANNOUNCEMENT: zDismissStateDto.optional(),
+    ABBY_INTELLIGENCE_ANNOUNCEMENT: zDismissStateDto.optional(),
+    MFA_LAUNCH_ANNOUNCEMENT: zDismissStateDto.optional(),
+    CIBS_VAT_MENTION_MIGRATION: zDismissStateDto.optional(),
+    CIBS_VAT_MENTION_MULTIPLE_CHOICE: zDismissStateDto.optional(),
+    TRIAL_RETRY_ENDING_NOTICE: zDismissStateDto.optional(),
+    TRIAL_ENDED_NOTICE: zDismissStateDto.optional()
 });
 
 export const zDisplayBillingSettingsDto = z.object({
@@ -743,7 +889,10 @@ export const zDisplayBillingSettingsDto = z.object({
     displayAbbyLogo: z.boolean(),
     displayTitle: z.boolean(),
     displayGoodForApproval: z.boolean().optional(),
-    displayEstimateNumber: z.boolean().optional()
+    displayEstimateNumber: z.boolean().optional(),
+    displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
+        description: 'Afficher le sous-total de chaque section'
+    }).optional()
 });
 
 export const zDisplaySettingsDto = z.object({
@@ -756,8 +905,17 @@ export const zDisplaySettingsDto = z.object({
     displayGoodForApproval: z.boolean().optional(),
     displayMemberOfAnApprovedAssociation: z.boolean(),
     displayAbbyLogo: z.boolean(),
-    displayTitle: z.boolean()
+    displayTitle: z.boolean(),
+    displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
+        description: 'Afficher le sous-total de chaque section'
+    }).optional()
 });
+
+export const zDocumentType = z.enum([
+    'INVOICE',
+    'CORRECTED_INVOICE',
+    'ASSET'
+]);
 
 export const zDuplicateBillingThemeDto = z.object({
     name: z.string().register(z.globalRegistry, {
@@ -778,27 +936,6 @@ export const zElectronicSignatureStatus = z.enum([
     'signed',
     'cancelled'
 ]);
-
-export const zCustomerPortalSignatureDto = z.object({
-    id: z.string(),
-    canceledAt: z.number().nullable(),
-    signedAt: z.number().nullable(),
-    refusedAt: z.number().nullable(),
-    status: zElectronicSignatureStatus
-});
-
-export const zCustomerPortalBillingDto = z.object({
-    id: z.string(),
-    number: z.string(),
-    date: z.number(),
-    billingState: zBillingState,
-    billingType: zBillingType,
-    amount: z.number(),
-    signatureId: z.string().optional(),
-    signature: zCustomerPortalSignatureDto.optional(),
-    dueDate: z.number().optional(),
-    validityDate: z.number().optional()
-});
 
 export const zElectronicSignatureDto = z.object({
     id: z.string(),
@@ -829,6 +966,12 @@ export const zFileInputDto = z.object({
     id: z.string()
 });
 
+export const zFinalizeBillingDto = z.object({
+    rank: z.number().gte(1).lte(2147483647).register(z.globalRegistry, {
+        description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Ignored when the numbering-2027 flag is off, for a test document, an already numbered document, or a reserved rank resumed.'
+    }).optional()
+});
+
 export const zFinalizeRequirementName = z.enum([
     'hasValidLines',
     'hasLineDesignation',
@@ -848,10 +991,104 @@ export const zFinalizeRequirementName = z.enum([
     'hasValidEmittedAt',
     'hasValidAmount',
     'hasPositiveAmount',
+    'hasFinalizableProgress',
     'hasValidReminder',
     'hasValidPaymentRequestAdvanceAmount',
-    'hasNoUrssafRoundingDrift'
+    'hasNoUrssafRoundingDrift',
+    'hasSectionsPlanAccess',
+    'hasNoNegativeTotal'
 ]);
+
+export const zFlowLastEventDto = z.object({
+    code: z.number().register(z.globalRegistry, {
+        description: 'Code AFNOR de cycle de vie (200–501) du dernier événement du flux (tri submittedAt puis id)'
+    }),
+    rejectCode: z.string().register(z.globalRegistry, {
+        description: 'Code du motif de rejet/refus, le cas échéant'
+    }).optional(),
+    rejectLabel: z.string().register(z.globalRegistry, {
+        description: 'Libellé du motif de rejet/refus, le cas échéant'
+    }).optional(),
+    comment: z.string().register(z.globalRegistry, {
+        description: 'Commentaire libre saisi par l\'utilisateur (ex. accompagnant un refus), le cas échéant'
+    }).optional()
+});
+
+/**
+ * Syntaxe du flux facture (CII/UBL/Factur-X)
+ */
+export const zFlowSyntax = z.enum([
+    'CII',
+    'UBL',
+    'Factur-X'
+]).register(z.globalRegistry, {
+    description: 'Syntaxe du flux facture (CII/UBL/Factur-X)'
+});
+
+/**
+ * Nature commerciale du flux (vente/achat)
+ */
+export const zFlowType = z.enum(['CustomerInvoice', 'SupplierInvoice']).register(z.globalRegistry, {
+    description: 'Nature commerciale du flux (vente/achat)'
+});
+
+export const zFlowItemDto = z.object({
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant interne de la facture reçue'
+    }),
+    flowId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du flux Docoon'
+    }),
+    flowType: zFlowType,
+    flowSyntax: zFlowSyntax,
+    documentType: zDocumentType,
+    referencedInvoiceNumber: z.string().register(z.globalRegistry, {
+        description: 'N° de la facture référente (BT-25), renseigné pour une facture rectificative ou un avoir'
+    }).optional(),
+    supplierName: z.string().register(z.globalRegistry, {
+        description: 'Raison sociale du fournisseur (émetteur)'
+    }),
+    invoiceNumber: z.string().register(z.globalRegistry, {
+        description: 'Numéro de facture'
+    }),
+    invoiceDate: z.string().register(z.globalRegistry, {
+        description: 'Date de facture (format DATEONLY `YYYY-MM-DD`)'
+    }),
+    dueDate: z.string().register(z.globalRegistry, {
+        description: 'Date d\'échéance (format DATEONLY `YYYY-MM-DD`)'
+    }).optional(),
+    paymentDate: z.string().register(z.globalRegistry, {
+        description: 'Date de paiement (format DATEONLY `YYYY-MM-DD`), si la facture est payée'
+    }).optional(),
+    currency: z.string().register(z.globalRegistry, {
+        description: 'Devise ISO 4217'
+    }).optional(),
+    totalExcludingTax: z.number().register(z.globalRegistry, {
+        description: 'Montant HT en centimes (entier)'
+    }),
+    vatAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant TVA en centimes (entier)'
+    }),
+    totalIncludingTax: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC en centimes (entier)'
+    }),
+    flowStatus: z.number().register(z.globalRegistry, {
+        description: 'Code AFNOR de cycle de vie (ex. 204), si Docoon l\'a transmis'
+    }).optional(),
+    flowStatusLabel: z.string().register(z.globalRegistry, {
+        description: 'Libellé AFNOR du cycle de vie (ex. "IN_HAND"), "UNKNOWN" si code hors référentiel'
+    }).optional(),
+    submittedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de réception (soumission Docoon, timestamp Unix en secondes)'
+    }),
+    isCancelled: z.boolean().register(z.globalRegistry, {
+        description: 'Facture annulée par une facture rectificative vivante (statut ≠ 210/213) du même fournisseur la référençant via son BT-25. Dérivé à la lecture — jamais vrai pour un avoir ou une rectificative.'
+    }).optional(),
+    remainingAmount: z.number().register(z.globalRegistry, {
+        description: 'Reste à payer TTC en centimes (entier) : TTC de la facture − somme des TTC des avoirs liés (même fournisseur, BT-25 = n° de la facture), plancher 0. Pour un avoir : son propre TTC.'
+    }).optional(),
+    lastEvent: zFlowLastEventDto.optional()
+});
 
 export const zFooterLogoDto = z.object({
     id: z.string().register(z.globalRegistry, {
@@ -897,7 +1134,78 @@ export const zFrequencyDto = z.object({
     inCopy: z.boolean()
 });
 
+export const zGlobalDiscountDto = z.object({
+    mode: zDiscountMode,
+    amount: z.number().register(z.globalRegistry, {
+        description: 'The amount for the discount (1000 for 10% or 10€)'
+    }),
+    label: z.string().nullish()
+});
+
 export const zImpositionType = z.union([z.literal(1), z.literal(2)]);
+
+export const zIncomeBookGroupedPersonalService = z.enum(['GROUPED_PERSONAL_SERVICE']);
+
+export const zIncomeBookVatMention = z.enum([
+    'not_subject',
+    'second_hand_good',
+    'art_object',
+    'collection_antique',
+    'travel_agency',
+    'vat_not_applicable',
+    'vat_not_applicable_2',
+    'vat_exemption',
+    'vat_exemption_eu_sale',
+    'vat_exemption_eu_service',
+    'vat_construction',
+    'vat_psychologist',
+    'vat_psychologist_2',
+    'vat_reverse_charge',
+    'vat_reverse_charge_2',
+    'vat_reverse_charge_3',
+    'vat_reverse_charge_4',
+    'vat_reduced_rate',
+    'vat_reduced_rate_2',
+    'vat_article_261c_cgi',
+    'vat_exemption_294_cgi',
+    'cibs_franchise_in_base',
+    'cibs_health_regulated_professions',
+    'cibs_health_therapists',
+    'cibs_health_medical_biology',
+    'cibs_health_dental_prostheses',
+    'cibs_education_private_lessons',
+    'cibs_education_continuing_training',
+    'cibs_education_training_related',
+    'cibs_education_apprenticeship',
+    'cibs_education_school',
+    'cibs_education_university',
+    'cibs_education_agricultural',
+    'cibs_education_related_services',
+    'cibs_finance_insurance',
+    'cibs_finance_credit',
+    'cibs_finance_credit_brokerage',
+    'cibs_finance_guarantees',
+    'cibs_finance_payments',
+    'cibs_finance_currencies',
+    'cibs_finance_securities',
+    'cibs_finance_fund_management',
+    'cibs_finance_gold',
+    'cibs_finance_stamps',
+    'cibs_international_service_outside_france',
+    'cibs_international_intangible_service_outside_eu',
+    'cibs_international_eu_goods_delivery',
+    'cibs_international_export',
+    'cibs_international_drom_delivery',
+    'cibs_margin_second_hand_good',
+    'cibs_margin_art_object',
+    'cibs_margin_collection_antique',
+    'cibs_margin_travel_agency',
+    'cibs_reverse_charge_eu_service',
+    'cibs_reverse_charge_eu_service_directive',
+    'cibs_reverse_charge_construction',
+    'cibs_reduced_rate_housing_works',
+    'cibs_reduced_rate_home_help'
+]);
 
 export const zLatePenalty = z.enum([
     'three_time_legal_rate',
@@ -1090,19 +1398,6 @@ export const zLinkDto = z.object({
     url: z.string()
 });
 
-export const zLogStatus = z.enum([
-    'SUCCESS',
-    'ERROR',
-    'INFO'
-]);
-
-export const zLogStatusFilter = z.enum([
-    'ERROR',
-    'SUCCESS',
-    'INFO',
-    'ALL'
-]);
-
 export const zLogoDto = z.object({
     id: z.string().register(z.globalRegistry, {
         description: 'Theme asset ID (upload)'
@@ -1153,15 +1448,34 @@ export const zOperationType = z.enum([
     'asset'
 ]);
 
+export const zOpportunityCategoryDto = z.object({
+    id: z.string(),
+    name: z.string(),
+    rank: z.string(),
+    showDueDate: z.boolean(),
+    showAmount: z.boolean(),
+    showCustomer: z.boolean(),
+    color: z.string(),
+    count: z.number()
+});
+
 export const zOpportunityDto = z.object({
     id: z.string(),
     name: z.string()
 });
 
+export const zOpportunityOrderBy = z.enum(['createdAt']);
+
 export const zOpportunityType = z.enum([
     'orders',
     'projects',
     'opportunities'
+]);
+
+export const zOptionalDateLabel = z.enum([
+    'delivery',
+    'service',
+    'delivery_service'
 ]);
 
 export const zOrderDirection = z.enum(['ASC', 'DESC']);
@@ -1376,8 +1690,8 @@ export const zPaymentRequestStatusUrssafTp = z.union([
     z.literal('30'),
     z.literal('40'),
     z.literal('50'),
-    z.literal('60'),
     z.literal('70'),
+    z.literal('60'),
     z.literal('110'),
     z.literal('111'),
     z.literal('120'),
@@ -1557,6 +1871,26 @@ export const zProviderSignUp = z.enum([
     'custom'
 ]);
 
+export const zPublicWebhookEvent = z.enum([
+    'opportunity.created',
+    'opportunity.updated',
+    'opportunity.deleted',
+    'task.created',
+    'task.updated',
+    'task.deleted',
+    'invoice.paid',
+    'advance.paid'
+]);
+
+export const zCreateWebhookV2Dto = z.object({
+    url: z.string().register(z.globalRegistry, {
+        description: 'Must use https://'
+    }),
+    description: z.string().optional(),
+    events: z.array(zPublicWebhookEvent),
+    isActivated: z.boolean().optional().default(true)
+});
+
 export const zPurchaseRegisterOrderBy = z.enum([
     'valueDate',
     'amount',
@@ -1582,6 +1916,9 @@ export const zPushNotificationPreferencesDto = z.object({
     }),
     proAccountCardCreated: z.boolean().register(z.globalRegistry, {
         description: 'Notification push de création de la carte Abby'
+    }),
+    eInvoicingMandate: z.boolean().register(z.globalRegistry, {
+        description: 'Notifications push du mandat de facturation électronique'
     })
 });
 
@@ -1604,6 +1941,22 @@ export const zCreateTaskDto = z.object({
     opportunityId: z.string().optional(),
     priority: z.number().optional(),
     dueDate: z.iso.datetime({ offset: true }).optional()
+});
+
+export const zRateLimitErrorDto = z.object({
+    statusCode: z.int(),
+    error: z.string(),
+    error_description: z.string(),
+    retry_after: z.int().register(z.globalRegistry, {
+        description: 'Seconds to wait before retrying.'
+    }),
+    retryAfterSeconds: z.int().register(z.globalRegistry, {
+        description: 'Same value as `retry_after`.'
+    }),
+    timestamp: z.string().register(z.globalRegistry, {
+        description: 'ISO 8601 date-time.'
+    }),
+    path: z.string()
 });
 
 export const zReadAccountDto = z.object({
@@ -1658,6 +2011,36 @@ export const zReadAccountingAccountListItemDto = z.object({
     parentId: z.string().nullish()
 });
 
+export const zReadAccountingIncomeBookEntryFileDto = z.object({
+    id: z.string(),
+    url: z.string().nullable(),
+    relativeUrl: z.string().nullable()
+});
+
+export const zReadAccountingIncomeBookStatisticsDto = z.object({
+    saleOfGoodsAndManufacturedGoodsAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Sale of goods and of manufactured goods, amount without tax'
+    }),
+    saleOfGoodsAndManufacturedGoodsAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Sale of goods and of manufactured goods, amount with tax'
+    }),
+    serviceDeliveryAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Service delivery, amount without tax'
+    }),
+    serviceDeliveryAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Service delivery, amount with tax'
+    }),
+    commercialOrCraftServicesAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Commercial or craft services, amount without tax'
+    }),
+    commercialOrCraftServicesAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Commercial or craft services, amount with tax'
+    }),
+    disbursementAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Disbursements, amount with tax (`disbursementWithoutTax` on GET /incomeBook/statistics)'
+    })
+});
+
 export const zReadAccountingThirdPartyDto = z.object({
     id: z.string(),
     name: z.string().nullable(),
@@ -1685,6 +2068,43 @@ export const zReadAdvanceItemLineTotalsDto = z.object({
     }),
     remainingTotalAmountWithTax: z.number().register(z.globalRegistry, {
         description: 'Remaining total amount with tax'
+    })
+});
+
+export const zReadArticleImageDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the normalized original'
+    }),
+    fileName: z.string(),
+    size: z.number().register(z.globalRegistry, {
+        description: 'Size of the normalized original, in bytes'
+    }),
+    thumbnailFileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the line thumbnail file'
+    }),
+    thumbnailUrl: z.string().register(z.globalRegistry, {
+        description: 'Signed URL of the line thumbnail'
+    }),
+    width: z.number().register(z.globalRegistry, {
+        description: 'Width of the normalized original, in pixels'
+    }),
+    height: z.number().register(z.globalRegistry, {
+        description: 'Height of the normalized original, in pixels'
+    })
+});
+
+export const zReadArticleImageUploadUrlDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the file row to confirm after the upload'
+    }),
+    signedUrl: z.string().register(z.globalRegistry, {
+        description: 'S3 URL of the signed POST policy, valid 5 minutes: send a multipart POST with `uploadFields` first and the file last'
+    }),
+    uploadFields: z.record(z.string(), z.string()).register(z.globalRegistry, {
+        description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty on mock S3'
+    }),
+    isMockS3: z.boolean().register(z.globalRegistry, {
+        description: 'True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT'
     })
 });
 
@@ -1785,6 +2205,96 @@ export const zReadBillingEmitterDto = z.object({
     legalStatus: zLegalStatus.optional(),
     sapAgreementNumber: z.string().optional(),
     hasVat: z.boolean().optional()
+});
+
+export const zReadBillingLineImageDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm'
+    }),
+    thumbnailUrl: z.string().nullable()
+});
+
+export const zReadBillingSectionConvertedAmountsDto = z.object({
+    subtotalAmountWithoutTax: z.number()
+});
+
+export const zReadBillingSectionDto = z.object({
+    id: z.string(),
+    title: z.string().max(120),
+    description: z.string().nullish(),
+    subtotalAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.'
+    }).optional(),
+    convertedAmounts: zReadBillingSectionConvertedAmountsDto.optional()
+});
+
+export const zReadBillingStatisticsDto = z.object({
+    countWithoutFilter: z.number().register(z.globalRegistry, {
+        description: 'Total count of billings without filters'
+    }),
+    countDraft: z.number().register(z.globalRegistry, {
+        description: 'Count of draft billings'
+    }),
+    countOverdue: z.number().register(z.globalRegistry, {
+        description: 'Count of overdue billings'
+    }),
+    countWaiting: z.number().register(z.globalRegistry, {
+        description: 'Count of waiting billings'
+    }),
+    countPaid: z.number().register(z.globalRegistry, {
+        description: 'Count of paid billings'
+    }),
+    countSigned: z.number().register(z.globalRegistry, {
+        description: 'Count of signed billings'
+    }),
+    countRefused: z.number().register(z.globalRegistry, {
+        description: 'Count of refused billings'
+    }),
+    countFinalized: z.number().register(z.globalRegistry, {
+        description: 'Count of finalized billings'
+    }),
+    amountWithoutFilterWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax without filters (in cents)'
+    }),
+    amountWithoutFilterTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount without filters (in cents)'
+    }),
+    amountDraftWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax for draft billings (in cents)'
+    }),
+    amountDraftTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount for draft billings (in cents)'
+    }),
+    amountPaidWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax for paid billings (in cents)'
+    }),
+    amountPaidTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount for paid billings (in cents)'
+    }),
+    amountOverdueWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax for overdue billings (in cents)'
+    }),
+    amountOverdueTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount for overdue billings (in cents)'
+    }),
+    amountWaitingWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax for waiting billings (in cents)'
+    }),
+    amountWaitingTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount for waiting billings (in cents)'
+    }),
+    amountSignedWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax for signed billings (in cents)'
+    }),
+    amountSignedTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount for signed billings (in cents)'
+    }),
+    amountRefusedWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total amount without tax for refused billings (in cents)'
+    }),
+    amountRefusedTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Total tax amount for refused billings (in cents)'
+    })
 });
 
 export const zReadBillingThemeAssignmentsDto = z.object({
@@ -1988,6 +2498,49 @@ export const zReadFooterDto = z.object({
     logos: z.array(zReadFooterLogoDto)
 });
 
+export const zReadIncomeBookFileDto = z.object({
+    id: z.string(),
+    url: z.string().optional(),
+    relativeUrl: z.string().optional()
+});
+
+export const zReadIncomeBookPaymentMethodDto = z.object({
+    value: zPaymentMethodLegacy.nullable(),
+    other: z.string().nullish()
+});
+
+export const zReadIncomeBookListEntryDto = z.object({
+    _id: z.string(),
+    billing: z.record(z.string(), z.unknown()).optional(),
+    transactionIds: z.array(z.string()).optional(),
+    priceTotalTax: z.number(),
+    priceWithoutTax: z.number(),
+    vatAmount: z.number(),
+    paidAt: z.iso.datetime({ offset: true }),
+    reference: z.string().nullable(),
+    productType: zLegacyProductType.nullable(),
+    transactionId: z.string().nullish(),
+    vatId: z.number().nullish(),
+    paymentMethodUsed: zReadIncomeBookPaymentMethodDto.nullable(),
+    client: z.string().nullish(),
+    file: zReadIncomeBookFileDto.nullish(),
+    personalServiceActivity: zIncomeBookGroupedPersonalService.nullish()
+});
+
+export const zReadIncomeBookCollectionDto = z.object({
+    docs: z.array(zReadIncomeBookListEntryDto),
+    totalDocs: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+    page: z.number(),
+    pagingCounter: z.number(),
+    hasPrevPage: z.boolean(),
+    hasNextPage: z.boolean(),
+    prevPage: z.number(),
+    nextPage: z.number(),
+    countWithoutFilters: z.number().optional()
+});
+
 export const zReadLinkDto = z.object({
     icon: z.string(),
     url: z.string()
@@ -2015,28 +2568,11 @@ export const zLegacyReadCustomerDto = z.object({
     currency: zCurrency.optional()
 });
 
-export const zReadLogDto = z.object({
-    id: z.string(),
-    status: zLogStatus,
-    context: z.string(),
-    data: z.string().optional(),
-    response: z.string().optional(),
-    httpStatus: z.number().optional(),
-    url: z.string().nullish(),
-    method: z.string().nullish(),
-    createdAt: z.iso.datetime({ offset: true })
-});
-
 export const zReadLogoDto = z.object({
     id: z.string().optional(),
     presetId: z.string().optional(),
     url: z.string(),
     size: z.number()
-});
-
-export const zReadLogsDto = z.object({
-    logs: z.array(zReadLogDto),
-    total: z.number()
 });
 
 export const zReadMarginsDto = z.object({
@@ -2131,6 +2667,36 @@ export const zReadPaymentMethodUsed = z.object({
     other: z.string().optional()
 });
 
+export const zReadIncomeBookItemDto = z.object({
+    _id: z.string(),
+    billing: z.record(z.string(), z.unknown()).optional(),
+    transactionId: z.string().optional(),
+    transactionIds: z.array(z.string()).optional(),
+    billingObject: z.record(z.string(), z.unknown()).optional(),
+    paymentMethodUsed: zReadPaymentMethodUsed,
+    priceTotalTax: z.number(),
+    priceWithoutTax: z.number(),
+    productType: zLegacyProductType,
+    reference: z.string(),
+    vatAmount: z.number(),
+    vatId: z.number().optional(),
+    vatMention: zAnyVatMention.nullish(),
+    isTaxIncluded: z.boolean().optional()
+});
+
+export const zReadProductImageDto = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID of the article image file'
+    }),
+    fileName: z.string(),
+    size: z.number().register(z.globalRegistry, {
+        description: 'Size of the image, in bytes'
+    }),
+    thumbnailUrl: z.string().register(z.globalRegistry, {
+        description: 'Signed URL of the line thumbnail'
+    })
+});
+
 export const zReadProviderDto = z.object({
     id: z.string().register(z.globalRegistry, {
         description: 'The id of the provider'
@@ -2167,6 +2733,21 @@ export const zReadProviderDto = z.object({
     })
 });
 
+export const zReadRegulationsDto = z.object({
+    commission: z.number(),
+    lossOfValueChangeRate: z.number()
+});
+
+export const zReadBillingPaymentDto = z.object({
+    id: z.string(),
+    amount: z.number(),
+    paymentMethod: zPaymentMethod,
+    otherMethod: z.string().optional(),
+    receivedAt: z.number(),
+    transactionId: z.string().optional(),
+    regulations: zReadRegulationsDto
+});
+
 export const zReadSuggestedAccountingAccountDto = z.object({
     id: z.number(),
     name: z.string(),
@@ -2192,6 +2773,116 @@ export const zReadTaskDto = z.object({
     createdAt: z.iso.datetime({ offset: true }),
     updatedAt: z.iso.datetime({ offset: true }),
     deletedAt: z.iso.datetime({ offset: true }).optional()
+});
+
+export const zReadTaskListClientDto = z.object({
+    email: z.string().optional(),
+    keywords: z.string().optional(),
+    language: z.string().optional(),
+    notes: z.string().optional(),
+    role: z.string().optional(),
+    website: z.string().optional(),
+    firstname: z.string().nullable(),
+    lastname: z.string().nullable(),
+    phone: z.string().nullish()
+});
+
+export const zReadTaskListLocationDto = z.object({
+    address: z.string(),
+    city: z.string(),
+    zipCode: z.string(),
+    additionalAddress: z.string().optional(),
+    country: z.string().nullish()
+});
+
+export const zReadTaskListCustomerDto = z.object({
+    _id: z.string(),
+    tiersPrestationIsActivatedForThisCustomer: z.boolean().optional(),
+    locale: z.string().optional(),
+    customerCompany: zReadCustomerCompanyDto.optional(),
+    tiersPrestation: z.record(z.string(), z.unknown()).optional(),
+    client: z.array(zReadTaskListClientDto).optional(),
+    location: zReadTaskListLocationDto,
+    deliveryLocation: zReadTaskListLocationDto.optional(),
+    deliveryLocationIsSame: z.boolean().nullish(),
+    currency: zCurrency.nullish(),
+    note: z.string().nullish()
+});
+
+export const zReadTaskListOpportunityDto = z.object({
+    id: z.string(),
+    amount: z.number(),
+    name: z.string().nullable(),
+    rank: z.string().nullable(),
+    customerId: z.string().nullable(),
+    categoryId: z.string().nullable(),
+    description: z.string().nullish(),
+    dueDate: z.iso.datetime({ offset: true }).nullish(),
+    createdAt: z.iso.datetime({ offset: true }).nullable(),
+    updatedAt: z.iso.datetime({ offset: true }).nullable(),
+    deletedAt: z.iso.datetime({ offset: true }).nullable()
+});
+
+export const zReadTaskListItemDto = z.object({
+    id: z.string(),
+    companyId: z.string(),
+    createdAt: z.iso.datetime({ offset: true }),
+    updatedAt: z.iso.datetime({ offset: true }),
+    name: z.string().nullable(),
+    rank: z.string().nullable(),
+    opportunityRank: z.string().nullable(),
+    dateRank: z.string().nullable(),
+    description: z.string().nullable(),
+    priority: z.number().nullable(),
+    customer: zReadTaskListCustomerDto.nullish(),
+    opportunity: zReadTaskListOpportunityDto.nullish(),
+    customerId: z.string().nullish(),
+    dueDate: z.string().nullish(),
+    opportunityId: z.string().nullish(),
+    doneAt: z.iso.datetime({ offset: true }).nullish(),
+    deletedAt: z.iso.datetime({ offset: true }).nullish()
+});
+
+export const zReadTaskCollectionDto = z.object({
+    totalItems: z.number(),
+    data: z.array(zReadTaskListItemDto)
+});
+
+export const zReadTaskOpportunityDto = z.object({
+    id: z.string(),
+    name: z.string().nullable()
+});
+
+export const zReadTaskV2ListItemDto = z.object({
+    id: z.string(),
+    name: z.string().nullable(),
+    description: z.string().nullable(),
+    priority: z.number().nullable(),
+    dueDate: z.string().nullable(),
+    doneAt: z.string().nullable(),
+    customerId: z.string().nullable(),
+    opportunityId: z.string().nullable(),
+    opportunity: z.union([
+        zReadTaskOpportunityDto,
+        z.unknown()
+    ]).nullable(),
+    rank: z.string().nullable(),
+    createdAt: z.string().register(z.globalRegistry, {
+        description: 'ISO-8601 date-time'
+    }),
+    updatedAt: z.string().register(z.globalRegistry, {
+        description: 'ISO-8601 date-time'
+    })
+});
+
+export const zReadTaskListDto = z.object({
+    docs: z.array(zReadTaskV2ListItemDto),
+    totalDocs: z.number().register(z.globalRegistry, {
+        description: 'Tasks of the company that pass the filters, whatever the cursor'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Requested page size'
+    })
 });
 
 export const zReadTiersPrestationDto = z.object({
@@ -2278,6 +2969,21 @@ export const zReadCustomerDto = z.object({
     }).optional()
 });
 
+export const zReadCustomerCollectionDto = z.object({
+    countWithoutFilters: z.number(),
+    totalDocs: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+    hasNextPage: z.boolean(),
+    hasPrevPage: z.boolean(),
+    nextPage: z.number(),
+    page: z.number(),
+    prevPage: z.number(),
+    docs: z.array(zReadCustomerDto).register(z.globalRegistry, {
+        description: 'List of customers'
+    })
+});
+
 export const zReadOpportunityDto = z.object({
     id: z.string().register(z.globalRegistry, {
         description: 'The opportunity ID'
@@ -2310,6 +3016,33 @@ export const zReadOpportunityDto = z.object({
     customer: zReadCustomerDto
 });
 
+export const zReadOpportunityListItemDto = z.object({
+    id: z.string(),
+    name: z.string(),
+    amount: z.number(),
+    dueDate: z.number(),
+    customer: zReadCustomerDto,
+    category: zOpportunityCategoryDto
+});
+
+export const zReadOpportunityListDto = z.object({
+    countWithoutFilters: z.number(),
+    totalDocs: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+    hasNextPage: z.boolean(),
+    hasPrevPage: z.boolean(),
+    nextPage: z.number(),
+    page: z.number(),
+    prevPage: z.number(),
+    docs: z.array(zReadOpportunityListItemDto).register(z.globalRegistry, {
+        description: 'The list of opportunities'
+    }),
+    totalAmount: z.number().register(z.globalRegistry, {
+        description: 'Total amount of all opportunities matching the filter criteria (not just the current page)'
+    })
+});
+
 export const zReadTrackingCompanyStepDto = z.object({
     companyId: z.string(),
     createdAt: z.iso.datetime({ offset: true }),
@@ -2330,6 +3063,52 @@ export const zReadWebhookDto = z.object({
     createdAt: z.iso.datetime({ offset: true })
 });
 
+export const zReceivedFlowStatusCountersDto = z.object({
+    received: z.number().register(z.globalRegistry, {
+        description: 'Nombre de documents de la famille Reçue — exposé par la rangée des avoirs reçus'
+    }),
+    toPay: z.number().register(z.globalRegistry, {
+        description: 'Nombre de factures à payer (reçues, reste à payer > 0, non annulées)'
+    }),
+    late: z.number().register(z.globalRegistry, {
+        description: 'Sous-ensemble de `toPay` dont l\'échéance est dépassée'
+    }),
+    paid: z.number().register(z.globalRegistry, {
+        description: 'Nombre de factures payées (211/212, solde couvert)'
+    }),
+    refused: z.number().register(z.globalRegistry, {
+        description: 'Nombre de factures refusées (code 210)'
+    }),
+    disputed: z.number().register(z.globalRegistry, {
+        description: 'Nombre de factures en litige (codes 206-208)'
+    })
+});
+
+export const zListFlowsResponseDto = z.object({
+    countWithoutFilters: z.number(),
+    totalDocs: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+    hasNextPage: z.boolean(),
+    hasPrevPage: z.boolean(),
+    nextPage: z.number(),
+    page: z.number(),
+    prevPage: z.number(),
+    docs: z.array(zFlowItemDto).register(z.globalRegistry, {
+        description: 'Factures reçues de la page courante'
+    }),
+    counters: zReceivedFlowStatusCountersDto
+});
+
+export const zReceivedFlowStatusFilter = z.enum([
+    'RECEIVED',
+    'TO_PAY',
+    'LATE',
+    'PAID',
+    'REFUSED',
+    'DISPUTED'
+]);
+
 export const zRecurrence = z.union([
     z.literal(1),
     z.literal(2),
@@ -2349,6 +3128,13 @@ export const zRegisteredType = z.union([
     z.literal(3)
 ]);
 
+/**
+ * Cause technique d'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n'est jamais exposé.
+ */
+export const zRegistrationFailureKind = z.enum(['TECHNICAL']).register(z.globalRegistry, {
+    description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.'
+});
+
 export const zRegistrationStatus = z.enum([
     'QUEUED',
     'PROCESSING',
@@ -2362,6 +3148,7 @@ export const zReadMeEInvoicingDto = z.object({
     registrationStatus: zRegistrationStatus.nullable(),
     revokedAt: z.iso.datetime({ offset: true }).nullable(),
     dateFrom: z.string().nullable(),
+    dateTo: z.string().nullish(),
     mandatStatus: zPdpMandateStatus.nullable(),
     addressingIdentifier: z.string().nullable(),
     isLegacyMandate: z.boolean().register(z.globalRegistry, {
@@ -2373,7 +3160,11 @@ export const zReadMeEInvoicingDto = z.object({
     }),
     hasDirectoryLine: z.boolean().register(z.globalRegistry, {
         description: 'Indique si une ligne d\'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s\'il n\'y a pas de row, si la lecture est dégradée, ou si la saga n\'a pas encore créé la ligne. L\'UUID Docoon n\'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).'
-    })
+    }),
+    failureKind: zRegistrationFailureKind.nullable(),
+    paArrivalConfirmationPending: z.boolean().register(z.globalRegistry, {
+        description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
+    }).optional()
 });
 
 export const zRegulationsDto = z.object({
@@ -2448,14 +3239,6 @@ export const zPreferencesDto = z.object({
     dismiss: zDismissPreferencesDto
 });
 
-export const zRetrieveCustomerPortalPaymentsDto = z.object({
-    customer: zCustomerPortalCustomerDto,
-    billings: z.array(zCustomerPortalBillingDto),
-    company: zCustomerPortalCompanyDto,
-    email: z.string(),
-    phone: z.string().optional()
-});
-
 export const zSendBillingByEmailDto = z.object({
     emails: z.array(z.string()).max(10).register(z.globalRegistry, {
         description: 'List of email addresses to send the billing document to'
@@ -2469,10 +3252,6 @@ export const zSendBillingByEmailDto = z.object({
     inCopy: z.boolean().register(z.globalRegistry, {
         description: 'Whether to send a copy to the sender'
     }).optional().default(false)
-});
-
-export const zSendTestEmailSignatureDto = z.object({
-    content: z.string().optional()
 });
 
 export const zSetDefaultContactDto = z.object({
@@ -2535,6 +3314,12 @@ export const zThemeAssetAllowedMimeTypes = z.enum(['image/png', 'image/jpeg']).r
     description: 'File MIME type'
 });
 
+export const zTaskRankMode = z.enum([
+    'rank',
+    'opportunity',
+    'date'
+]);
+
 export const zTaxSystem = z.enum([
     'micro_bic',
     'micro_bnc',
@@ -2550,10 +3335,17 @@ export const zTaxSystem = z.enum([
     'association_non_lucratif'
 ]);
 
+export const zThemeArticleImageSize = z.enum(['small', 'medium']);
+
+export const zArticleImageSizeDto = z.object({
+    articleImageSize: zThemeArticleImageSize
+});
+
 export const zThemeAssetCategory = z.enum([
     'logo',
     'decoration',
-    'footer_logo'
+    'footer_logo',
+    'cover'
 ]);
 
 /**
@@ -2745,7 +3537,15 @@ export const zThemeStructure = z.enum([
     'minimal',
     'advanced',
     'aurore_bay_1',
-    'basti_ui_1'
+    'basti_ui_1',
+    'cubi_1',
+    'amelie_breuil_1',
+    'laurianne_terfas_1',
+    'delphine_brossier_1',
+    'heliocast_1',
+    'adrien_ka_1',
+    'registre',
+    'bandeau'
 ]).register(z.globalRegistry, {
     description: 'Template type'
 });
@@ -2770,6 +3570,7 @@ export const zReadBillingThemeDto = z.object({
     footer: zReadFooterDto.nullable(),
     margins: zReadMarginsDto,
     links: zReadLinksDto.nullable(),
+    articleImageSize: zThemeArticleImageSize.optional(),
     documentTypes: z.array(zBillingType),
     createdAt: z.number(),
     updatedAt: z.number(),
@@ -2844,6 +3645,12 @@ export const zReadContactListItemDto = z.object({
     fullname: z.string().register(z.globalRegistry, {
         description: 'Contact full name'
     }),
+    firstname: z.string().register(z.globalRegistry, {
+        description: 'Contact first name, empty string when the contact has none'
+    }).optional(),
+    lastname: z.string().register(z.globalRegistry, {
+        description: 'Contact last name, empty string when the contact has none'
+    }).optional(),
     organization: zContactListOrganizationDto.optional(),
     tiersPrestation: zTiersPrestationDto.optional()
 });
@@ -2877,10 +3684,75 @@ export const zUpdateAdvanceAmountDto = z.object({
     mode: zAdvanceMode
 });
 
+export const zUpdateAdvanceGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
+    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
+        description: 'Indicates if online payment is activated for this invoice'
+    }).optional(),
+    reminder: zBillingReminderDto.optional()
+});
+
+export const zUpdateAdvanceTimelineDto = z.object({
+    emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
+    paymentDelay: zPaymentDelay,
+    customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
+        description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
+    }).optional(),
+    deliveryDate: z.number().gte(0).lte(4102444800).nullish()
+});
+
+export const zUpdateAssetGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
+});
+
 export const zUpdateAssetTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -2932,6 +3804,9 @@ export const zUpdateBillingDisplaySettingsDto = z.object({
     }).optional(),
     displayEstimateNumber: z.boolean().register(z.globalRegistry, {
         description: 'Afficher le numéro du devis ou du bon de commande'
+    }).optional(),
+    displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
+        description: 'Afficher le sous-total de chaque section'
     }).optional()
 });
 
@@ -2943,6 +3818,14 @@ export const zUpdateBillingDocumentThemeDto = z.object({
 
 export const zUpdateBillingLocaleDto = z.object({
     locale: zBillingLocale
+});
+
+export const zUpdateBillingSectionDto = z.object({
+    id: z.string().nullish(),
+    title: z.string().max(120).register(z.globalRegistry, {
+        description: 'Title of the section'
+    }),
+    description: z.string().max(5000).nullish()
 });
 
 export const zUpdateBillingThemeDecorationDto = z.object({
@@ -2965,6 +3848,7 @@ export const zUpdateBillingThemeDto = z.object({
     footer: zFooterDto.nullish(),
     margins: zMarginsDto.optional(),
     links: zLinksDto.nullish(),
+    articleImageSize: zThemeArticleImageSize.optional(),
     documentTypes: z.array(zBillingType).register(z.globalRegistry, {
         description: 'Additive: assigns these document types to this theme (cannot remove)'
     }).optional()
@@ -2997,7 +3881,8 @@ export const zUpdateContactDto = z.object({
     billingAddress: zClientAddressDto.optional(),
     deliveryAddress: zClientAddressDto.optional(),
     bankInformations: zBankInformationsDto.optional(),
-    preferences: zClientPreferencesDto.optional()
+    preferences: zClientPreferencesDto.optional(),
+    notes: z.string().nullish()
 });
 
 export const zUpdateDeliveryAddressDto = z.object({
@@ -3029,10 +3914,35 @@ export const zUpdateEstimateAdvanceLinesDto = z.object({
     })
 });
 
+export const zUpdateEstimateGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
+});
+
 export const zUpdateEstimateTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -3041,6 +3951,14 @@ export const zUpdateEstimateTimelineDto = z.object({
     expiredAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'The timestamp when the estimate expired, in seconds'
     })
+});
+
+export const zUpdateGlobalDiscountDto = z.object({
+    mode: zDiscountMode,
+    amount: z.number().register(z.globalRegistry, {
+        description: 'The amount for the discount (1000 for 10% or 10€)'
+    }),
+    label: z.string().nullish()
 });
 
 export const zUpdateInvoiceBankInformationDto = z.object({
@@ -3064,14 +3982,43 @@ export const zUpdateInvoiceFrequencyDto = z.object({
     inCopy: z.boolean()
 });
 
+export const zUpdateInvoiceGeneralInformationsDto = z.object({
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the header of the billing'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Custom note to be displayed in the footer of the billing'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'General terms and conditions of sale to be included in the billing'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention mediateur to be included in the billing'
+    }).optional(),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Array of accepted payment methods for the billing'
+    }).optional(),
+    otherPaymentMethod: z.string().register(z.globalRegistry, {
+        description: 'Other payment method'
+    }).optional(),
+    vatMention: zAnyVatMention.nullish(),
+    latePenalty: zBillingLatePenaltyDto.nullish(),
+    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
+    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
+    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
+        description: 'Indicates if online payment is activated for this invoice'
+    }).optional(),
+    reminder: zBillingReminderDto.optional()
+});
+
 export const zUpdateInvoicePaymentRequestDto = z.object({
     paymentRequest: zPaymentRequestPayloadDto.nullable()
 });
 
 export const zUpdateInvoiceTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds'
-    }),
+        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+    }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
         description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
@@ -3174,6 +4121,15 @@ export const zUpdateTitleDto = z.object({
     title: z.string().nullable()
 });
 
+export const zUpdateWebhookV2Dto = z.object({
+    url: z.string().register(z.globalRegistry, {
+        description: 'Must use https://'
+    }).optional(),
+    description: z.string().nullish(),
+    events: z.array(zPublicWebhookEvent).optional(),
+    isActivated: z.boolean().optional()
+});
+
 export const zUploadThemeAssetDto = z.object({
     name: z.string().register(z.globalRegistry, {
         description: 'File name'
@@ -3269,12 +4225,17 @@ export const zReadBillingCollectionItemDto = z.object({
     convertedAmounts: zConvertedAmountsCollectionItemDto.optional(),
     remainingReconciliateAmount: z.number().optional(),
     hasAssociatedTransaction: z.boolean().optional(),
+    numberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+    }).optional(),
     compatibilityVersion: zBillingCompatibilityVersion,
     createdAt: z.number(),
     updatedAt: z.number(),
     canceledAt: z.number().optional(),
     finalizeRequirements: z.array(zFinalizeRequirementDto).optional(),
-    warnings: z.array(zBillingWarningDto).optional()
+    warnings: z.array(zBillingWarningDto).optional(),
+    nature: zAdvanceNature.nullish(),
+    progressRank: z.number().nullish()
 });
 
 export const zReadBillingCollectionDto = z.object({
@@ -3363,7 +4324,8 @@ export const zCreateProductDto = z.object({
     }).optional(),
     stock: z.number().register(z.globalRegistry, {
         description: 'The stock quantity'
-    }).optional()
+    }).optional(),
+    imageFileId: z.uuid().nullish()
 });
 
 export const zEntryDto = z.object({
@@ -3417,6 +4379,67 @@ export const zQueryTransactionDto = z.object({
     fileCount: z.number()
 });
 
+export const zReadAccountingIncomeBookEntryDto = z.object({
+    id: z.string(),
+    paymentReceivedAt: z.number().register(z.globalRegistry, {
+        description: 'Unix timestamp, in seconds'
+    }),
+    amountWithoutTax: z.number().nullable(),
+    amountWithTax: z.number().nullable(),
+    vatAmount: z.number().nullable(),
+    vatCode: zVatCode.nullable(),
+    vatMention: zIncomeBookVatMention.nullable(),
+    productType: zProductType.nullable(),
+    paymentMethod: zPaymentMethod.nullable(),
+    otherMethod: z.string().nullable(),
+    personalServiceActivity: z.string().nullable(),
+    reference: z.string().nullable(),
+    client: z.string().nullable(),
+    billingId: z.string().nullable(),
+    billingNumber: z.string().nullable(),
+    transactionId: z.string().nullable(),
+    file: zReadAccountingIncomeBookEntryFileDto.nullable(),
+    isTaxIncluded: z.boolean()
+});
+
+export const zReadAccountingIncomeBookListItemDto = z.object({
+    id: z.string(),
+    amountWithoutTax: z.number().nullable(),
+    amountWithTax: z.number().nullable(),
+    vatAmount: z.number().nullable(),
+    vatCode: zVatCode.nullable(),
+    vatMention: zIncomeBookVatMention.nullable(),
+    productType: zProductType.nullable(),
+    paymentMethod: zPaymentMethod.nullable(),
+    otherMethod: z.string().nullable(),
+    personalServiceActivity: z.string().nullable(),
+    reference: z.string().nullable(),
+    client: z.string().nullable(),
+    billingId: z.string().nullable(),
+    billingNumber: z.string().nullable(),
+    transactionId: z.string().nullable(),
+    file: zReadAccountingIncomeBookEntryFileDto.nullable(),
+    isTaxIncluded: z.boolean(),
+    paymentReceivedAt: z.number().nullable(),
+    billingCustomerName: z.string().nullable(),
+    contactName: z.string().nullable()
+});
+
+export const zReadAccountingIncomeBookCollectionDto = z.object({
+    totalDocs: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+    hasNextPage: z.boolean(),
+    hasPrevPage: z.boolean(),
+    page: z.number(),
+    docs: z.array(zReadAccountingIncomeBookListItemDto),
+    nextPage: z.number().nullable(),
+    prevPage: z.number().nullable(),
+    countWithoutFilters: z.number().register(z.globalRegistry, {
+        description: 'Entries of the company without the filters, only when the request asks for it'
+    }).optional()
+});
+
 export const zReadBillingDetailsLineDto = z.object({
     generatedId: z.string().optional(),
     id: z.string().optional(),
@@ -3441,6 +4464,13 @@ export const zReadBillingDetailsLineDto = z.object({
     convertedAmounts: zConvertedAmountsLineDto.optional(),
     isTaxIncluded: z.boolean().register(z.globalRegistry, {
         description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT)'
+    }).optional(),
+    sectionId: z.string().register(z.globalRegistry, {
+        description: 'Id de la section de la ligne, absent si la ligne est hors section'
+    }).optional(),
+    image: zReadBillingLineImageDto.nullish(),
+    showImage: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the image is shown on the document. True by default; only meaningful with an image'
     }).optional()
 });
 
@@ -3484,7 +4514,8 @@ export const zReadProductDto = z.object({
     }),
     stock: z.number().register(z.globalRegistry, {
         description: 'Stock'
-    })
+    }),
+    image: zReadProductImageDto.nullish()
 });
 
 export const zReadProductListItemDto = z.object({
@@ -3518,7 +4549,8 @@ export const zReadProductListItemDto = z.object({
     }),
     stock: z.number().register(z.globalRegistry, {
         description: 'Stock'
-    })
+    }),
+    image: zReadProductImageDto.nullish()
 });
 
 export const zReadCatalogCollectionDto = z.object({
@@ -3535,6 +4567,9 @@ export const zReadCatalogCollectionDto = z.object({
 });
 
 export const zUpdateLineDto = z.object({
+    id: z.string().max(64).register(z.globalRegistry, {
+        description: 'Identifier of the line, as returned by a previous read or write. Sent back, it is kept; omitted, a new one is generated. Two lines of one request cannot share it.'
+    }).optional(),
     generatedId: z.string().register(z.globalRegistry, {
         description: 'Warning: Client-side generated line id. This field will be deprecated and will be removed in the future.'
     }).optional(),
@@ -3566,14 +4601,23 @@ export const zUpdateLineDto = z.object({
     }).optional(),
     isTaxIncluded: z.boolean().register(z.globalRegistry, {
         description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT). Requires the tax included unit price feature to be enabled.'
-    }).optional().default(false)
+    }).optional().default(false),
+    sectionId: z.string().nullish(),
+    imageFileId: z.string().nullish(),
+    showImage: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the image is shown on the document. Omitted, the stored choice is kept, true for a new image. Ignored on a line without image.'
+    }).optional(),
+    removeImage: z.boolean().register(z.globalRegistry, {
+        description: 'Takes the image off the line; only `true` is accepted. The only way to remove a line image: `imageFileId: null` is an omission, the image is kept (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image). Not with `imageFileId` (400).'
+    }).optional()
 });
 
 export const zUpdateBillingLinesDto = z.object({
     lines: z.array(zUpdateLineDto).register(z.globalRegistry, {
         description: 'Array of billing lines, each representing a product or service'
     }),
-    discount: zDiscountDto.optional()
+    sections: z.array(zUpdateBillingSectionDto).max(100).nullish(),
+    discount: zUpdateGlobalDiscountDto.optional()
 });
 
 export const zUpdateProductDto = z.object({
@@ -3597,7 +4641,8 @@ export const zUpdateProductDto = z.object({
     isDeliveryOfGood: z.boolean().optional(),
     description: z.string().optional(),
     reference: z.string().optional(),
-    stock: z.number().optional()
+    stock: z.number().optional(),
+    imageFileId: z.uuid().nullish()
 });
 
 export const zVatDetailDto = z.object({
@@ -3710,129 +4755,36 @@ export const zBillingLegalsDto = z.object({
     }).optional()
 });
 
-export const zReadIncomeBookItemDto = z.object({
-    _id: z.string(),
-    billing: z.record(z.string(), z.unknown()).optional(),
-    transactionId: z.string().optional(),
-    transactionIds: z.array(z.string()).optional(),
-    billingObject: z.record(z.string(), z.unknown()).optional(),
-    paymentMethodUsed: zReadPaymentMethodUsed,
-    priceTotalTax: z.number(),
-    priceWithoutTax: z.number(),
-    productType: zLegacyProductType,
-    reference: z.string(),
-    vatAmount: z.number(),
-    vatId: z.number().optional(),
-    vatMention: zVatMention.nullish(),
-    isTaxIncluded: z.boolean().optional()
+/**
+ * `response`: the receiver answered; `timeout`: no answer within 5 s; `unreachable`: the address cannot be reached or is refused
+ */
+export const zWebhookTestSendOutcome = z.enum([
+    'response',
+    'timeout',
+    'unreachable'
+]).register(z.globalRegistry, {
+    description: '`response`: the receiver answered; `timeout`: no answer within 5 s; `unreachable`: the address cannot be reached or is refused'
 });
 
-export const zUpdateAdvanceGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
-    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if online payment is activated for this invoice'
-    }).optional(),
-    reminder: zBillingReminderDto.optional()
+export const zWebhookTestSendV2Dto = z.object({
+    outcome: zWebhookTestSendOutcome,
+    statusCode: z.number().nullable(),
+    durationMs: z.number().register(z.globalRegistry, {
+        description: 'Elapsed duration of the test send, in milliseconds'
+    })
 });
 
-export const zUpdateAssetGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
-});
-
-export const zUpdateEstimateGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish()
-});
-
-export const zUpdateInvoiceGeneralInformationsDto = z.object({
-    headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
-    }).optional(),
-    footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
-    }).optional(),
-    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
-    }).optional(),
-    mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
-    }).optional(),
-    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
-    }).optional(),
-    otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
-    }).optional(),
-    vatMention: zVatMention.optional(),
-    latePenalty: zBillingLatePenaltyDto.nullish(),
-    lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
-    discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
-    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if online payment is activated for this invoice'
-    }).optional(),
-    reminder: zBillingReminderDto.optional()
+export const zWebhookV2Dto = z.object({
+    id: z.string(),
+    url: z.string(),
+    description: z.string().nullish(),
+    events: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Stored names; a webhook created outside /v2 may hold names outside the public list'
+    }),
+    isActivated: z.boolean(),
+    isSigned: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the webhook has a signing secret (false for webhooks created outside /v2)'
+    })
 });
 
 export const zLegacyReadOpportunityDto = z.object({
@@ -3907,6 +4859,7 @@ export const zReadAdvanceDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -3924,6 +4877,7 @@ export const zReadAdvanceDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -3941,7 +4895,7 @@ export const zReadAdvanceDto = z.object({
     isOnlinePaymentActivated: z.boolean(),
     description: z.string().optional(),
     total: zTotalDto,
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     displaySettings: zDisplaySettingsDto,
     parent: z.lazy((): any => zReadEstimateDto).optional(),
     advanceMode: zAdvanceMode,
@@ -3957,7 +4911,12 @@ export const zReadAdvanceDto = z.object({
     includeDisbursement: z.boolean().register(z.globalRegistry, {
         description: 'Indicates if the advance includes disbursement'
     }),
-    canceledAt: z.number().optional()
+    nature: zAdvanceNature.optional(),
+    hasProgress: z.boolean().register(z.globalRegistry, {
+        description: 'True when the advance is a situation with a recorded progress'
+    }).optional(),
+    canceledAt: z.number().optional(),
+    progressRank: z.number().nullish()
 });
 
 export const zReadAssetDto = z.object({
@@ -3972,6 +4931,7 @@ export const zReadAssetDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -3989,6 +4949,7 @@ export const zReadAssetDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -3998,8 +4959,11 @@ export const zReadAssetDto = z.object({
         description: 'ID of the theme applied to this document when set'
     }).optional(),
     lines: z.array(zReadBillingDetailsLineDto),
+    sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
+        description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
+    }).optional(),
     total: zReadInvoiceTotalDto,
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     parent: z.union([
         z.lazy((): any => zReadInvoiceDto),
         zReadAdvanceDto
@@ -4166,6 +5130,7 @@ export const zReadEstimateDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -4183,6 +5148,7 @@ export const zReadEstimateDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -4196,8 +5162,11 @@ export const zReadEstimateDto = z.object({
     refusedAt: z.number().optional(),
     signedAt: z.number().optional(),
     lines: z.array(zReadBillingDetailsLineDto),
+    sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
+        description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
+    }).optional(),
     total: zEstimateTotalDto,
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     latePenalty: zLatePenaltyDto.optional(),
     lumpSumCompensation: zLumpSumCompensationDto.optional(),
     discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
@@ -4224,6 +5193,7 @@ export const zReadInvoiceDto = z.object({
     locale: zBillingLocale,
     emittedAt: z.number(),
     archivedAt: z.number().optional(),
+    offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
     locked: z.boolean().optional(),
     finalizable: z.boolean(),
@@ -4241,6 +5211,7 @@ export const zReadInvoiceDto = z.object({
     createdAt: z.number(),
     updatedAt: z.number(),
     deliveryDate: z.number().optional(),
+    optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
     isDeletable: z.boolean(),
     displayDeliveryAddress: z.boolean(),
@@ -4257,9 +5228,12 @@ export const zReadInvoiceDto = z.object({
     isOnlinePaymentActivated: z.boolean(),
     isFinalInvoice: z.boolean(),
     lines: z.array(zReadBillingDetailsLineDto),
+    sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
+        description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
+    }).optional(),
     total: zReadInvoiceTotalDto,
     reminder: zReminderDto.optional(),
-    discount: zDiscountDto.optional(),
+    discount: zGlobalDiscountDto.optional(),
     latePenalty: zLatePenaltyDto.optional(),
     lumpSumCompensation: zBillingLumpSumCompensationDto.optional(),
     discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
@@ -4273,6 +5247,9 @@ export const zReadInvoiceDto = z.object({
     hasAssociatedTransaction: z.boolean().register(z.globalRegistry, {
         description: 'Indicates if the customer has an associated transaction'
     }),
+    numberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+    }).optional(),
     includeDiscountDisbursement: z.boolean(),
     expiredAt: z.number().optional(),
     canceledAt: z.number().optional()
@@ -4422,6 +5399,15 @@ export const zReadUserDto = z.object({
     wantsActivityStartAt: z.iso.datetime({ offset: true }).optional()
 });
 
+export const zIncomeBookControllerGetIncomeBookQuery = z.object({
+    page: z.number().gte(1),
+    limit: z.number().gte(1).lte(200),
+    countWithoutFilters: z.boolean().optional(),
+    range: z.array(z.string()).optional(),
+    search: z.string().optional(),
+    sapActivity: z.boolean().optional()
+});
+
 export const zIncomeBookControllerPostIncomeBookItemBody = zCreateIncomeBookItemDto;
 
 export const zIncomeBookControllerDeletePurchaseIncomeBookItemPath = z.object({
@@ -4480,6 +5466,17 @@ export const zTaskControllerUpdateTaskPath = z.object({
     id: z.string()
 });
 
+export const zTasksControllerGetTasksQuery = z.object({
+    lastTask: z.string().optional(),
+    limit: z.number(),
+    search: z.string().optional(),
+    rankMode: zRankTaskMode.optional(),
+    customerId: z.string().optional(),
+    range: z.array(z.string()).optional(),
+    isDone: z.boolean().optional(),
+    opportunityId: z.string().optional()
+});
+
 export const zWebhookControllerPostWebhookCompanyBody = zCreateWebhookDto;
 
 export const zWebhookControllerDeleteWebhookCompanyPath = z.object({
@@ -4506,7 +5503,34 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
     rangeType: zBillingRangeType.optional(),
     onlyReminderActive: z.boolean().optional(),
     onlyOnlineSignature: z.boolean().optional(),
-    onlyOnlinePayment: z.boolean().optional()
+    onlyOnlinePayment: z.boolean().optional(),
+    onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Only the recurring drafts whose auto-finalization the numbering refused (T-8395)'
+    }).optional()
+});
+
+export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
+    search: z.string().optional(),
+    state: z.array(zBillingState).optional(),
+    late: z.boolean().optional(),
+    type: z.array(zBillingType).optional(),
+    tiersPrestationIsActivatedForThisBilling: z.boolean().optional(),
+    customerId: z.string().optional(),
+    organizationId: z.string().optional(),
+    opportunityId: z.string().optional(),
+    countWithoutFilters: z.boolean().optional(),
+    test: z.boolean(),
+    archived: z.boolean().optional(),
+    range: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Inclusive date window `[from, to]` applied to the field named by `rangeType`; use the calendar-day form `YYYY-MM-DD`, each bound being interpreted as a whole day in the API timezone (`Europe/Paris`). A full ISO instant is also accepted transitionally, for older clients, and is snapped to the Paris day it falls on, which can widen the window (a UTC end-of-day instant lands on the next Paris day).'
+    }).optional(),
+    rangeType: zBillingRangeType.optional(),
+    onlyReminderActive: z.boolean().optional(),
+    onlyOnlineSignature: z.boolean().optional(),
+    onlyOnlinePayment: z.boolean().optional(),
+    onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
+        description: 'Only the recurring drafts whose auto-finalization the numbering refused (T-8395)'
+    }).optional()
 });
 
 export const zBillingControllerDownloadPdfV2Path = z.object({
@@ -4522,8 +5546,6 @@ export const zBillingControllerDeleteBillingDocumentV2Path = z.object({
         description: 'ID of the document to delete'
     })
 });
-
-export const zBillingControllerSendTestEmailSignatureV2Body = zSendTestEmailSignatureDto;
 
 export const zBillingControllerRenderEmailV2Path = z.object({
     billingId: z.string().register(z.globalRegistry, {
@@ -4547,9 +5569,20 @@ export const zBillingControllerSendByEmailV2Path = z.object({
     })
 });
 
-export const zCustomerPortalControllerGetPaymentsV2Query = z.object({
-    id: z.string(),
-    token: z.string()
+export const zCustomersControllerPaginateV2Query = z.object({
+    page: z.number(),
+    limit: z.number(),
+    search: z.string().optional(),
+    organizationId: z.string().optional(),
+    excludeContactOrganization: z.boolean().optional()
+});
+
+export const zCustomerControllerRetrieveCustomerByContactV2Path = z.object({
+    id: z.string()
+});
+
+export const zCustomerControllerRetrieveCustomerByOrganizationV2Path = z.object({
+    id: z.string()
 });
 
 export const zBillingThemeControllerCreateThemeV2Body = zCreateBillingThemeDto;
@@ -4648,6 +5681,14 @@ export const zBillingThemeControllerUpdateThemeMarginsV2Path = z.object({
     })
 });
 
+export const zBillingThemeControllerUpdateThemeArticleImageSizeV2Body = zArticleImageSizeDto;
+
+export const zBillingThemeControllerUpdateThemeArticleImageSizeV2Path = z.object({
+    themeId: z.string().register(z.globalRegistry, {
+        description: 'ID of the theme to update'
+    })
+});
+
 export const zBillingThemeControllerUpdateThemeLinksV2Body = zUpdateBillingThemeLinksDto;
 
 export const zBillingThemeControllerUpdateThemeLinksV2Path = z.object({
@@ -4690,6 +5731,14 @@ export const zBillingThemeAssetControllerDeleteV2Path = z.object({
     })
 });
 
+export const zArticleImageControllerCreateUploadUrlV2Body = zCreateArticleImageUploadUrlDto;
+
+export const zArticleImageControllerConfirmV2Path = z.object({
+    fileId: z.string().register(z.globalRegistry, {
+        description: 'ID returned by upload-url'
+    })
+});
+
 export const zCatalogControllerPaginateV2Query = z.object({
     page: z.number().gte(1).register(z.globalRegistry, {
         description: 'The page number to retrieve'
@@ -4705,6 +5754,10 @@ export const zCatalogControllerPaginateV2Query = z.object({
     sapCompatible: z.boolean().register(z.globalRegistry, {
         description: 'Optional sap compatible to filter the catalog'
     }).optional()
+});
+
+export const zCatalogControllerRemoveV2Path = z.object({
+    productId: z.string()
 });
 
 export const zCatalogControllerRetrieveV2Path = z.object({
@@ -4796,9 +5849,34 @@ export const zOrganizationsControllerRetrieveOrganizationsQuery = z.object({
     archived: z.boolean().optional()
 });
 
-export const zEInvoicingControllerRecordPlatformChoiceFromEmailLinkV2Query = z.object({
-    choice: z.string(),
-    token: z.string()
+export const zEInvoicingControllerGetIncomeFLowsV2Query = z.object({
+    page: z.number().register(z.globalRegistry, {
+        description: 'Page (1-indexée, défaut 1).'
+    }).optional().default(1),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre de factures par page (défaut 25, plafond 100).'
+    }).optional().default(25),
+    documentType: z.array(zDocumentType).register(z.globalRegistry, {
+        description: 'Filtre sur la nature du document (BT-3), un ou plusieurs types séparés par des virgules (ex. `?documentType=INVOICE,ASSET`). Absent = tous les types.'
+    }).optional(),
+    dateFrom: z.string().register(z.globalRegistry, {
+        description: 'Filtre sur la date de facture (`invoiceDate`), borne inclusive (YYYY-MM-DD). Indépendant de `dateTo`.'
+    }).optional(),
+    dateTo: z.string().register(z.globalRegistry, {
+        description: 'Filtre sur la date de facture (`invoiceDate`), borne inclusive (YYYY-MM-DD). Indépendant de `dateFrom`.'
+    }).optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Recherche textuelle : correspondance partielle insensible à la casse sur le nom du fournisseur ou le numéro de facture. Ne porte jamais sur les montants.'
+    }).optional(),
+    status: zReceivedFlowStatusFilter.optional()
+});
+
+export const zEInvoicingControllerGetFlowPfFileV2Path = z.object({
+    id: z.string()
+});
+
+export const zEInvoicingControllerGetFlowXmlFileV2Path = z.object({
+    id: z.string()
 });
 
 export const zTransactionsControllerRetrieveTransactionByIdV2Path = z.object({
@@ -4821,6 +5899,12 @@ export const zAccountingBillingControllerReconciliateAdvanceV2Path = z.object({
     })
 });
 
+export const zAccountingBillingControllerGetInvoicePaymentsV2Path = z.object({
+    invoiceId: z.string().register(z.globalRegistry, {
+        description: 'ID of the invoice to retrieve associated payments'
+    })
+});
+
 export const zAccountingBillingControllerMarkInvoiceAsUnpaidV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
         description: 'ID of the invoice to mark as unpaid'
@@ -4839,6 +5923,67 @@ export const zPurchaseRegisterControllerRemoveV3Path = z.object({
     })
 });
 
+export const zIncomeBookV2ControllerRetrieveStatisticsV2Query = z.object({
+    from: z.string().register(z.globalRegistry, {
+        description: 'First day of the period, included (YYYY-MM-DD)'
+    }),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Last day of the period, included (YYYY-MM-DD)'
+    }),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Matches the client (contact name) or the reference stored on the entry, never its invoice'
+    }).optional(),
+    sapActivity: z.boolean().register(z.globalRegistry, {
+        description: 'true: personal service entries only; false: the other entries only'
+    }).optional()
+});
+
+export const zIncomeBookV2ControllerListEntriesV2Query = z.object({
+    from: z.string().register(z.globalRegistry, {
+        description: 'First day of the period, included (YYYY-MM-DD)'
+    }).optional(),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Last day of the period, included (YYYY-MM-DD)'
+    }).optional(),
+    sapActivity: z.boolean().register(z.globalRegistry, {
+        description: 'true: personal service entries only; false: the other entries only'
+    }).optional(),
+    page: z.int().gte(1).lte(1000000).register(z.globalRegistry, {
+        description: 'Page number, from 1'
+    }),
+    limit: z.int().gte(1).lte(100).register(z.globalRegistry, {
+        description: 'Page size, from 1 to 100'
+    }),
+    search: z.string().max(100).register(z.globalRegistry, {
+        description: 'Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents'
+    }).optional(),
+    countWithoutFilters: z.boolean().register(z.globalRegistry, {
+        description: 'true: also count the entries of the company without the filters'
+    }).optional()
+});
+
+export const zIncomeBookV2ControllerRetrieveEntryV2Path = z.object({
+    id: z.string()
+});
+
+export const zOpportunitiesControllerRetrieveOpportunitiesV2Query = z.object({
+    page: z.number(),
+    limit: z.number(),
+    search: z.string().optional(),
+    orderBy: zOpportunityOrderBy.optional(),
+    orderDirection: zOrderDirection.optional(),
+    customerId: z.string().optional(),
+    categoryId: z.string().register(z.globalRegistry, {
+        description: 'Filter by category ID'
+    }).optional(),
+    dateFrom: z.string().register(z.globalRegistry, {
+        description: 'Filter by creation date from (inclusive)'
+    }).optional(),
+    dateTo: z.string().register(z.globalRegistry, {
+        description: 'Filter by creation date to (inclusive)'
+    }).optional()
+});
+
 export const zOpportunityControllerDeleteOpportunityV2Path = z.object({
     id: z.string()
 });
@@ -4855,29 +6000,43 @@ export const zOpportunityControllerUpdateOpportunityV2Path = z.object({
 
 export const zOpportunityControllerCreateOpportunityV2Body = zCreateOpportunityDto;
 
-export const zLogsControllerRetrieveLogsByCompanyPath = z.object({
-    companyId: z.string().register(z.globalRegistry, {
-        description: 'ID of the company'
-    })
-});
-
-export const zLogsControllerRetrieveLogsByCompanyQuery = z.object({
-    limit: z.number().register(z.globalRegistry, {
-        description: 'Number of logs to retrieve'
+export const zTaskV2ControllerListV2Query = z.object({
+    limit: z.number().gte(1).lte(100).register(z.globalRegistry, {
+        description: 'Page size, from 1 to 100'
     }),
-    offset: z.number().register(z.globalRegistry, {
-        description: 'Offset for pagination'
-    }),
-    status: zLogStatusFilter.optional(),
-    context: z.string().register(z.globalRegistry, {
-        description: 'Filter by context. Exact match, or a wildcard "prefix.*" matched as a prefix.'
+    search: z.string().optional(),
+    lastTask: z.string().register(z.globalRegistry, {
+        description: 'Id of the last task of the previous page: the page starts after it, in the requested order'
+    }).optional(),
+    rankMode: zTaskRankMode.optional(),
+    isDone: z.boolean().register(z.globalRegistry, {
+        description: 'true: done tasks only; false: tasks not done only'
+    }).optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Tasks of this customer only'
+    }).optional(),
+    opportunityId: z.string().register(z.globalRegistry, {
+        description: 'Tasks of this opportunity only'
+    }).optional(),
+    range: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Due date period [first day, last day], inclusive in Europe/Paris. Each bound is YYYY-MM-DD or an ISO-8601 date-time with Z or ±HH:mm.'
     }).optional()
 });
 
-export const zLogsControllerRetrieveLastLogOfAResourcePath = z.object({
-    resourceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the resource'
-    })
+export const zWebhookV2ControllerCreateV2Body = zCreateWebhookV2Dto;
+
+export const zWebhookV2ControllerRemoveV2Path = z.object({
+    id: z.string()
+});
+
+export const zWebhookV2ControllerUpdateV2Body = zUpdateWebhookV2Dto;
+
+export const zWebhookV2ControllerUpdateV2Path = z.object({
+    id: z.string()
+});
+
+export const zWebhookV2ControllerTestV2Path = z.object({
+    id: z.string()
 });
 
 export const zOpportunityControllerCreateOpportunityBody = zLegacyCreateOpportunityDto;
@@ -4898,6 +6057,12 @@ export const zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Body = 
 
 export const zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Path = z.object({
     customerId: z.string()
+});
+
+export const zEstimateControllerGetEstimateV2Path = z.object({
+    id: z.string().register(z.globalRegistry, {
+        description: 'The id of the estimate'
+    })
 });
 
 export const zEstimateControllerUpdateTimelineV2Body = zUpdateEstimateTimelineDto;
@@ -4975,6 +6140,12 @@ export const zEstimateControllerUpdateAdvanceLinesV2Body = zUpdateEstimateAdvanc
 export const zEstimateControllerUpdateAdvanceLinesV2Path = z.object({
     estimateId: z.string().register(z.globalRegistry, {
         description: 'ID of the estimate to update'
+    })
+});
+
+export const zEstimateControllerRevertToDraftV2Path = z.object({
+    estimateId: z.string().register(z.globalRegistry, {
+        description: 'ID of the estimate to revert to draft'
     })
 });
 
@@ -5097,13 +6268,15 @@ export const zInvoiceControllerUpdateInvoiceFrequencyV2Path = z.object({
     })
 });
 
+export const zInvoiceControllerCreateAssetV2Body = zCreateAssetFromInvoiceDto;
+
 export const zInvoiceControllerCreateAssetV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
         description: 'ID of the invoice to create asset from'
     })
 });
 
-export const zInvoiceControllerCancelInvoiceV2Body = zCancelBillingDto;
+export const zInvoiceControllerCancelInvoiceV2Body = zCancelInvoiceDto;
 
 export const zInvoiceControllerCancelInvoiceV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
@@ -5131,6 +6304,14 @@ export const zBillingControllerUpdateTitleV2Path = z.object({
     })
 });
 
+export const zBillingControllerAddBillingAttachmentV2Body = zAddBillingAttachmentDto;
+
+export const zBillingControllerAddBillingAttachmentV2Path = z.object({
+    billingId: z.string().register(z.globalRegistry, {
+        description: 'ID of the document to attach file'
+    })
+});
+
 export const zBillingControllerGetBillingByIdV2Path = z.object({
     documentId: z.string().register(z.globalRegistry, {
         description: 'ID of the billing document'
@@ -5152,6 +6333,8 @@ export const zBillingControllerUpdateBillingDeliveryAddressV2Path = z.object({
         description: 'ID of the billing to update'
     })
 });
+
+export const zBillingControllerFinalizeV2Body = zFinalizeBillingDto;
 
 export const zBillingControllerFinalizeV2Path = z.object({
     billingId: z.string().register(z.globalRegistry, {
@@ -5218,6 +6401,14 @@ export const zAdvanceControllerUpdateGeneralInformationsV2Path = z.object({
 export const zAdvanceControllerActivateOnlinePaymentV2Path = z.object({
     advanceId: z.string().register(z.globalRegistry, {
         description: 'ID of the advance'
+    })
+});
+
+export const zAdvanceControllerUpdateTimelineV2Body = zUpdateAdvanceTimelineDto;
+
+export const zAdvanceControllerUpdateTimelineV2Path = z.object({
+    advanceId: z.string().register(z.globalRegistry, {
+        description: 'ID of the advance to update'
     })
 });
 
@@ -5328,6 +6519,12 @@ export const zPurchaseRegisterControllerPaginateV3Query = z.object({
 
 export const zPurchaseRegisterControllerCreateV3Body = zCreatePurchaseRegisterDto;
 
+export const zIncomeBookControllerGetIncomeBookData = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zIncomeBookControllerGetIncomeBookQuery
+});
+
 export const zIncomeBookControllerPostIncomeBookItemData = z.object({
     body: zIncomeBookControllerPostIncomeBookItemBody,
     path: z.never().optional(),
@@ -5367,6 +6564,18 @@ export const zOpportunityControllerGetOpportunityData = z.object({
 export const zOpportunityControllerUpdateOpportunityData = z.object({
     body: zOpportunityControllerUpdateOpportunityBody,
     path: zOpportunityControllerUpdateOpportunityPath,
+    query: z.never().optional()
+});
+
+export const zOpportunitiesControllerRetrieveOpportunitiesV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zOpportunitiesControllerRetrieveOpportunitiesV2Query
+});
+
+export const zOpportunitiesControllerRetrieveAllOpportunitiesV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
     query: z.never().optional()
 });
 
@@ -5496,6 +6705,12 @@ export const zTaskControllerUpdateTaskData = z.object({
     query: z.never().optional()
 });
 
+export const zTasksControllerGetTasksData = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zTasksControllerGetTasksQuery
+});
+
 export const zWebhookControllerPostWebhookCompanyData = z.object({
     body: zWebhookControllerPostWebhookCompanyBody,
     path: z.never().optional(),
@@ -5508,9 +6723,45 @@ export const zWebhookControllerDeleteWebhookCompanyData = z.object({
     query: z.never().optional()
 });
 
+export const zWebhookV2ControllerListV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+});
+
+export const zWebhookV2ControllerCreateV2Data = z.object({
+    body: zWebhookV2ControllerCreateV2Body,
+    path: z.never().optional(),
+    query: z.never().optional()
+});
+
+export const zWebhookV2ControllerRemoveV2Data = z.object({
+    body: z.never().optional(),
+    path: zWebhookV2ControllerRemoveV2Path,
+    query: z.never().optional()
+});
+
+export const zWebhookV2ControllerUpdateV2Data = z.object({
+    body: zWebhookV2ControllerUpdateV2Body,
+    path: zWebhookV2ControllerUpdateV2Path,
+    query: z.never().optional()
+});
+
+export const zWebhookV2ControllerTestV2Data = z.object({
+    body: z.never().optional(),
+    path: zWebhookV2ControllerTestV2Path,
+    query: z.never().optional()
+});
+
 export const zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Data = z.object({
     body: zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Body,
     path: zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Path,
+    query: z.never().optional()
+});
+
+export const zEstimateControllerGetEstimateV2Data = z.object({
+    body: z.never().optional(),
+    path: zEstimateControllerGetEstimateV2Path,
     query: z.never().optional()
 });
 
@@ -5577,6 +6828,12 @@ export const zEstimateControllerUpdateCurrencyV2Data = z.object({
 export const zEstimateControllerUpdateAdvanceLinesV2Data = z.object({
     body: zEstimateControllerUpdateAdvanceLinesV2Body,
     path: zEstimateControllerUpdateAdvanceLinesV2Path,
+    query: z.never().optional()
+});
+
+export const zEstimateControllerRevertToDraftV2Data = z.object({
+    body: z.never().optional(),
+    path: zEstimateControllerRevertToDraftV2Path,
     query: z.never().optional()
 });
 
@@ -5677,7 +6934,7 @@ export const zInvoiceControllerUpdateInvoiceFrequencyV2Data = z.object({
 });
 
 export const zInvoiceControllerCreateAssetV2Data = z.object({
-    body: z.never().optional(),
+    body: zInvoiceControllerCreateAssetV2Body.optional(),
     path: zInvoiceControllerCreateAssetV2Path,
     query: z.never().optional()
 });
@@ -5692,6 +6949,12 @@ export const zBillingsControllerGetBillingsV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),
     query: zBillingsControllerGetBillingsV2Query
+});
+
+export const zBillingsControllerGetBillingStatisticsV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zBillingsControllerGetBillingStatisticsV2Query
 });
 
 export const zBillingControllerDownloadPdfV2Data = z.object({
@@ -5718,6 +6981,12 @@ export const zBillingControllerUpdateTitleV2Data = z.object({
     query: z.never().optional()
 });
 
+export const zBillingControllerAddBillingAttachmentV2Data = z.object({
+    body: zBillingControllerAddBillingAttachmentV2Body,
+    path: zBillingControllerAddBillingAttachmentV2Path,
+    query: z.never().optional()
+});
+
 export const zBillingControllerDeleteBillingDocumentV2Data = z.object({
     body: z.never().optional(),
     path: zBillingControllerDeleteBillingDocumentV2Path,
@@ -5727,12 +6996,6 @@ export const zBillingControllerDeleteBillingDocumentV2Data = z.object({
 export const zBillingControllerGetBillingByIdV2Data = z.object({
     body: z.never().optional(),
     path: zBillingControllerGetBillingByIdV2Path,
-    query: z.never().optional()
-});
-
-export const zBillingControllerSendTestEmailSignatureV2Data = z.object({
-    body: zBillingControllerSendTestEmailSignatureV2Body,
-    path: z.never().optional(),
     query: z.never().optional()
 });
 
@@ -5767,7 +7030,7 @@ export const zBillingControllerUpdateBillingDeliveryAddressV2Data = z.object({
 });
 
 export const zBillingControllerFinalizeV2Data = z.object({
-    body: z.never().optional(),
+    body: zBillingControllerFinalizeV2Body.optional(),
     path: zBillingControllerFinalizeV2Path,
     query: z.never().optional()
 });
@@ -5826,6 +7089,12 @@ export const zAdvanceControllerActivateOnlinePaymentV2Data = z.object({
     query: z.never().optional()
 });
 
+export const zAdvanceControllerUpdateTimelineV2Data = z.object({
+    body: zAdvanceControllerUpdateTimelineV2Body,
+    path: zAdvanceControllerUpdateTimelineV2Path,
+    query: z.never().optional()
+});
+
 export const zAdvanceControllerUpdateAmountV2Data = z.object({
     body: zAdvanceControllerUpdateAmountV2Body,
     path: zAdvanceControllerUpdateAmountV2Path,
@@ -5841,6 +7110,24 @@ export const zAdvanceControllerCreateAssetV2Data = z.object({
 export const zAdvanceControllerCancelAdvanceV2Data = z.object({
     body: zAdvanceControllerCancelAdvanceV2Body,
     path: zAdvanceControllerCancelAdvanceV2Path,
+    query: z.never().optional()
+});
+
+export const zCustomersControllerPaginateV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zCustomersControllerPaginateV2Query
+});
+
+export const zCustomerControllerRetrieveCustomerByContactV2Data = z.object({
+    body: z.never().optional(),
+    path: zCustomerControllerRetrieveCustomerByContactV2Path,
+    query: z.never().optional()
+});
+
+export const zCustomerControllerRetrieveCustomerByOrganizationV2Data = z.object({
+    body: z.never().optional(),
+    path: zCustomerControllerRetrieveCustomerByOrganizationV2Path,
     query: z.never().optional()
 });
 
@@ -5878,12 +7165,6 @@ export const zAssetControllerUpdateCurrencyV2Data = z.object({
     body: zAssetControllerUpdateCurrencyV2Body,
     path: zAssetControllerUpdateCurrencyV2Path,
     query: z.never().optional()
-});
-
-export const zCustomerPortalControllerGetPaymentsV2Data = z.object({
-    body: z.never().optional(),
-    path: z.never().optional(),
-    query: zCustomerPortalControllerGetPaymentsV2Query
 });
 
 export const zBillingThemeControllerListThemesV2Data = z.object({
@@ -5982,6 +7263,12 @@ export const zBillingThemeControllerUpdateThemeMarginsV2Data = z.object({
     query: z.never().optional()
 });
 
+export const zBillingThemeControllerUpdateThemeArticleImageSizeV2Data = z.object({
+    body: zBillingThemeControllerUpdateThemeArticleImageSizeV2Body,
+    path: zBillingThemeControllerUpdateThemeArticleImageSizeV2Path,
+    query: z.never().optional()
+});
+
 export const zBillingThemeControllerUpdateThemeLinksV2Data = z.object({
     body: zBillingThemeControllerUpdateThemeLinksV2Body,
     path: zBillingThemeControllerUpdateThemeLinksV2Path,
@@ -6024,6 +7311,18 @@ export const zBillingThemeAssetControllerDeleteV2Data = z.object({
     query: z.never().optional()
 });
 
+export const zArticleImageControllerCreateUploadUrlV2Data = z.object({
+    body: zArticleImageControllerCreateUploadUrlV2Body,
+    path: z.never().optional(),
+    query: z.never().optional()
+});
+
+export const zArticleImageControllerConfirmV2Data = z.object({
+    body: z.never().optional(),
+    path: zArticleImageControllerConfirmV2Path,
+    query: z.never().optional()
+});
+
 export const zCompanyControllerGetMeV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),
@@ -6034,6 +7333,12 @@ export const zCatalogControllerPaginateV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),
     query: zCatalogControllerPaginateV2Query
+});
+
+export const zCatalogControllerRemoveV2Data = z.object({
+    body: z.never().optional(),
+    path: zCatalogControllerRemoveV2Path,
+    query: z.never().optional()
 });
 
 export const zCatalogControllerRetrieveV2Data = z.object({
@@ -6144,10 +7449,22 @@ export const zOrganizationsControllerRetrieveOrganizationsData = z.object({
     query: zOrganizationsControllerRetrieveOrganizationsQuery
 });
 
-export const zEInvoicingControllerRecordPlatformChoiceFromEmailLinkV2Data = z.object({
+export const zEInvoicingControllerGetIncomeFLowsV2Data = z.object({
     body: z.never().optional(),
     path: z.never().optional(),
-    query: zEInvoicingControllerRecordPlatformChoiceFromEmailLinkV2Query
+    query: zEInvoicingControllerGetIncomeFLowsV2Query.optional()
+});
+
+export const zEInvoicingControllerGetFlowPfFileV2Data = z.object({
+    body: z.never().optional(),
+    path: zEInvoicingControllerGetFlowPfFileV2Path,
+    query: z.never().optional()
+});
+
+export const zEInvoicingControllerGetFlowXmlFileV2Data = z.object({
+    body: z.never().optional(),
+    path: zEInvoicingControllerGetFlowXmlFileV2Path,
+    query: z.never().optional()
 });
 
 export const zTransactionsControllerRetrieveTransactionByIdV2Data = z.object({
@@ -6168,6 +7485,12 @@ export const zAccountingBillingControllerReconciliateAdvanceV2Data = z.object({
     query: z.never().optional()
 });
 
+export const zAccountingBillingControllerGetInvoicePaymentsV2Data = z.object({
+    body: z.never().optional(),
+    path: zAccountingBillingControllerGetInvoicePaymentsV2Path,
+    query: z.never().optional()
+});
+
 export const zAccountingBillingControllerMarkInvoiceAsUnpaidV2Data = z.object({
     body: z.never().optional(),
     path: zAccountingBillingControllerMarkInvoiceAsUnpaidV2Path,
@@ -6180,14 +7503,26 @@ export const zAccountingAccountControllerListV2Data = z.object({
     query: zAccountingAccountControllerListV2Query.optional()
 });
 
-export const zLogsControllerRetrieveLogsByCompanyData = z.object({
+export const zIncomeBookV2ControllerRetrieveStatisticsV2Data = z.object({
     body: z.never().optional(),
-    path: zLogsControllerRetrieveLogsByCompanyPath,
-    query: zLogsControllerRetrieveLogsByCompanyQuery
+    path: z.never().optional(),
+    query: zIncomeBookV2ControllerRetrieveStatisticsV2Query
 });
 
-export const zLogsControllerRetrieveLastLogOfAResourceData = z.object({
+export const zIncomeBookV2ControllerListEntriesV2Data = z.object({
     body: z.never().optional(),
-    path: zLogsControllerRetrieveLastLogOfAResourcePath,
+    path: z.never().optional(),
+    query: zIncomeBookV2ControllerListEntriesV2Query
+});
+
+export const zIncomeBookV2ControllerRetrieveEntryV2Data = z.object({
+    body: z.never().optional(),
+    path: zIncomeBookV2ControllerRetrieveEntryV2Path,
     query: z.never().optional()
+});
+
+export const zTaskV2ControllerListV2Data = z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zTaskV2ControllerListV2Query
 });
