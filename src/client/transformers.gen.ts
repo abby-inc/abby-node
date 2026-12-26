@@ -644,6 +644,12 @@ const readMeEInvoicingDtoSchemaResponseTransformer = (data: any) => {
     if (data.revokedAt) {
         data.revokedAt = new Date(data.revokedAt);
     }
+    if (data.platformChoiceDecidedAt) {
+        data.platformChoiceDecidedAt = new Date(data.platformChoiceDecidedAt);
+    }
+    if (data.heldElsewhereJourneyStartedAt) {
+        data.heldElsewhereJourneyStartedAt = new Date(data.heldElsewhereJourneyStartedAt);
+    }
     return data;
 };
 

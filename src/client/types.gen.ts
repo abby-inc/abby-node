@@ -42,23 +42,23 @@ export type AddBillingAttachmentDto = {
 
 export type AddressDto = {
     /**
-     * First line of the address
+     * Première ligne de l’adresse.
      */
     line1: string;
     /**
-     * Second line of the address
+     * Deuxième ligne de l’adresse.
      */
     line2?: string;
     /**
-     * City of the address
+     * Ville.
      */
     city: string;
     /**
-     * Zip code of the address
+     * Code postal.
      */
     zipCode: string;
     /**
-     * Country code of the address
+     * Code du pays, en deux lettres.
      */
     country: CountryCode;
 };
@@ -136,15 +136,18 @@ export type BankInformationsDto = {
     holder: string;
 };
 
+/**
+ * Version du format du document, gérée par Abby.
+ */
 export type BillingCompatibilityVersion = 'V1' | 'V2' | 'V3';
 
 export type BillingDiscountAdvancePaymentDto = {
     /**
-     * Type de remise sur acompte
+     * Escompte pour paiement anticipé : `none` pour aucun, `other` pour un texte libre.
      */
     value: DiscountAdvancePayment;
     /**
-     * Description custom si `value` vaut `other`
+     * Texte libre affiché sur le document. Obligatoire quand `value` vaut `other`, refusé sinon.
      */
     otherValue?: string;
 };
@@ -152,32 +155,59 @@ export type BillingDiscountAdvancePaymentDto = {
 export type BillingEmailType = 'invoice_simple' | 'invoice_reminder' | 'invoice_recurring' | 'estimate_simple';
 
 export type BillingLatePenaltyDto = {
+    /**
+     * Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.
+     */
     value: LatePenalty;
     /**
-     * Description custom si `value` vaut `other`
+     * Texte libre affiché sur le document. Obligatoire quand `value` vaut `other`, ignoré sinon.
      */
     otherValue?: string;
 };
 
 export type BillingLegalsDto = {
+    /**
+     * Note en tête du document, en texte ou en HTML.
+     */
     headerNote?: string;
+    /**
+     * Note en pied de document, en texte ou en HTML.
+     */
     footerNote?: string;
+    /**
+     * Conditions générales de vente du document, en texte ou en HTML.
+     */
     generalTermsAndConditionsOfSale?: string;
+    /**
+     * Mention du médiateur de la consommation, en texte ou en HTML.
+     */
     mentionMediator?: string;
+    /**
+     * Code de la mention de TVA.
+     */
     vatMention: VatMention;
+    /**
+     * Moyens de paiement.
+     */
     paymentMethods: Array<PaymentMethod>;
     /**
-     * Other payment method
+     * Nom de l’autre moyen de paiement, quand `paymentMethods` contient `other`.
      */
     otherPaymentMethod?: string;
 };
 
+/**
+ * Langue du document.
+ */
 export type BillingLocale = 'fr' | 'en' | 'de' | 'it' | 'nl' | 'pt' | 'es';
 
 export type BillingLumpSumCompensationDto = {
+    /**
+     * Indemnité forfaitaire de recouvrement : 40 euros, ou `other` pour un texte libre.
+     */
     value: LumpSumCompensation;
     /**
-     * Description custom si `value` vaut `other`
+     * Texte libre, affiché sur le document si le client a une raison sociale. Obligatoire quand `value` vaut `other`, ignoré sinon.
      */
     otherValue?: string;
 };
@@ -186,50 +216,62 @@ export type BillingRangeType = 'emittedAt' | 'paidAt' | 'signedAt' | 'expiredAt'
 
 export type BillingReminderDto = {
     /**
-     * Indicates if the sender should be in copy of the reminder
+     * `true` envoie une copie de chaque relance à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.
      */
     inCopy: boolean;
     /**
-     * The frequency at which reminders should be sent
+     * Rythme des relances : `on_due_date` en envoie une seule, le jour de l’échéance ; `every_week` en envoie une par semaine à partir de l’échéance.
      */
     frequency: ReminderFrequency;
     /**
-     * The number of reminders to be sent
+     * Nombre de relances à envoyer avec `every_week`, de 1 à 6.
      */
     numberOfRemindersToSend: number;
     /**
-     * Indicates if the reminder is active
+     * `true` active les relances, `false` les arrête.
      */
     active: boolean;
     /**
-     * Array of email addresses to receive the reminder
+     * Adresses e-mail qui reçoivent les relances. La liste envoyée remplace la liste enregistrée.
      */
     recipients?: Array<string>;
 };
 
+/**
+ * État du document.
+ */
 export type BillingState = 'draft' | 'finalized' | 'signed' | 'refused' | 'paid';
 
+/**
+ * Type du document.
+ */
 export type BillingType = 'estimate' | 'invoice' | 'asset' | 'advance' | 'purchase_order';
 
 export type BillingWarningDto = {
+    /**
+     * Titre de l’avertissement, en français.
+     */
     title: string;
+    /**
+     * Explication de l’avertissement, en français.
+     */
     message: string;
 };
 
 export type CancelBillingDto = {
     /**
-     * Whether to archive the document after cancellation
+     * `true` archive le document annulé et son avoir. `false` n’archive rien.
      */
     wantArchiveAfterCancellation: boolean;
 };
 
 export type CancelInvoiceDto = {
     /**
-     * Whether to archive the document after cancellation
+     * `true` archive le document annulé et son avoir. `false` n’archive rien.
      */
     wantArchiveAfterCancellation: boolean;
     /**
-     * Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.
+     * `true` crée l’avoir sans sections, avec les mêmes lignes et les mêmes totaux. Utile quand votre offre n’inclut pas les sections.
      */
     withoutSections?: boolean;
 };
@@ -410,15 +452,30 @@ export type ConvertedAmountsDto = {
 };
 
 export type ConvertedAmountsLineDto = {
+    /**
+     * Montant HT avant la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.
+     */
     priceWithoutTaxBeforeDiscount: number;
+    /**
+     * Montant HT de la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.
+     */
     discountAmount?: number;
+    /**
+     * Montant HT après la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.
+     */
     priceWithoutTaxAfterDiscount: number;
+    /**
+     * Montant de la TVA, en centimes, dans la devise du dernier calcul des lignes.
+     */
     vatAmount: number;
+    /**
+     * Montant TTC après la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.
+     */
     priceTotalTax: number;
 };
 
 /**
- * Country code of the address
+ * Code du pays, en deux lettres.
  */
 export type CountryCode = 'AF' | 'AX' | 'AL' | 'DZ' | 'AS' | 'AD' | 'AO' | 'AI' | 'AQ' | 'AG' | 'AN' | 'AR' | 'AM' | 'AW' | 'AU' | 'AT' | 'AZ' | 'BS' | 'BH' | 'BD' | 'BB' | 'BY' | 'BE' | 'BZ' | 'BJ' | 'BM' | 'BT' | 'BO' | 'BQ' | 'BA' | 'BW' | 'BV' | 'BR' | 'IO' | 'BN' | 'BG' | 'BF' | 'BI' | 'KH' | 'CM' | 'CA' | 'CV' | 'KY' | 'CF' | 'TD' | 'CL' | 'CN' | 'CX' | 'CC' | 'CO' | 'KM' | 'CG' | 'CD' | 'CK' | 'CR' | 'CI' | 'HR' | 'CU' | 'CW' | 'CY' | 'CZ' | 'DK' | 'DJ' | 'DM' | 'DO' | 'EC' | 'EG' | 'SV' | 'GQ' | 'ER' | 'EE' | 'ET' | 'FK' | 'FO' | 'FJ' | 'FI' | 'FR' | 'GF' | 'PF' | 'TF' | 'GA' | 'GM' | 'GE' | 'DE' | 'GH' | 'GI' | 'GR' | 'GL' | 'GD' | 'GP' | 'GU' | 'GT' | 'GG' | 'GN' | 'GW' | 'GY' | 'HT' | 'HM' | 'VA' | 'HN' | 'HK' | 'HU' | 'IS' | 'IN' | 'ID' | 'IR' | 'IQ' | 'IE' | 'IM' | 'IL' | 'IT' | 'JM' | 'JP' | 'JE' | 'JO' | 'KZ' | 'KE' | 'KI' | 'KR' | 'XK' | 'KP' | 'KW' | 'KG' | 'LA' | 'LV' | 'LB' | 'LS' | 'LR' | 'LY' | 'LI' | 'LT' | 'LU' | 'MO' | 'MK' | 'MG' | 'MW' | 'MY' | 'MV' | 'ML' | 'MT' | 'MH' | 'MQ' | 'MR' | 'MU' | 'YT' | 'MX' | 'FM' | 'MD' | 'MC' | 'MN' | 'ME' | 'MS' | 'MA' | 'MZ' | 'MM' | 'NA' | 'NR' | 'NP' | 'NL' | 'NC' | 'NZ' | 'NI' | 'NE' | 'NG' | 'NU' | 'NF' | 'MP' | 'NO' | 'OM' | 'PK' | 'PW' | 'PS' | 'PA' | 'PG' | 'PY' | 'PE' | 'PH' | 'PN' | 'PL' | 'PT' | 'PR' | 'QA' | 'RE' | 'RO' | 'RU' | 'RW' | 'BL' | 'SH' | 'KN' | 'LC' | 'MF' | 'PM' | 'VC' | 'WS' | 'SM' | 'ST' | 'SA' | 'SN' | 'RS' | 'SC' | 'SL' | 'SG' | 'SX' | 'SK' | 'SI' | 'SB' | 'SO' | 'ZA' | 'GS' | 'SS' | 'ES' | 'LK' | 'SD' | 'SR' | 'SJ' | 'SZ' | 'SE' | 'CH' | 'SY' | 'TW' | 'TJ' | 'TZ' | 'TH' | 'TL' | 'TG' | 'TK' | 'TO' | 'TT' | 'TN' | 'TR' | 'TM' | 'TC' | 'TV' | 'UG' | 'UA' | 'AE' | 'GB' | 'US' | 'UM' | 'UY' | 'UZ' | 'VU' | 'VE' | 'VN' | 'VG' | 'VI' | 'WF' | 'EH' | 'YE' | 'ZM' | 'ZW';
 
@@ -470,7 +527,7 @@ export type CreateArticleImageUploadUrlDto = {
 
 export type CreateAssetFromInvoiceDto = {
     /**
-     * Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.
+     * `true` met les prix unitaires à 0 : fixez-les ensuite avec `PATCH /v2/billing/{billingId}/lines`, en renvoyant la remise globale `discount`. Ignoré dès qu’un avoir finalisé crédite un montant.
      */
     prefillAtZero?: boolean;
 };
@@ -549,12 +606,33 @@ export type CreateIncomeBookItemDto = {
 };
 
 export type CreateInvoiceFrequencyDto = {
+    /**
+     * Date de départ de la récurrence, au format `YYYY-MM-DD`. La première facture est générée au moins un intervalle après cette date.
+     */
     from: string;
+    /**
+     * Date de fin de la récurrence, au format `YYYY-MM-DD`. Aucune facture n’est générée après cette date.
+     */
     to: string;
+    /**
+     * Nombre d’unités `interval` entre deux factures. Entier supérieur ou égal à 1.
+     */
     frequency: number;
+    /**
+     * Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.
+     */
     interval: FrequencyInterval;
+    /**
+     * `true` finalise chaque facture générée, `false` la laisse en brouillon.
+     */
     finalizeInvoice: boolean;
+    /**
+     * `true` envoie chaque facture finalisée au client par e-mail. Sans effet quand `finalizeInvoice` vaut `false`.
+     */
     sendByMail: boolean;
+    /**
+     * `true` envoie une copie de l’e-mail du client à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.
+     */
     inCopy: boolean;
 };
 
@@ -785,10 +863,13 @@ export type CreationDashboardStep = 'files_to_validate' | 'declaration_to_do' | 
 export type Currency = 'EUR' | 'GBP' | 'CHF' | 'USD' | 'AUD' | 'CAD' | 'JPY' | 'CNH' | 'CZK' | 'DKK' | 'BGN' | 'PLN' | 'HUF' | 'RON' | 'SEK' | 'NOK' | 'TRY' | 'BRL' | 'HKD' | 'ILS' | 'INR' | 'KRW' | 'MXN' | 'XPF' | 'XOF' | 'XAF';
 
 /**
- * Preferred currency of the customer
+ * Code de la devise.
  */
 export type CurrencyCode = 'EUR' | 'GBP' | 'CHF' | 'USD' | 'AUD' | 'CAD' | 'JPY' | 'CNH' | 'CZK' | 'DKK' | 'BGN' | 'PLN' | 'HUF' | 'RON' | 'SEK' | 'NOK' | 'TRY' | 'BRL' | 'HKD' | 'ILS' | 'INR' | 'KRW' | 'MXN' | 'XPF' | 'XOF' | 'XAF';
 
+/**
+ * Origine du taux : `ECB` pour la Banque centrale européenne, `FIXED` pour une parité fixe avec l’euro. `USER` indique un taux personnalisé, ou un document enregistré dont l’origine du taux n’est pas conservée.
+ */
 export type CurrencyOrigin = 'ECB' | 'USER' | 'FIXED';
 
 export type DeclarationPlatform = 6 | 1 | 2 | 3 | 4 | 5;
@@ -812,7 +893,7 @@ export type DecorationDto = {
 export type DirectoryLineStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE' | 'ERROR';
 
 /**
- * Type de remise sur acompte
+ * Escompte pour paiement anticipé : `none` pour aucun, `other` pour un texte libre.
  */
 export type DiscountAdvancePayment = 'none' | 'other';
 
@@ -829,17 +910,17 @@ export type DiscountDto = {
 
 export type DiscountLineDto = {
     /**
-     * Montant de la remise, 1000 pour 10% ou 10€
+     * Valeur de la remise : 1000 vaut 10 % avec le mode `PERCENTAGE`, et 10 € avec le mode `AMOUNT`.
      */
     amount: number;
     /**
-     * Mode de la réduction en pourcentage ou en euros
+     * Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.
      */
     mode: DiscountMode;
 };
 
 /**
- * Mode de la réduction en pourcentage ou en euros
+ * Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.
  */
 export type DiscountMode = 'PERCENTAGE' | 'AMOUNT';
 
@@ -874,19 +955,52 @@ export type DismissStateDto = {
 };
 
 export type DisplayBillingSettingsDto = {
+    /**
+     * `true` si l’affichage du nom complet de l’émetteur est activé.
+     */
     displayFullName: boolean;
+    /**
+     * `true` si l’affichage de l’adresse e-mail de l’émetteur est activé.
+     */
     displayEmail: boolean;
+    /**
+     * `true` si l’affichage du numéro de téléphone de l’émetteur est activé.
+     */
     displayPhoneNumber: boolean;
+    /**
+     * `true` si l’affichage du numéro de services à la personne (SAP) de l’émetteur est activé.
+     */
     displaySAPAgreement: boolean;
+    /**
+     * `true` si l’affichage de la forme juridique de l’émetteur est activé.
+     */
     displayLegalStatus: boolean;
+    /**
+     * `true` si l’affichage de la mention « Livraison de bien » ou « Prestation de service » sur les lignes est activé.
+     */
     displayRequiredMentionsProduct: boolean;
+    /**
+     * `true` si l’affichage de la mention « Membre d’une association agréée » est activé.
+     */
     displayMemberOfAnApprovedAssociation: boolean;
+    /**
+     * `true` si l’affichage du logo Abby est activé.
+     */
     displayAbbyLogo: boolean;
+    /**
+     * `true` si l’affichage du titre du document est activé.
+     */
     displayTitle: boolean;
+    /**
+     * `true` si l’affichage de la mention « Bon pour accord » est activé. Ce réglage concerne les devis et les bons de commande.
+     */
     displayGoodForApproval?: boolean;
+    /**
+     * `true` si l’affichage du numéro du devis ou du bon de commande d’origine est activé.
+     */
     displayEstimateNumber?: boolean;
     /**
-     * Afficher le sous-total de chaque section
+     * `true` si l’affichage du sous-total de chaque section est activé.
      */
     displaySectionSubtotals?: boolean;
 };
@@ -1006,14 +1120,23 @@ export type FinalizeBillingDto = {
 };
 
 export type FinalizeRequirementDto = {
+    /**
+     * Code de la condition à remplir avant la finalisation.
+     */
     name: FinalizeRequirementName;
+    /**
+     * Explication de la condition, en français.
+     */
     message: string;
     /**
-     * Only present on the `hasNoUrssafRoundingDrift` requirement.
+     * Détail de l’écart d’arrondi URSSAF. Présent seulement quand `name` vaut `hasNoUrssafRoundingDrift`.
      */
     metadata?: UrssafRoundingDriftMetadataDto;
 };
 
+/**
+ * Code de la condition à remplir avant la finalisation.
+ */
 export type FinalizeRequirementName = 'hasValidLines' | 'hasLineDesignation' | 'hasQuantityGreaterThanOrEqualToZero' | 'hasValidLineType' | 'hasValidPersonalServiceActivityLines' | 'advancesAreAllFinalized' | 'HasValidLineDiscountAmount' | 'HasValidLineDiscountPercentage' | 'HasValidGlobalDiscountAmount' | 'HasValidGlobalDiscountPercentage' | 'hasValidProductQuantityUnitForPersonalServiceActivity' | 'hasConsistentVatRateForEuMention' | 'isNotAlreadyFinalized' | 'hasValidElectronicSignature' | 'validateEmittedDate' | 'hasValidEmittedAt' | 'hasValidAmount' | 'hasPositiveAmount' | 'hasFinalizableProgress' | 'hasValidReminder' | 'hasValidPaymentRequestAdvanceAmount' | 'hasNoUrssafRoundingDrift' | 'hasSectionsPlanAccess' | 'hasNoNegativeTotal';
 
 export type FlowItemDto = {
@@ -1156,30 +1279,60 @@ export type FooterLogoDto = {
 };
 
 export type FrequencyDto = {
+    /**
+     * Identifiant de la récurrence.
+     */
     id: string;
+    /**
+     * Date de départ de la récurrence, au format `YYYY-MM-DD`.
+     */
     from: string;
+    /**
+     * Date de fin de la récurrence, au format `YYYY-MM-DD`.
+     */
     to: string;
+    /**
+     * Échéance de facturation de la récurrence, au format `YYYY-MM-DD`.
+     */
     nextBillingAt?: string | null;
+    /**
+     * Nombre d’unités `interval` entre deux factures.
+     */
     frequency: number;
+    /**
+     * Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.
+     */
     interval: FrequencyInterval;
+    /**
+     * `true` si la finalisation automatique des factures générées est activée.
+     */
     finalizeInvoice: boolean;
+    /**
+     * `true` si l’envoi automatique des factures finalisées au client par e-mail est activé.
+     */
     sendByMail: boolean;
+    /**
+     * `true` si l’envoi à l’entreprise d’une copie de l’e-mail destiné au client est activé.
+     */
     inCopy: boolean;
 };
 
+/**
+ * Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.
+ */
 export type FrequencyInterval = 'day' | 'week' | 'month' | 'year';
 
 export type GlobalDiscountDto = {
     /**
-     * The mode of discount application, either percentage or fixed amount
+     * Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.
      */
     mode: DiscountMode;
     /**
-     * The amount for the discount (1000 for 10% or 10€)
+     * Valeur de la remise : 1000 vaut 10 % avec le mode `PERCENTAGE`, et 10 € avec le mode `AMOUNT`.
      */
     amount: number;
     /**
-     * Printed in place of the default word.
+     * Libellé choisi pour la remise. `null` si aucun libellé n’est enregistré.
      */
     label?: string | null;
 };
@@ -1190,12 +1343,18 @@ export type IncomeBookGroupedPersonalService = 'GROUPED_PERSONAL_SERVICE';
 
 export type IncomeBookVatMention = 'not_subject' | 'second_hand_good' | 'art_object' | 'collection_antique' | 'travel_agency' | 'vat_not_applicable' | 'vat_not_applicable_2' | 'vat_exemption' | 'vat_exemption_eu_sale' | 'vat_exemption_eu_service' | 'vat_construction' | 'vat_psychologist' | 'vat_psychologist_2' | 'vat_reverse_charge' | 'vat_reverse_charge_2' | 'vat_reverse_charge_3' | 'vat_reverse_charge_4' | 'vat_reduced_rate' | 'vat_reduced_rate_2' | 'vat_article_261c_cgi' | 'vat_exemption_294_cgi' | 'cibs_franchise_in_base' | 'cibs_health_regulated_professions' | 'cibs_health_therapists' | 'cibs_health_medical_biology' | 'cibs_health_dental_prostheses' | 'cibs_education_private_lessons' | 'cibs_education_continuing_training' | 'cibs_education_training_related' | 'cibs_education_apprenticeship' | 'cibs_education_school' | 'cibs_education_university' | 'cibs_education_agricultural' | 'cibs_education_related_services' | 'cibs_finance_insurance' | 'cibs_finance_credit' | 'cibs_finance_credit_brokerage' | 'cibs_finance_guarantees' | 'cibs_finance_payments' | 'cibs_finance_currencies' | 'cibs_finance_securities' | 'cibs_finance_fund_management' | 'cibs_finance_gold' | 'cibs_finance_stamps' | 'cibs_international_service_outside_france' | 'cibs_international_intangible_service_outside_eu' | 'cibs_international_eu_goods_delivery' | 'cibs_international_export' | 'cibs_international_drom_delivery' | 'cibs_margin_second_hand_good' | 'cibs_margin_art_object' | 'cibs_margin_collection_antique' | 'cibs_margin_travel_agency' | 'cibs_reverse_charge_eu_service' | 'cibs_reverse_charge_eu_service_directive' | 'cibs_reverse_charge_construction' | 'cibs_reduced_rate_housing_works' | 'cibs_reduced_rate_home_help';
 
+/**
+ * Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.
+ */
 export type LatePenalty = 'three_time_legal_rate' | 'bce_director_rate_plus_ten_points' | 'other';
 
 export type LatePenaltyDto = {
+    /**
+     * Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.
+     */
     value: LatePenalty;
     /**
-     * Description custom si `value` vaut `other`
+     * Texte libre affiché sur le document quand `value` vaut `other`.
      */
     otherValue?: string;
 };
@@ -1291,6 +1450,9 @@ export type LegacyUpdateOpportunityDto = {
     dueDate?: Date;
 };
 
+/**
+ * Forme juridique.
+ */
 export type LegalStatus = 'micro_enterprise' | 'sas' | 'sarl' | 'sasu' | 'ei' | 'eurl' | 'eirl' | 'sa' | 'snc' | 'other' | 'sasu_sas' | 'eurl_sarl' | 'sci' | 'association';
 
 export type LiberalType = 1 | 2 | 3;
@@ -1426,7 +1588,13 @@ export type OpportunityCategoryDto = {
 };
 
 export type OpportunityDto = {
+    /**
+     * Identifiant de l’opportunité.
+     */
     id: string;
+    /**
+     * Nom de l’opportunité.
+     */
     name: string;
 };
 
@@ -1444,6 +1612,11 @@ export type OrganizationOrderBy = 'name' | 'createdAt';
  * The status of the PDP mandate
  */
 export type PdpMandateStatus = 'pending' | 'signed' | 'cancelled';
+
+/**
+ * Pourquoi « Faire d'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n'est pas détenue ailleurs ou si la lecture est indisponible.
+ */
+export type PaArrivalIneligibilityReason = 'NO_SIGNED_ABBY_MANDATE' | 'LINE_NOT_HELD_BY_OTHER_PLATFORM' | 'MOBILITY_CASE_EXISTS' | 'DEPARTURE_ACCEPTED' | 'OTHER_PLATFORM_CHOSEN' | 'ARRIVAL_ALREADY_ANSWERED' | 'OTHER_PLATFORM_MANDATE_NOT_OLDER';
 
 export type ParentBillingDto = {
     id: string;
@@ -1492,6 +1665,9 @@ export type PaymentDto = {
     regulations?: RegulationsDto;
 };
 
+/**
+ * Moyens de paiement.
+ */
 export type PaymentMethod = 'transfer' | 'direct_debit' | 'credit_card' | 'cheque' | 'universal_employment_service_cheque' | 'cash' | 'paypal' | 'stripe' | 'other';
 
 export type PaymentMethodLegacy = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
@@ -1509,38 +1685,70 @@ export type PaymentMethodUsedDto = {
 export type PaymentProvider = 'stripe_connect';
 
 export type PaymentRequestDto = {
+    /**
+     * Identifiant de la demande de paiement, donné par l’URSSAF.
+     */
     idDemandePaiement?: string;
+    /**
+     * Premier jour de la période d’emploi, en secondes Unix.
+     */
     dateDebutEmploi: number;
+    /**
+     * Dernier jour de la période d’emploi, en secondes Unix.
+     */
     dateFinEmploi: number;
+    /**
+     * Date du virement de l’URSSAF, en secondes Unix.
+     */
     dateVirement?: number;
+    /**
+     * Avance déjà payée par le client, en centimes.
+     */
     advanceAlreadyPayed?: number;
+    /**
+     * Date de paiement de l’avance, en secondes Unix.
+     */
     advancePaymentDate?: number;
+    /**
+     * Montant du virement de l’URSSAF, en euros.
+     */
     mntVirement?: number;
+    /**
+     * Code du statut ou de l’erreur de la demande de paiement.
+     */
     statut?: PaymentRequestStatusUrssafTp;
 };
 
 export type PaymentRequestPayloadDto = {
     /**
-     * Amount in cents of the advance already paid. This amount must not exceed 50% of the total including or excluding tax of the invoice.
+     * Avance déjà payée par le client, en centimes : 1000 vaut 10 €. Elle ne doit pas dépasser 50 % du montant TTC restant à payer.
      */
     advanceAlreadyPaid: number;
     /**
-     * Date the advance was paid (unix timestamp, seconds). Required when advanceAlreadyPaid > 0.
+     * Date de paiement de l’avance, en secondes Unix. À envoyer quand `advanceAlreadyPaid` dépasse 0.
      */
     advancePaymentDate?: number;
     /**
-     * Date of the beginning of the employment period (unix timestamp, seconds).
+     * Premier jour de la période d’emploi, en secondes Unix. Il ne peut pas précéder l’inscription du client à l’URSSAF.
      */
     dateDebutEmploi: number;
     /**
-     * Date of the end of the employment period (unix timestamp, seconds).
+     * Dernier jour de la période d’emploi, en secondes Unix. Il doit être dans le même mois que `dateDebutEmploi`, et pas avant.
      */
     dateFinEmploi: number;
 };
 
+/**
+ * Code du statut ou de l’erreur de la demande de paiement.
+ */
 export type PaymentRequestStatusUrssafTp = 0 | '10' | '20' | '30' | '40' | '50' | '70' | '60' | '110' | '111' | '120' | '112' | 'ERR_PARTICULIER_INCONNU' | 'ERR_CMPT_BLOQUE' | 'ERR_FACTURE_DOUBLON' | 'ERR_NBRE_PREST_MAX' | 'ERR_DATE_FUTUR' | 'ERR_DATE_PAIEMENT_AVANT_EXP' | 'ERR_PERIODE_EMPLOI_MOIS_NON_UNIQUE' | 'ERR_DATE_FIN_AVANT_DATE_DEB' | 'ERR_MONTANT_ACOMPTE' | 'ERR_TOTAL_PRESTATIONS' | 'ERR_CODE_NATURE' | 'ERR_CODE_ACTIVITE' | 'ERR_CODE_ACTIVITE_NATURE' | 'ERR_MNT_PREST_HT_TVA' | 'ERR_MNT_PREST_TTC' | 'ERR_VALEUR_NEGATIVE' | 'ERR_PRESTATAIRE_EMETTEUR_INCONNU' | 'ERR_LIEN_PARTICULIER_PRESTATAIRE' | 'ERR_PRESTATAIRE_FACTURATION_INCONNU' | 'ERR_CRITERE_RECHERCHE_VIDE' | 'ERR_DGFIP_R2P_INCONNU' | 'ERR_DATE_NAISSANCE_FUTUR' | 'ERR_LIEU_NAISSANCE_DEPT' | 'ERR_LIEU_NAISSANCE_COMN' | 'ERR_LIEU_NAISSANCE_PAYS' | 'ERR_DGFIP_IMPOTPART_INCONNU' | 'ERR_CONTACT' | 'ERR_CONTACT_ADRESSE_TYPE_VOIE' | 'ERR_CONTACT_ADRESSE_LETTRE_VOIE' | 'ERR_CONTACT_ADRESSE_TYPEVOIE' | 'ERR_CONTACT_ADRESSE_LIBELLEVOIE' | 'ERR_CONTACT_ADRESSE_INFORMATION_SUPPLEMENTAIRE' | 'ERR_CONTACT_ADRESSE_COMMUNE' | 'ERR_COORDONNEES_BANCAIRES' | 'ERR_FORMAT_VALEUR' | 'ERR_NBRE_MAX_RESULTAT' | 'ERR_RECHERCHE_VIDE' | 'ERR_ECV_PARTICULIERS_EXISTENT' | 'ERREUR_REFERENCE_PARTICULIER_EXISTANTE_TYPE' | 'ERR_LIEU_NAISSANCE_OBLIGATOIRE' | 'ERREUR_LIEU_NAISSANCE_INVALIDE' | 'ERR_RECHERCHE_PARTICULIER' | 'ERR_FORMAT_NUMINTERVENANT' | 'ERR_NUMINTERVENANT_MANQUANT' | 'ERR_NUMINTERVENANT_BLOQUE' | 'ERR_MANDAT_ECHU' | 'ERREUR_VALIDATION' | 'ERREUR_TECHNIQUE' | 'ERREUR_INCONNUE';
 
+/**
+ * Activité de services à la personne.
+ */
 export type PersonalServiceActivity = 'GARDE_ENFANT_HANDICAPE' | 'ACCOMPAGNEMENT_ENFANT_HANDICAPE' | 'AIDE_HUMAINE' | 'CONDUITE_VEHICULE_PERSONNEL' | 'AIDE_AU_DEPLACEMENT' | 'ENTRETIEN_DE_LA_MAISON' | 'JARDINAGE' | 'BRICOLAGE' | 'GARDE_ENFANT_PLUS_DE_6_ANS' | 'SOUTIEN_SCOLAIRE_COURS_A_DOMICILE' | 'SOIN_ESTHETIQUE_A_DOMICILE' | 'PREPARATION_REPAS_A_DOMICILE' | 'LIVRAISON_REPAS_A_DOMICILE' | 'COLLECTE_ET_LIVRAISON_DE_LINGE_REPASSE' | 'LIVRAISON_COURSES_A_DOMICILE' | 'ASSISTANCE_INFORMATIQUE' | 'SOINS_ET_PROMENADES_ANIMAUX_DE_COMPAGNIE_POUR_PERSONNES_DEPENDANTES' | 'MAINTENANCE_ENTRETIEN_ET_VIGILANCE_DE_LA_RESIDENCE_PRINCIPALE' | 'ASSISTANCE_ADMINISTRATIVE' | 'ACCOMPAGNEMENT_ENFANT_PLUS_DE_6_ANS' | 'TELEASSISTANCE' | 'INTERPRETE_LANGUE_DES_SIGNES' | 'CONDUITE_VEHICULE_PERSONNEL_EN_CAS_INVALIDITE_TEMPORAIRE' | 'ACCOMPAGNEMENT_DEPLACEMENTS_EN_DEHORS_DU_DOMICILE' | 'ASSISTANCE_PERSONNES_TEMPORAIREMENT_DEPENDANTES_A_DOMICILE' | 'COORDINATION_ET_GESTION' | 'DIVERS_NON_ELIGIBLE';
+
+export type PlatformChoice = 'ABBY' | 'OTHER';
 
 /**
  * Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.
@@ -1562,8 +1770,14 @@ export type PreferencesDto = {
     dismiss: DismissPreferencesDto;
 };
 
+/**
+ * Nature de l’opération : vente de biens, prestation ou débours.
+ */
 export type ProductType = 'sale_of_goods' | 'service_delivery' | 'commercial_or_craft_services' | 'sale_of_manufactured_goods' | 'disbursement';
 
+/**
+ * Unité de mesure.
+ */
 export type ProductUnit = 'unit' | 'gram' | 'hour' | 'day' | 'week' | 'fixed_rate' | 'year' | 'character' | 'line' | 'license' | 'article' | 'month' | 'kilogram' | 'kilometer' | 'liter' | 'batch' | 'meter' | 'square_meter' | 'cubic_meter' | 'linear_meter' | 'person' | 'ton' | 'word' | 'page' | 'leaflet' | 'paragraph' | 'minute' | 'overnight_stay';
 
 export type ProviderSignUp = 'google.com' | 'facebook.com' | 'apple.com' | 'password' | 'custom';
@@ -1937,47 +2151,140 @@ export type ReadActivityDto = {
 };
 
 export type ReadAdvanceDto = {
+    /**
+     * Identifiant du document.
+     */
     id: string;
+    /**
+     * Numéro du document, attribué à la finalisation.
+     */
     number?: string;
     /**
-     * Title of the billing document
+     * Titre du document.
      */
     title?: string;
+    /**
+     * Type du document.
+     */
     type: BillingType;
+    /**
+     * État du document.
+     */
     state: BillingState;
+    /**
+     * Client du document.
+     */
     customer: ReadBillingCustomerDto;
+    /**
+     * Langue du document.
+     */
     locale: BillingLocale;
+    /**
+     * Date d’émission, en secondes Unix.
+     */
     emittedAt: number;
+    /**
+     * Date d’archivage, en secondes Unix.
+     */
     archivedAt?: number;
     /**
-     * When this document took an offered send by email; null when it took none.
+     * Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.
      */
     offeredUsageConsumedAt?: string | null;
+    /**
+     * Opportunité commerciale liée au document.
+     */
     opportunity?: OpportunityDto;
+    /**
+     * Champ réservé, non renvoyé aujourd’hui.
+     */
     locked?: boolean;
+    /**
+     * `true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.
+     */
     finalizable: boolean;
+    /**
+     * `true` si le document a été créé en mode test.
+     */
     test: boolean;
+    /**
+     * `true` si le document peut être modifié.
+     */
     isEditable: boolean;
+    /**
+     * Code de la devise du document.
+     */
     currencyCode: CurrencyCode;
+    /**
+     * Devise du document et son taux de conversion.
+     */
     currency: ReadCurrencyDto;
+    /**
+     * Date du dernier téléchargement du PDF, en secondes Unix.
+     */
     lastDownloadAt?: number;
+    /**
+     * Fichiers joints au document.
+     */
     attachments: Array<ReadFileDto>;
+    /**
+     * Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.
+     */
     finalizeRequirements: Array<FinalizeRequirementDto>;
+    /**
+     * Avertissements sur le document. Ils n’empêchent pas la finalisation.
+     */
     warnings: Array<BillingWarningDto>;
+    /**
+     * Entreprise qui émet le document.
+     */
     emitter: ReadBillingEmitterDto;
+    /**
+     * Coordonnées bancaires pour le paiement du document.
+     */
     bankInformation?: ReadBankInformationDto;
+    /**
+     * Notes, mentions légales, conditions de vente et moyens de paiement du document.
+     */
     billingLegals: BillingLegalsDto;
+    /**
+     * Date de création, en secondes Unix.
+     */
     createdAt: number;
+    /**
+     * Date de la dernière modification, en secondes Unix.
+     */
     updatedAt: number;
+    /**
+     * Date de livraison, en secondes Unix.
+     */
     deliveryDate?: number;
+    /**
+     * Libellé de la date de livraison : livraison, prestation ou les deux.
+     */
     optionalDateLabel?: OptionalDateLabel | null;
+    /**
+     * Version du format du document, gérée par Abby.
+     */
     compatibilityVersion: BillingCompatibilityVersion;
+    /**
+     * `true` si le document peut être supprimé.
+     */
     isDeletable: boolean;
+    /**
+     * `true` si l’affichage de l’adresse de livraison est activé pour le document.
+     */
     displayDeliveryAddress: boolean;
+    /**
+     * Date de finalisation, en secondes Unix.
+     */
     finalizedAt?: number;
+    /**
+     * Date du dernier envoi par e-mail, en secondes Unix.
+     */
     lastSendByEmailAt?: number;
     /**
-     * ID of the theme applied to this document when set
+     * Identifiant du thème appliqué au document.
      */
     themeId?: string;
     paymentDelay: PaymentDelay;
@@ -2110,47 +2417,140 @@ export type ReadArticleImageUploadUrlDto = {
 };
 
 export type ReadAssetDto = {
+    /**
+     * Identifiant du document.
+     */
     id: string;
+    /**
+     * Numéro du document, attribué à la finalisation.
+     */
     number?: string;
     /**
-     * Title of the billing document
+     * Titre du document.
      */
     title?: string;
+    /**
+     * Type du document.
+     */
     type: BillingType;
+    /**
+     * État du document.
+     */
     state: BillingState;
+    /**
+     * Client du document.
+     */
     customer: ReadBillingCustomerDto;
+    /**
+     * Langue du document.
+     */
     locale: BillingLocale;
+    /**
+     * Date d’émission, en secondes Unix.
+     */
     emittedAt: number;
+    /**
+     * Date d’archivage, en secondes Unix.
+     */
     archivedAt?: number;
     /**
-     * When this document took an offered send by email; null when it took none.
+     * Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.
      */
     offeredUsageConsumedAt?: string | null;
+    /**
+     * Opportunité commerciale liée au document.
+     */
     opportunity?: OpportunityDto;
+    /**
+     * Champ réservé, non renvoyé aujourd’hui.
+     */
     locked?: boolean;
+    /**
+     * `true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.
+     */
     finalizable: boolean;
+    /**
+     * `true` si le document a été créé en mode test.
+     */
     test: boolean;
+    /**
+     * `true` si le document peut être modifié.
+     */
     isEditable: boolean;
+    /**
+     * Code de la devise du document.
+     */
     currencyCode: CurrencyCode;
+    /**
+     * Devise du document et son taux de conversion.
+     */
     currency: ReadCurrencyDto;
+    /**
+     * Date du dernier téléchargement du PDF, en secondes Unix.
+     */
     lastDownloadAt?: number;
+    /**
+     * Fichiers joints au document.
+     */
     attachments: Array<ReadFileDto>;
+    /**
+     * Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.
+     */
     finalizeRequirements: Array<FinalizeRequirementDto>;
+    /**
+     * Avertissements sur le document. Ils n’empêchent pas la finalisation.
+     */
     warnings: Array<BillingWarningDto>;
+    /**
+     * Entreprise qui émet le document.
+     */
     emitter: ReadBillingEmitterDto;
+    /**
+     * Coordonnées bancaires pour le paiement du document.
+     */
     bankInformation?: ReadBankInformationDto;
+    /**
+     * Notes, mentions légales, conditions de vente et moyens de paiement du document.
+     */
     billingLegals: BillingLegalsDto;
+    /**
+     * Date de création, en secondes Unix.
+     */
     createdAt: number;
+    /**
+     * Date de la dernière modification, en secondes Unix.
+     */
     updatedAt: number;
+    /**
+     * Date de livraison, en secondes Unix.
+     */
     deliveryDate?: number;
+    /**
+     * Libellé de la date de livraison : livraison, prestation ou les deux.
+     */
     optionalDateLabel?: OptionalDateLabel | null;
+    /**
+     * Version du format du document, gérée par Abby.
+     */
     compatibilityVersion: BillingCompatibilityVersion;
+    /**
+     * `true` si le document peut être supprimé.
+     */
     isDeletable: boolean;
+    /**
+     * `true` si l’affichage de l’adresse de livraison est activé pour le document.
+     */
     displayDeliveryAddress: boolean;
+    /**
+     * Date de finalisation, en secondes Unix.
+     */
     finalizedAt?: number;
+    /**
+     * Date du dernier envoi par e-mail, en secondes Unix.
+     */
     lastSendByEmailAt?: number;
     /**
-     * ID of the theme applied to this document when set
+     * Identifiant du thème appliqué au document.
      */
     themeId?: string;
     lines: Array<ReadBillingDetailsLineDto>;
@@ -2181,8 +2581,17 @@ export type ReadAssignmentDto = {
 };
 
 export type ReadBankInformationDto = {
+    /**
+     * Code BIC de la banque.
+     */
     bic: string;
+    /**
+     * IBAN du compte bancaire.
+     */
     iban: string;
+    /**
+     * Libellé bancaire, le plus souvent le nom de la banque.
+     */
     holder: string;
 };
 
@@ -2277,135 +2686,198 @@ export type ReadBillingCollectionItemDto = {
 
 export type ReadBillingCustomerDto = {
     /**
-     * Unique identifier of the customer
+     * Identifiant du client.
      */
     id: string;
     /**
-     * Legacy identifier of the customer
+     * Ancien identifiant du client.
      */
     legacyId: string;
     /**
-     * Preferred currency of the customer
+     * Code de la devise.
      */
     currency?: CurrencyCode;
     /**
-     * First name of the customer
+     * Prénom du client.
      */
     firstname?: string;
     /**
-     * Last name of the customer
+     * Nom de famille du client.
      */
     lastname?: string;
     /**
-     * Phone number of the customer
+     * Numéro de téléphone du client.
      */
     phoneNumber?: string;
     /**
-     * Email addresses of the customer
+     * Adresses e-mail du client.
      */
     emails?: Array<string>;
     /**
-     * Billing address of the customer
+     * Adresse de facturation du client.
      */
     billingAddress: AddressDto;
     /**
-     * Delivery address of the customer
+     * Adresse de livraison du client.
      */
     deliveryAddress?: AddressDto;
     /**
-     * Tell if delivery and billing address are deep equal or not
+     * `true` si l’adresse de livraison est identique à l’adresse de facturation.
      */
     deliveryAddressIsSame: boolean;
     /**
-     * Preferred language of the customer
+     * Code de la langue préférée du client.
      */
     language?: string;
     /**
-     * Full name of the customer
+     * Raison sociale du client, quand c’est une entreprise.
      */
     name?: string;
     /**
-     * Commercial name of the customer
+     * Nom commercial du client.
      */
     commercialName?: string;
     /**
-     * SIREN number of the customer
+     * Numéro SIREN du client : les neuf premiers chiffres du SIRET.
      */
     siren?: string;
     /**
-     * SIRET number of the customer
+     * Numéro SIRET du client.
      */
     siret?: string;
     /**
-     * NAF code of the customer
+     * Code NAF du client.
      */
     nafCode?: string;
     /**
-     * VAT number of the customer
+     * Numéro de TVA intracommunautaire du client.
      */
     vatNumber?: string;
     /**
-     * Token associated with the customer
+     * Jeton d’accès à l’espace client.
      */
     token: string;
     /**
-     * Parent customer information
+     * Organisation à laquelle le client est rattaché.
      */
     parent?: ReadBillingCustomerDto;
     /**
-     * Contact identifier associated with the customer
+     * Identifiant du contact lié au client.
      */
     contactId?: string;
     /**
-     * Organization identifier associated with the customer
+     * Identifiant de l’organisation liée au client.
      */
     organizationId?: string;
     /**
-     * Indicates if this is the default customer
+     * `true` si le client est le contact par défaut de son organisation.
      */
     isDefault?: boolean;
     /**
-     * Indicates if this is a test customer
+     * `true` si le client est un client de démonstration.
      */
     test: boolean;
 };
 
 export type ReadBillingDetailsLineDto = {
+    /**
+     * Identifiant temporaire de la ligne, amené à disparaître. Utilisez `id`.
+     */
     generatedId?: string;
+    /**
+     * Identifiant de la ligne.
+     */
     id?: string;
+    /**
+     * Prix unitaire, en centimes. TTC si `isTaxIncluded` vaut `true`, HT sinon.
+     */
     unitPrice: number;
+    /**
+     * Prix unitaire HT, en centimes.
+     */
     unitPriceHT: number;
+    /**
+     * Identifiant du produit lié à la ligne.
+     */
     productId?: string;
+    /**
+     * Quantité de la ligne, dans l’unité `quantityUnit`.
+     */
     quantity?: number;
+    /**
+     * Unité de mesure.
+     */
     quantityUnit?: ProductUnit;
+    /**
+     * Nom du produit ou du service.
+     */
     designation: string;
+    /**
+     * Référence du produit ou du service.
+     */
     reference?: string;
+    /**
+     * Description du produit ou du service, en texte ou en HTML.
+     */
     description?: string;
+    /**
+     * `true` si la ligne est marquée comme une livraison de biens.
+     */
     isDeliveryOfGoods: boolean;
+    /**
+     * Nature de l’opération : vente de biens, prestation ou débours.
+     */
     type?: ProductType;
+    /**
+     * Code du taux de TVA : `FR_2000` pour 20 %.
+     */
     vatCode?: VatCode;
+    /**
+     * Activité de services à la personne.
+     */
     personalServiceActivity?: PersonalServiceActivity;
+    /**
+     * Montant HT de la ligne avant la remise de ligne, en centimes.
+     */
     priceWithoutTaxBeforeDiscount: number;
+    /**
+     * Montant HT de la remise de ligne, en centimes.
+     */
     discountAmount: number;
+    /**
+     * Remise de la ligne, en pourcentage ou en montant fixe.
+     */
     discount: DiscountLineDto;
+    /**
+     * Montant HT de la ligne après la remise de ligne, en centimes.
+     */
     priceWithoutTaxAfterDiscount: number;
+    /**
+     * Montant de la TVA de la ligne, en centimes.
+     */
     vatAmount: number;
+    /**
+     * Montant TTC de la ligne après la remise de ligne, en centimes.
+     */
     priceTotalTax: number;
+    /**
+     * Montants de la ligne convertis dans la devise du dernier calcul des lignes. Ce champ est facultatif.
+     */
     convertedAmounts?: ConvertedAmountsLineDto;
     /**
-     * Indicates whether the unit price includes tax (TTC) or excludes tax (HT)
+     * `true` si `unitPrice` est TTC, `false` s’il est HT.
      */
     isTaxIncluded?: boolean;
     /**
-     * Id de la section de la ligne, absent si la ligne est hors section
+     * Identifiant de la section de la ligne. Absent si la ligne est hors section.
      */
     sectionId?: string;
     /**
-     * Image of the line, null without image
+     * Image de la ligne. `null` si la ligne n’a pas d’image.
      */
     image?: ReadBillingLineImageDto | null;
     /**
-     * Whether the image is shown on the document. True by default; only meaningful with an image
+     * `true` si l’affichage de l’image est activé. Vaut aussi `true` quand la ligne n’a pas d’image.
      */
     showImage?: boolean;
 };
@@ -2422,27 +2894,63 @@ export type ReadBillingEmailDto = {
 };
 
 export type ReadBillingEmitterDto = {
+    /**
+     * Nom de l’entreprise.
+     */
     name?: string;
+    /**
+     * Nom complet du propriétaire du compte.
+     */
     fullName?: string;
+    /**
+     * Adresse e-mail de facturation de l’entreprise, à défaut celle du propriétaire du compte.
+     */
     email?: string;
+    /**
+     * Numéro de téléphone de facturation de l’entreprise, à défaut celui du propriétaire du compte.
+     */
     phone?: string;
+    /**
+     * Nom commercial de l’entreprise.
+     */
     commercialName?: string;
+    /**
+     * Numéro SIRET de l’entreprise.
+     */
     siret?: string;
+    /**
+     * Numéro de TVA intracommunautaire de l’entreprise.
+     */
     vatNumber?: string;
+    /**
+     * Inscription de l’entreprise au registre du commerce et des sociétés (RCS).
+     */
     rcsNumber?: string | null;
+    /**
+     * Inscription de l’entreprise au registre spécial des agents commerciaux (RSAC).
+     */
     rsacNumber?: string | null;
+    /**
+     * Forme juridique.
+     */
     legalStatus?: LegalStatus;
+    /**
+     * Numéro de services à la personne (SAP) de l’entreprise.
+     */
     sapAgreementNumber?: string;
+    /**
+     * `true` si l’entreprise facture la TVA.
+     */
     hasVat?: boolean;
 };
 
 export type ReadBillingLineImageDto = {
     /**
-     * File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm
+     * Identifiant du fichier de l’image.
      */
     fileId: string;
     /**
-     * The line only stores the original file, which is not linked to its thumbnail: always null for now. Read the file with GET /file/info/{fileId}.
+     * URL de la miniature de l’image. `null` si aucune miniature n’est disponible.
      */
     thumbnailUrl: string | null;
 };
@@ -2458,19 +2966,31 @@ export type ReadBillingPaymentDto = {
 };
 
 export type ReadBillingSectionConvertedAmountsDto = {
+    /**
+     * Somme HT des lignes de la section, en centimes, dans la devise du document.
+     */
     subtotalAmountWithoutTax: number;
 };
 
 export type ReadBillingSectionDto = {
+    /**
+     * Identifiant de la section.
+     */
     id: string;
+    /**
+     * Titre de la section.
+     */
     title: string;
+    /**
+     * Description de la section.
+     */
     description?: string | null;
     /**
-     * Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.
+     * Somme HT des lignes de la section, en centimes. Elle tient compte des remises de ligne, pas de la remise globale.
      */
     subtotalAmountWithoutTax?: number;
     /**
-     * Sous-total converti une fois dans la devise du document, comme les totaux. Présent hors EUR.
+     * Sous-total de la section dans la devise du document. Absent quand la devise est l’euro.
      */
     convertedAmounts?: ReadBillingSectionConvertedAmountsDto;
 };
@@ -2533,19 +3053,19 @@ export type ReadBillingStatisticsDto = {
      */
     amountPaidTotalTax: number;
     /**
-     * Total amount without tax for overdue billings (in cents)
+     * Total amount without tax for overdue billings (in cents). A partial payment lowers it in the same proportion as the amount with tax
      */
     amountOverdueWithoutTax: number;
     /**
-     * Total tax amount for overdue billings (in cents)
+     * Total amount with tax left to collect for overdue billings (in cents). Partial payments are deducted
      */
     amountOverdueTotalTax: number;
     /**
-     * Total amount without tax for waiting billings (in cents)
+     * Total amount without tax for waiting billings (in cents). A partial payment lowers it in the same proportion as the amount with tax
      */
     amountWaitingWithoutTax: number;
     /**
-     * Total tax amount for waiting billings (in cents)
+     * Total amount with tax left to collect for waiting billings (in cents). Partial payments are deducted
      */
     amountWaitingTotalTax: number;
     /**
@@ -2989,9 +3509,21 @@ export type ReadContactsDto = {
 };
 
 export type ReadCurrencyDto = {
+    /**
+     * Code de la devise.
+     */
     currencyCode: CurrencyCode;
+    /**
+     * Date du taux de conversion, en secondes Unix.
+     */
     currencyDate: number;
+    /**
+     * Taux de conversion : nombre d’unités de la devise pour 1 euro.
+     */
     currencyRate: number;
+    /**
+     * Origine du taux : `ECB` pour la Banque centrale européenne, `FIXED` pour une parité fixe avec l’euro. `USER` indique un taux personnalisé, ou un document enregistré dont l’origine du taux n’est pas conservée.
+     */
     origin: CurrencyOrigin;
 };
 
@@ -3222,47 +3754,140 @@ export type ReadEstimateAdvanceLinesDto = {
 };
 
 export type ReadEstimateDto = {
+    /**
+     * Identifiant du document.
+     */
     id: string;
+    /**
+     * Numéro du document, attribué à la finalisation.
+     */
     number?: string;
     /**
-     * Title of the billing document
+     * Titre du document.
      */
     title?: string;
+    /**
+     * Type du document.
+     */
     type: BillingType;
+    /**
+     * État du document.
+     */
     state: BillingState;
+    /**
+     * Client du document.
+     */
     customer: ReadBillingCustomerDto;
+    /**
+     * Langue du document.
+     */
     locale: BillingLocale;
+    /**
+     * Date d’émission, en secondes Unix.
+     */
     emittedAt: number;
+    /**
+     * Date d’archivage, en secondes Unix.
+     */
     archivedAt?: number;
     /**
-     * When this document took an offered send by email; null when it took none.
+     * Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.
      */
     offeredUsageConsumedAt?: string | null;
+    /**
+     * Opportunité commerciale liée au document.
+     */
     opportunity?: OpportunityDto;
+    /**
+     * Champ réservé, non renvoyé aujourd’hui.
+     */
     locked?: boolean;
+    /**
+     * `true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.
+     */
     finalizable: boolean;
+    /**
+     * `true` si le document a été créé en mode test.
+     */
     test: boolean;
+    /**
+     * `true` si le document peut être modifié.
+     */
     isEditable: boolean;
+    /**
+     * Code de la devise du document.
+     */
     currencyCode: CurrencyCode;
+    /**
+     * Devise du document et son taux de conversion.
+     */
     currency: ReadCurrencyDto;
+    /**
+     * Date du dernier téléchargement du PDF, en secondes Unix.
+     */
     lastDownloadAt?: number;
+    /**
+     * Fichiers joints au document.
+     */
     attachments: Array<ReadFileDto>;
+    /**
+     * Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.
+     */
     finalizeRequirements: Array<FinalizeRequirementDto>;
+    /**
+     * Avertissements sur le document. Ils n’empêchent pas la finalisation.
+     */
     warnings: Array<BillingWarningDto>;
+    /**
+     * Entreprise qui émet le document.
+     */
     emitter: ReadBillingEmitterDto;
+    /**
+     * Coordonnées bancaires pour le paiement du document.
+     */
     bankInformation?: ReadBankInformationDto;
+    /**
+     * Notes, mentions légales, conditions de vente et moyens de paiement du document.
+     */
     billingLegals: BillingLegalsDto;
+    /**
+     * Date de création, en secondes Unix.
+     */
     createdAt: number;
+    /**
+     * Date de la dernière modification, en secondes Unix.
+     */
     updatedAt: number;
+    /**
+     * Date de livraison, en secondes Unix.
+     */
     deliveryDate?: number;
+    /**
+     * Libellé de la date de livraison : livraison, prestation ou les deux.
+     */
     optionalDateLabel?: OptionalDateLabel | null;
+    /**
+     * Version du format du document, gérée par Abby.
+     */
     compatibilityVersion: BillingCompatibilityVersion;
+    /**
+     * `true` si le document peut être supprimé.
+     */
     isDeletable: boolean;
+    /**
+     * `true` si l’affichage de l’adresse de livraison est activé pour le document.
+     */
     displayDeliveryAddress: boolean;
+    /**
+     * Date de finalisation, en secondes Unix.
+     */
     finalizedAt?: number;
+    /**
+     * Date du dernier envoi par e-mail, en secondes Unix.
+     */
     lastSendByEmailAt?: number;
     /**
-     * ID of the theme applied to this document when set
+     * Identifiant du thème appliqué au document.
      */
     themeId?: string;
     paymentDelay: PaymentDelay;
@@ -3291,13 +3916,37 @@ export type ReadEstimateDto = {
 };
 
 export type ReadFileDto = {
+    /**
+     * Identifiant du fichier.
+     */
     id: string;
+    /**
+     * Nom du fichier.
+     */
     name: string;
+    /**
+     * Extension du fichier.
+     */
     extension: string;
+    /**
+     * Type MIME du fichier.
+     */
     mimeType: string;
+    /**
+     * URL complète du fichier.
+     */
     url: string;
+    /**
+     * URL relative du fichier, sans nom de domaine.
+     */
     relativeUrl: string;
+    /**
+     * `true` si le fichier porte un cachet électronique. Sur une pièce jointe de document, `false` ne prouve pas l’absence de cachet.
+     */
     isCertified?: boolean;
+    /**
+     * Indicateur qui dépend de la date de création du fichier. Il ne garantit pas que le fichier peut recevoir un cachet électronique, ni le contraire.
+     */
     isCertifiable?: boolean;
 };
 
@@ -3383,110 +4032,323 @@ export type ReadIncomeBookPaymentMethodDto = {
 };
 
 export type ReadInvoiceDto = {
+    /**
+     * Identifiant du document.
+     */
     id: string;
+    /**
+     * Numéro du document, attribué à la finalisation.
+     */
     number?: string;
     /**
-     * Title of the billing document
+     * Titre du document.
      */
     title?: string;
+    /**
+     * Type du document.
+     */
     type: BillingType;
+    /**
+     * État du document.
+     */
     state: BillingState;
+    /**
+     * Client du document.
+     */
     customer: ReadBillingCustomerDto;
+    /**
+     * Langue du document.
+     */
     locale: BillingLocale;
+    /**
+     * Date d’émission, en secondes Unix.
+     */
     emittedAt: number;
+    /**
+     * Date d’archivage, en secondes Unix.
+     */
     archivedAt?: number;
     /**
-     * When this document took an offered send by email; null when it took none.
+     * Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.
      */
     offeredUsageConsumedAt?: string | null;
+    /**
+     * Opportunité commerciale liée au document.
+     */
     opportunity?: OpportunityDto;
+    /**
+     * Champ réservé, non renvoyé aujourd’hui.
+     */
     locked?: boolean;
+    /**
+     * `true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.
+     */
     finalizable: boolean;
+    /**
+     * `true` si le document a été créé en mode test.
+     */
     test: boolean;
+    /**
+     * `true` si le document peut être modifié.
+     */
     isEditable: boolean;
+    /**
+     * Code de la devise du document.
+     */
     currencyCode: CurrencyCode;
+    /**
+     * Devise du document et son taux de conversion.
+     */
     currency: ReadCurrencyDto;
+    /**
+     * Date du dernier téléchargement du PDF, en secondes Unix.
+     */
     lastDownloadAt?: number;
+    /**
+     * Fichiers joints au document.
+     */
     attachments: Array<ReadFileDto>;
+    /**
+     * Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.
+     */
     finalizeRequirements: Array<FinalizeRequirementDto>;
+    /**
+     * Avertissements sur le document. Ils n’empêchent pas la finalisation.
+     */
     warnings: Array<BillingWarningDto>;
+    /**
+     * Entreprise qui émet le document.
+     */
     emitter: ReadBillingEmitterDto;
+    /**
+     * Coordonnées bancaires pour le paiement du document.
+     */
     bankInformation?: ReadBankInformationDto;
+    /**
+     * Notes, mentions légales, conditions de vente et moyens de paiement du document.
+     */
     billingLegals: BillingLegalsDto;
+    /**
+     * Date de création, en secondes Unix.
+     */
     createdAt: number;
+    /**
+     * Date de la dernière modification, en secondes Unix.
+     */
     updatedAt: number;
+    /**
+     * Date de livraison, en secondes Unix.
+     */
     deliveryDate?: number;
+    /**
+     * Libellé de la date de livraison : livraison, prestation ou les deux.
+     */
     optionalDateLabel?: OptionalDateLabel | null;
+    /**
+     * Version du format du document, gérée par Abby.
+     */
     compatibilityVersion: BillingCompatibilityVersion;
+    /**
+     * `true` si le document peut être supprimé.
+     */
     isDeletable: boolean;
+    /**
+     * `true` si l’affichage de l’adresse de livraison est activé pour le document.
+     */
     displayDeliveryAddress: boolean;
+    /**
+     * Date de finalisation, en secondes Unix.
+     */
     finalizedAt?: number;
+    /**
+     * Date du dernier envoi par e-mail, en secondes Unix.
+     */
     lastSendByEmailAt?: number;
     /**
-     * ID of the theme applied to this document when set
+     * Identifiant du thème appliqué au document.
      */
     themeId?: string;
+    /**
+     * Délai de paiement compté depuis la date d’émission. `other` indique une date d’échéance libre.
+     */
     paymentDelay: PaymentDelay;
+    /**
+     * Date d’échéance, en secondes Unix.
+     */
     dueAt: number;
+    /**
+     * Date de paiement de la facture, en secondes Unix.
+     */
     paidAt?: number;
+    /**
+     * Date de la dernière relance envoyée, en secondes Unix.
+     */
     lastReminderSentAt?: number;
+    /**
+     * `true` si les relances sont actives.
+     */
     isReminderActivated: boolean;
+    /**
+     * `true` si le paiement en ligne est activé pour cette facture.
+     */
     isOnlinePaymentActivated: boolean;
+    /**
+     * `true` si la facture vient d’un devis ou d’un bon de commande qui a au moins un acompte.
+     */
     isFinalInvoice: boolean;
+    /**
+     * Lignes de la facture.
+     */
     lines: Array<ReadBillingDetailsLineDto>;
     /**
      * Sections du document, dans l'ordre d'affichage. Vide si le document n'a pas de section.
      */
     sections?: Array<ReadBillingSectionDto>;
+    /**
+     * Totaux de la facture, en centimes d’euro.
+     */
     total: ReadInvoiceTotalDto;
+    /**
+     * Réglages des relances de la facture.
+     */
     reminder?: ReminderDto;
+    /**
+     * Remise globale de la facture.
+     */
     discount?: GlobalDiscountDto;
+    /**
+     * Pénalités de retard affichées sur la facture.
+     */
     latePenalty?: LatePenaltyDto;
+    /**
+     * Indemnité forfaitaire pour frais de recouvrement.
+     */
     lumpSumCompensation?: BillingLumpSumCompensationDto;
+    /**
+     * Escompte pour paiement anticipé.
+     */
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
+    /**
+     * Réglages d’affichage de la facture.
+     */
     displaySettings: DisplayBillingSettingsDto;
+    /**
+     * Demande de paiement URSSAF de la facture, pour l’avance immédiate de crédit d’impôt.
+     */
     paymentRequest?: PaymentRequestDto | null;
+    /**
+     * Devis ou bon de commande dont la facture est issue.
+     */
     parent?: ReadEstimateDto;
     /**
-     * Numbers of the advances associated with this invoice
+     * Numéros des acomptes déduits de cette facture.
      */
     advanceNumbers?: Array<string>;
+    /**
+     * Récurrence associée à la facture.
+     */
     frequency?: FrequencyDto;
     /**
-     * Indicates if the customer has an associated transaction
+     * `true` si une transaction est associée à la facture. Renseigné seulement dans les listes de documents : vaut `false` ici.
      */
     hasAssociatedTransaction: boolean;
     /**
-     * Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)
+     * Présent et `true` quand un problème de numérotation a empêché la finalisation automatique d’une facture récurrente. La facture reste en brouillon.
      */
     numberingBlocked?: boolean;
+    /**
+     * `true` si la remise globale s’applique aussi aux débours.
+     */
     includeDiscountDisbursement: boolean;
+    /**
+     * Date d’expiration, en secondes Unix. Ce champ n’est pas renvoyé pour une facture.
+     */
     expiredAt?: number;
+    /**
+     * Date d’annulation de la facture, en secondes Unix.
+     */
     canceledAt?: number;
 };
 
 export type ReadInvoiceTotalDto = {
+    /**
+     * Total HT avant la remise globale, en centimes.
+     */
     amountWithoutTaxBeforeDiscount: number;
+    /**
+     * Total HT après la remise globale, en centimes.
+     */
     amountWithoutTaxAfterDiscount: number;
+    /**
+     * Total TTC après la remise globale, en centimes.
+     */
     amountWithTaxAfterDiscount: number;
+    /**
+     * Total HT après déduction des acomptes, en centimes.
+     */
     remainingAmountWithoutTax: number;
+    /**
+     * Total TTC après déduction des acomptes, en centimes.
+     */
     remainingAmountWithTax: number;
+    /**
+     * Solde TTC du document à rapprocher d’un paiement, en centimes. Sur une facture en brouillon, il peut ne pas suivre les modifications des lignes.
+     */
     remainingReconciliateAmount: number;
+    /**
+     * Montant HT de la remise globale, en centimes.
+     */
     discountAmount?: number;
+    /**
+     * Montants de TVA par taux non nul, en centimes.
+     */
     vatDetails: Array<VatDetailDto>;
+    /**
+     * Somme HT des lignes hors débours, avant la remise globale, en centimes.
+     */
     amountWithoutTaxBeforeDiscountWithoutDisbursement: number;
+    /**
+     * Montants dans la devise du document, en centimes. Absents quand la devise est l’euro.
+     */
     convertedAmounts?: ReadInvoiceTotalWithoutConvertedAmountsDto;
 };
 
 export type ReadInvoiceTotalWithoutConvertedAmountsDto = {
+    /**
+     * Total HT avant la remise globale, en centimes.
+     */
     amountWithoutTaxBeforeDiscount: number;
+    /**
+     * Total HT après la remise globale, en centimes.
+     */
     amountWithoutTaxAfterDiscount: number;
+    /**
+     * Total TTC après la remise globale, en centimes.
+     */
     amountWithTaxAfterDiscount: number;
+    /**
+     * Total HT après déduction des acomptes, en centimes.
+     */
     remainingAmountWithoutTax: number;
+    /**
+     * Total TTC après déduction des acomptes, en centimes.
+     */
     remainingAmountWithTax: number;
+    /**
+     * Solde TTC du document à rapprocher d’un paiement, en centimes. Sur une facture en brouillon, il peut ne pas suivre les modifications des lignes.
+     */
     remainingReconciliateAmount: number;
+    /**
+     * Montant HT de la remise globale, en centimes.
+     */
     discountAmount?: number;
+    /**
+     * Montants de TVA par taux non nul, en centimes.
+     */
     vatDetails: Array<VatDetailDto>;
+    /**
+     * Somme HT des lignes hors débours, avant la remise globale, en centimes.
+     */
     amountWithoutTaxBeforeDiscountWithoutDisbursement: number;
 };
 
@@ -3586,6 +4448,31 @@ export type ReadMeEInvoicingDto = {
      * Vrai quand une demande d'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.
      */
     paArrivalConfirmationPending?: boolean;
+    /**
+     * Vrai tant qu'un accord d'arrivée chez Abby est en cours : encore valable (48 h), pris par les ops, ou dont le transfert est lancé ou fait (D-15663). Faux sans accord, accord expiré ou transfert échoué. Absent si la lecture est indisponible.
+     */
+    paArrivalAgreementLive?: boolean;
+    /**
+     * Pourquoi « Faire d'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n'est pas détenue ailleurs ou si la lecture est indisponible.
+     */
+    paArrivalMakeAbbyIneligibilityReason?: PaArrivalIneligibilityReason | null;
+    /**
+     * Vrai quand la dernière observation de l'annuaire montre la ligne de l'entreprise chez une autre plateforme, quel que soit le statut de l'inscription (D-15663). Faux si le flag `e-invoicing-held-elsewhere-choice` est éteint pour l'entreprise ou si la lecture est indisponible.
+     */
+    heldByOtherPlatform?: boolean;
+    /**
+     * Nom de la plateforme qui détient la ligne, d'après l'annuaire. `null` s'il est inconnu, si la ligne n'est pas détenue ailleurs ou si le flag est éteint.
+     */
+    currentPlatformName?: string | null;
+    platformChoice?: PlatformChoice | null;
+    /**
+     * Date du choix de plateforme du client (`platformChoice`). `null` sans choix ou si le flag est éteint.
+     */
+    platformChoiceDecidedAt?: Date | null;
+    /**
+     * Clic « Faire d'Abby ma plateforme agréée », enregistré par l'API (T-11178) : la page du mandat n'enregistre le choix qu'après une signature postérieure, dans les 48 h. `null` sans clic ou si le flag est éteint.
+     */
+    heldElsewhereJourneyStartedAt?: Date | null;
 };
 
 export type ReadMePlatformTransferDto = {
@@ -4481,15 +5368,30 @@ export type RegulationsDto = {
 };
 
 export type ReminderDto = {
+    /**
+     * `true` si l’envoi d’une copie des relances à l’entreprise est activé.
+     */
     inCopy: boolean;
+    /**
+     * Rythme des relances : une seule le jour de l’échéance, ou une par semaine à partir de l’échéance.
+     */
     frequency: ReminderFrequency;
+    /**
+     * Nombre de relances à envoyer avec `every_week`.
+     */
     numberOfRemindersToSend: number;
+    /**
+     * `true` si les relances sont activées.
+     */
     active: boolean;
+    /**
+     * Adresses e-mail enregistrées pour les relances.
+     */
     recipients: Array<string>;
 };
 
 /**
- * The frequency at which reminders should be sent
+ * Rythme des relances : `on_due_date` en envoie une seule, le jour de l’échéance ; `every_week` en envoie une par semaine à partir de l’échéance.
  */
 export type ReminderFrequency = 'on_due_date' | 'every_week';
 
@@ -4661,31 +5563,31 @@ export type UpdateAdvanceAmountDto = {
 
 export type UpdateAdvanceGeneralInformationsDto = {
     /**
-     * Custom note to be displayed in the header of the billing
+     * Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     headerNote?: string;
     /**
-     * Custom note to be displayed in the footer of the billing
+     * Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     footerNote?: string;
     /**
-     * General terms and conditions of sale to be included in the billing
+     * Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.
      */
     generalTermsAndConditionsOfSale?: string;
     /**
-     * Mention mediateur to be included in the billing
+     * Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.
      */
     mentionMediator?: string;
     /**
-     * Array of accepted payment methods for the billing
+     * Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.
      */
     paymentMethods?: Array<PaymentMethod>;
     /**
-     * Other payment method
+     * Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing, null for no mention
+     * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
@@ -4703,50 +5605,50 @@ export type UpdateAdvanceGeneralInformationsDto = {
 
 export type UpdateAdvanceTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
+     * Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.
      */
     emittedAt?: number;
     /**
-     * The payment delay for the invoice
+     * Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.
      */
     paymentDelay: PaymentDelay;
     /**
-     * Custom due date for the invoice when payment delay is OTHER, in seconds
+     * Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.
      */
     customDueDate?: number;
     /**
-     * The timestamp for delivery date, in seconds
+     * Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.
      */
     deliveryDate?: number | null;
 };
 
 export type UpdateAssetGeneralInformationsDto = {
     /**
-     * Custom note to be displayed in the header of the billing
+     * Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     headerNote?: string;
     /**
-     * Custom note to be displayed in the footer of the billing
+     * Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     footerNote?: string;
     /**
-     * General terms and conditions of sale to be included in the billing
+     * Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.
      */
     generalTermsAndConditionsOfSale?: string;
     /**
-     * Mention mediateur to be included in the billing
+     * Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.
      */
     mentionMediator?: string;
     /**
-     * Array of accepted payment methods for the billing
+     * Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.
      */
     paymentMethods?: Array<PaymentMethod>;
     /**
-     * Other payment method
+     * Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing, null for no mention
+     * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
@@ -4756,19 +5658,19 @@ export type UpdateAssetGeneralInformationsDto = {
 
 export type UpdateAssetTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
+     * Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.
      */
     emittedAt?: number;
     /**
-     * The payment delay for the invoice
+     * Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.
      */
     paymentDelay: PaymentDelay;
     /**
-     * Custom due date for the invoice when payment delay is OTHER, in seconds
+     * Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.
      */
     customDueDate?: number;
     /**
-     * The timestamp for delivery date, in seconds
+     * Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.
      */
     deliveryDate?: number | null;
 };
@@ -4779,11 +5681,11 @@ export type UpdateBillingBankInformationDto = {
 
 export type UpdateBillingCurrencyDto = {
     /**
-     * The currency which will be used with the billing
+     * Nouvelle devise du document.
      */
     currency: CurrencyCode;
     /**
-     * The conversion rate from the billing currency to the new currency
+     * Taux de conversion : nombre d’unités de la nouvelle devise pour 1 euro. Absent : l’API applique le taux officiel connu à la date d’émission.
      */
     currencyRate?: number;
 };
@@ -4871,7 +5773,7 @@ export type UpdateBillingLinesDto = {
 
 export type UpdateBillingLocaleDto = {
     /**
-     * The locale of the billing document
+     * Langue du document.
      */
     locale: BillingLocale;
 };
@@ -4983,31 +5885,31 @@ export type UpdateEstimateAdvanceLinesDto = {
 
 export type UpdateEstimateGeneralInformationsDto = {
     /**
-     * Custom note to be displayed in the header of the billing
+     * Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     headerNote?: string;
     /**
-     * Custom note to be displayed in the footer of the billing
+     * Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     footerNote?: string;
     /**
-     * General terms and conditions of sale to be included in the billing
+     * Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.
      */
     generalTermsAndConditionsOfSale?: string;
     /**
-     * Mention mediateur to be included in the billing
+     * Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.
      */
     mentionMediator?: string;
     /**
-     * Array of accepted payment methods for the billing
+     * Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.
      */
     paymentMethods?: Array<PaymentMethod>;
     /**
-     * Other payment method
+     * Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing, null for no mention
+     * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
     latePenalty?: BillingLatePenaltyDto | null;
@@ -5017,19 +5919,19 @@ export type UpdateEstimateGeneralInformationsDto = {
 
 export type UpdateEstimateTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
+     * Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.
      */
     emittedAt?: number;
     /**
-     * The payment delay for the invoice
+     * Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.
      */
     paymentDelay: PaymentDelay;
     /**
-     * Custom due date for the invoice when payment delay is OTHER, in seconds
+     * Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.
      */
     customDueDate?: number;
     /**
-     * The timestamp for delivery date, in seconds
+     * Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.
      */
     deliveryDate?: number | null;
     /**
@@ -5066,79 +5968,109 @@ export type UpdateInvoiceDeliveryAddressDto = {
 };
 
 export type UpdateInvoiceFrequencyDto = {
+    /**
+     * Date de départ de la récurrence, au format `YYYY-MM-DD`. La première facture est générée au moins un intervalle après cette date.
+     */
     from: string;
+    /**
+     * Date de fin de la récurrence, au format `YYYY-MM-DD`. Aucune facture n’est générée après cette date.
+     */
     to: string;
+    /**
+     * Nombre d’unités `interval` entre deux factures. Entier supérieur ou égal à 1.
+     */
     frequency: number;
+    /**
+     * Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.
+     */
     interval: FrequencyInterval;
+    /**
+     * `true` finalise chaque facture générée, `false` la laisse en brouillon.
+     */
     finalizeInvoice: boolean;
+    /**
+     * `true` envoie chaque facture finalisée au client par e-mail. Sans effet quand `finalizeInvoice` vaut `false`.
+     */
     sendByMail: boolean;
+    /**
+     * `true` envoie une copie de l’e-mail du client à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.
+     */
     inCopy: boolean;
 };
 
 export type UpdateInvoiceGeneralInformationsDto = {
     /**
-     * Custom note to be displayed in the header of the billing
+     * Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     headerNote?: string;
     /**
-     * Custom note to be displayed in the footer of the billing
+     * Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.
      */
     footerNote?: string;
     /**
-     * General terms and conditions of sale to be included in the billing
+     * Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.
      */
     generalTermsAndConditionsOfSale?: string;
     /**
-     * Mention mediateur to be included in the billing
+     * Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.
      */
     mentionMediator?: string;
     /**
-     * Array of accepted payment methods for the billing
+     * Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.
      */
     paymentMethods?: Array<PaymentMethod>;
     /**
-     * Other payment method
+     * Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.
      */
     otherPaymentMethod?: string;
     /**
-     * Vat mention applicable for a billing, null for no mention
+     * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
+    /**
+     * Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.
+     */
     latePenalty?: BillingLatePenaltyDto | null;
+    /**
+     * Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.
+     */
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
+    /**
+     * Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.
+     */
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
     /**
-     * Indicates if online payment is activated for this invoice
+     * `true` active le paiement en ligne et demande un compte de paiement actif. `false` ou absent : le paiement en ligne est désactivé.
      */
     isOnlinePaymentActivated?: boolean;
     /**
-     * Reminder settings for the invoice
+     * Réglages des relances envoyées au client. Absents : les réglages actuels sont gardés.
      */
     reminder?: BillingReminderDto;
 };
 
 export type UpdateInvoicePaymentRequestDto = {
     /**
-     * The payment request for the invoice
+     * Demande de paiement URSSAF de la facture. `null` retire une demande pas encore transmise.
      */
     paymentRequest: PaymentRequestPayloadDto | null;
 };
 
 export type UpdateInvoiceTimelineDto = {
     /**
-     * The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept
+     * Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.
      */
     emittedAt?: number;
     /**
-     * The payment delay for the invoice
+     * Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.
      */
     paymentDelay: PaymentDelay;
     /**
-     * Custom due date for the invoice when payment delay is OTHER, in seconds
+     * Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.
      */
     customDueDate?: number;
     /**
-     * The timestamp for delivery date, in seconds
+     * Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.
      */
     deliveryDate?: number | null;
 };
@@ -5390,35 +6322,38 @@ export type UploadThemeAssetDto = {
 
 export type UrssafRoundingDriftLineDto = {
     /**
-     * Id of the invoice line whose transmitted amounts do not add up.
+     * Identifiant de la ligne dont les montants sont à corriger.
      */
     lineId: string;
     /**
-     * Difference in cents between the transmitted line total excl. tax and the stored one.
+     * Écart, en centimes, entre deux montants HT de la ligne : celui calculé pour l’URSSAF et celui de la facture.
      */
     driftHtCents: number;
     /**
-     * Difference in cents between the transmitted line total incl. tax and the stored one.
+     * Écart, en centimes, entre deux montants TTC de la ligne : celui calculé pour l’URSSAF et celui de la facture.
      */
     driftTtcCents: number;
     /**
-     * Quantity-1 unit amount, in cents, that clears the drift for the whole invoice. Null when no amount was found.
+     * Prix unitaire proposé pour corriger l’écart avec une quantité de 1, en centimes. `null` si aucun prix ne convient.
      */
     suggestedUnitAmountCents: number | null;
     /**
-     * Whether the suggested amount is expressed tax-included.
+     * `true` si le prix proposé est TTC, `false` s’il est HT.
      */
     suggestedIsTaxIncluded: boolean;
 };
 
 export type UrssafRoundingDriftMetadataDto = {
+    /**
+     * Lignes dont les montants sont à corriger.
+     */
     lines: Array<UrssafRoundingDriftLineDto>;
     /**
-     * Difference in cents between the sum of transmitted line totals excl. tax and the invoice total.
+     * Écart, en centimes, entre la somme HT des lignes calculée pour l’URSSAF et le total HT de la facture.
      */
     totalDriftHtCents: number;
     /**
-     * Difference in cents between the sum of transmitted line totals incl. tax and the invoice total.
+     * Écart, en centimes, entre la somme TTC des lignes calculée pour l’URSSAF et le total TTC de la facture.
      */
     totalDriftTtcCents: number;
 };
@@ -5454,14 +6389,29 @@ export type UserDto = {
     address?: string | null;
 };
 
+/**
+ * Code du taux de TVA : `FR_2000` pour 20 %.
+ */
 export type VatCode = 'FR_210' | 'FR_550' | 'FR_850' | 'FR_1000' | 'FR_2000' | 'FR_00HT' | 'FR_00UE' | 'FR_0HUE';
 
 export type VatDetailDto = {
+    /**
+     * Code du taux de TVA : `FR_2000` pour 20 %.
+     */
     vatCode: VatCode;
+    /**
+     * Montant de la TVA à ce taux, en centimes.
+     */
     amount: number;
+    /**
+     * Taux de TVA, en centièmes de pour cent : 2000 vaut 20 %.
+     */
     vatRate: number;
 };
 
+/**
+ * Code de la mention de TVA.
+ */
 export type VatMention = 'not_subject' | 'second_hand_good' | 'art_object' | 'collection_antique' | 'travel_agency' | 'vat_not_applicable' | 'vat_not_applicable_2' | 'vat_exemption' | 'vat_exemption_eu_sale' | 'vat_exemption_eu_service' | 'vat_construction' | 'vat_psychologist' | 'vat_psychologist_2' | 'vat_reverse_charge' | 'vat_reverse_charge_2' | 'vat_reverse_charge_3' | 'vat_reverse_charge_4' | 'vat_reduced_rate' | 'vat_reduced_rate_2' | 'vat_article_261c_cgi' | 'vat_exemption_294_cgi';
 
 /**
@@ -6686,7 +7636,7 @@ export type InvoiceControllerGetInvoiceV2Data = {
     body?: never;
     path: {
         /**
-         * ID of the invoice to retrieve
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -6723,6 +7673,9 @@ export type InvoiceControllerGetInvoiceV2Response = InvoiceControllerGetInvoiceV
 export type InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant du contact ou de l’organisation à facturer.
+         */
         customerId: string;
     };
     query?: never;
@@ -6847,7 +7800,7 @@ export type InvoiceControllerUpdateTimelineV2Data = {
     body: UpdateInvoiceTimelineDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -6885,7 +7838,7 @@ export type InvoiceControllerUpdateInvoicePaymentRequestV2Data = {
     body: UpdateInvoicePaymentRequestDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -6965,7 +7918,7 @@ export type InvoiceControllerUpdateInvoiceGeneralInformationsV2Data = {
     body: UpdateInvoiceGeneralInformationsDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7003,7 +7956,7 @@ export type InvoiceControllerActivateOnlinePaymentV2Data = {
     body?: never;
     path: {
         /**
-         * ID of the invoice
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7049,7 +8002,7 @@ export type InvoiceControllerUpdateInvoiceLocaleV2Data = {
     body: UpdateBillingLocaleDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7087,7 +8040,7 @@ export type InvoiceControllerUpdateInvoiceCurrencyV2Data = {
     body: UpdateBillingCurrencyDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7201,7 +8154,7 @@ export type InvoiceControllerDeleteInvoiceFrequencyV2Data = {
     body?: never;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7239,7 +8192,7 @@ export type InvoiceControllerCreateInvoiceFrequencyV2Data = {
     body: CreateInvoiceFrequencyDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7277,11 +8230,11 @@ export type InvoiceControllerUpdateInvoiceFrequencyV2Data = {
     body: UpdateInvoiceFrequencyDto;
     path: {
         /**
-         * ID of the invoice to update
+         * Identifiant de la facture.
          */
         invoiceId: string;
         /**
-         * ID of the frequency to update
+         * Ignoré par l’API, qui retrouve la récurrence avec `invoiceId`.
          */
         frequencyId: unknown;
     };
@@ -7308,7 +8261,7 @@ export type InvoiceControllerUpdateInvoiceFrequencyV2Error = InvoiceControllerUp
 
 export type InvoiceControllerUpdateInvoiceFrequencyV2Responses = {
     /**
-     * Invoice bank information updated successfully
+     * Récurrence de la facture modifiée.
      */
     200: ReadInvoiceDto;
 };
@@ -7319,7 +8272,7 @@ export type InvoiceControllerCreateAssetV2Data = {
     body?: CreateAssetFromInvoiceDto;
     path: {
         /**
-         * ID of the invoice to create asset from
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
@@ -7357,7 +8310,7 @@ export type InvoiceControllerCancelInvoiceV2Data = {
     body: CancelInvoiceDto;
     path: {
         /**
-         * ID of the invoice to cancel
+         * Identifiant de la facture.
          */
         invoiceId: string;
     };
