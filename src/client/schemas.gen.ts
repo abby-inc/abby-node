@@ -124,27 +124,27 @@ export const AddressDtoSchema = {
     properties: {
         line1: {
             type: 'string',
-            example: '10 Rue Lecourbe',
-            description: 'First line of the address'
+            description: 'Première ligne de l’adresse.',
+            example: '10 Rue Lecourbe'
         },
         line2: {
             type: 'string',
-            example: 'Apartment 4B',
-            description: 'Second line of the address'
+            description: 'Deuxième ligne de l’adresse.',
+            example: 'Appartement 4B'
         },
         city: {
             type: 'string',
-            example: 'Paris',
-            description: 'City of the address'
+            description: 'Ville.',
+            example: 'Paris'
         },
         zipCode: {
             type: 'string',
-            example: '75015',
-            description: 'Zip code of the address'
+            description: 'Code postal.',
+            example: '75015'
         },
         country: {
+            description: 'Code du pays, en deux lettres.',
             example: 'FR',
-            description: 'Country code of the address',
             allOf: [
                 {
                     $ref: '#/components/schemas/CountryCode'
@@ -402,15 +402,16 @@ export const BillingCompatibilityVersionSchema = {
         'V1',
         'V2',
         'V3'
-    ]
+    ],
+    description: 'Version du format du document, gérée par Abby.'
 } as const;
 
 export const BillingDiscountAdvancePaymentDtoSchema = {
     type: 'object',
     properties: {
         value: {
-            example: 'none',
-            description: 'Type de remise sur acompte',
+            example: 'other',
+            description: 'Escompte pour paiement anticipé : `none` pour aucun, `other` pour un texte libre.',
             allOf: [
                 {
                     $ref: '#/components/schemas/DiscountAdvancePayment'
@@ -419,8 +420,8 @@ export const BillingDiscountAdvancePaymentDtoSchema = {
         },
         otherValue: {
             type: 'string',
-            description: 'Description custom si `value` vaut `other`',
-            example: 'Autre'
+            description: 'Texte libre affiché sur le document. Obligatoire quand `value` vaut `other`, refusé sinon.',
+            example: 'Escompte de 2 % pour un paiement sous 8 jours'
         }
     },
     required: [
@@ -442,7 +443,8 @@ export const BillingLatePenaltyDtoSchema = {
     type: 'object',
     properties: {
         value: {
-            example: 'three_time_legal_rate',
+            description: 'Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.',
+            example: 'other',
             allOf: [
                 {
                     $ref: '#/components/schemas/LatePenalty'
@@ -451,7 +453,7 @@ export const BillingLatePenaltyDtoSchema = {
         },
         otherValue: {
             type: 'string',
-            description: 'Description custom si `value` vaut `other`',
+            description: 'Texte libre affiché sur le document. Obligatoire quand `value` vaut `other`, ignoré sinon.',
             example: 'Trois fois le taux actuel en vigueur soit 6,2 %'
         }
     },
@@ -465,21 +467,26 @@ export const BillingLegalsDtoSchema = {
     properties: {
         headerNote: {
             type: 'string',
-            example: 'Header note'
+            description: 'Note en tête du document, en texte ou en HTML.',
+            example: 'Merci pour votre confiance.'
         },
         footerNote: {
             type: 'string',
-            example: 'Footer note'
+            description: 'Note en pied de document, en texte ou en HTML.',
+            example: 'Paiement sous 30 jours.'
         },
         generalTermsAndConditionsOfSale: {
             type: 'string',
-            example: 'General terms and conditions'
+            description: 'Conditions générales de vente du document, en texte ou en HTML.',
+            example: 'Les marchandises restent notre propriété jusqu’au paiement complet.'
         },
         mentionMediator: {
             type: 'string',
-            example: 'Mention mediateur'
+            description: 'Mention du médiateur de la consommation, en texte ou en HTML.',
+            example: 'En cas de litige, le client peut saisir gratuitement le médiateur de la consommation.'
         },
         vatMention: {
+            description: 'Code de la mention de TVA.',
             example: 'not_subject',
             allOf: [
                 {
@@ -489,9 +496,10 @@ export const BillingLegalsDtoSchema = {
         },
         paymentMethods: {
             type: 'array',
+            description: 'Moyens de paiement.',
             example: [
-                'credit_card',
-                'direct_debit'
+                'transfer',
+                'other'
             ],
             items: {
                 $ref: '#/components/schemas/PaymentMethod'
@@ -499,7 +507,7 @@ export const BillingLegalsDtoSchema = {
         },
         otherPaymentMethod: {
             type: 'string',
-            description: 'Other payment method',
+            description: 'Nom de l’autre moyen de paiement, quand `paymentMethods` contient `other`.',
             example: 'Lydia'
         }
     },
@@ -519,14 +527,16 @@ export const BillingLocaleSchema = {
         'nl',
         'pt',
         'es'
-    ]
+    ],
+    description: 'Langue du document.'
 } as const;
 
 export const BillingLumpSumCompensationDtoSchema = {
     type: 'object',
     properties: {
         value: {
-            example: 'forty_euros',
+            description: 'Indemnité forfaitaire de recouvrement : 40 euros, ou `other` pour un texte libre.',
+            example: 'other',
             allOf: [
                 {
                     $ref: '#/components/schemas/LumpSumCompensation'
@@ -535,7 +545,7 @@ export const BillingLumpSumCompensationDtoSchema = {
         },
         otherValue: {
             type: 'string',
-            description: 'Description custom si `value` vaut `other`',
+            description: 'Texte libre, affiché sur le document si le client a une raison sociale. Obligatoire quand `value` vaut `other`, ignoré sinon.',
             example: 'Indemnité forfaitaire de 40€'
         }
     },
@@ -561,11 +571,11 @@ export const BillingReminderDtoSchema = {
     properties: {
         inCopy: {
             type: 'boolean',
-            description: 'Indicates if the sender should be in copy of the reminder',
+            description: '`true` envoie une copie de chaque relance à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.',
             example: true
         },
         frequency: {
-            description: 'The frequency at which reminders should be sent',
+            description: 'Rythme des relances : `on_due_date` en envoie une seule, le jour de l’échéance ; `every_week` en envoie une par semaine à partir de l’échéance.',
             example: 'on_due_date',
             allOf: [
                 {
@@ -575,16 +585,16 @@ export const BillingReminderDtoSchema = {
         },
         numberOfRemindersToSend: {
             type: 'number',
-            description: 'The number of reminders to be sent',
+            description: 'Nombre de relances à envoyer avec `every_week`, de 1 à 6.',
             example: 3
         },
         active: {
             type: 'boolean',
-            description: 'Indicates if the reminder is active',
+            description: '`true` active les relances, `false` les arrête.',
             example: true
         },
         recipients: {
-            description: 'Array of email addresses to receive the reminder',
+            description: 'Adresses e-mail qui reçoivent les relances. La liste envoyée remplace la liste enregistrée.',
             example: [
                 'john.doe@example.com'
             ],
@@ -610,7 +620,8 @@ export const BillingStateSchema = {
         'signed',
         'refused',
         'paid'
-    ]
+    ],
+    description: 'État du document.'
 } as const;
 
 export const BillingTypeSchema = {
@@ -621,7 +632,8 @@ export const BillingTypeSchema = {
         'asset',
         'advance',
         'purchase_order'
-    ]
+    ],
+    description: 'Type du document.'
 } as const;
 
 export const BillingWarningDtoSchema = {
@@ -629,11 +641,13 @@ export const BillingWarningDtoSchema = {
     properties: {
         title: {
             type: 'string',
-            example: 'Titre du warning.'
+            description: 'Titre de l’avertissement, en français.',
+            example: 'Thème introuvable'
         },
         message: {
             type: 'string',
-            example: 'Message de warning en français.'
+            description: 'Explication de l’avertissement, en français.',
+            example: 'Le thème de ce document n’est plus accessible. Un autre thème lui a été appliqué automatiquement.'
         }
     },
     required: [
@@ -647,7 +661,7 @@ export const CancelBillingDtoSchema = {
     properties: {
         wantArchiveAfterCancellation: {
             type: 'boolean',
-            description: 'Whether to archive the document after cancellation',
+            description: '`true` archive le document annulé et son avoir. `false` n’archive rien.',
             example: true
         }
     },
@@ -661,12 +675,12 @@ export const CancelInvoiceDtoSchema = {
     properties: {
         wantArchiveAfterCancellation: {
             type: 'boolean',
-            description: 'Whether to archive the document after cancellation',
+            description: '`true` archive le document annulé et son avoir. `false` n’archive rien.',
             example: true
         },
         withoutSections: {
             type: 'boolean',
-            description: 'Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.',
+            description: '`true` crée l’avoir sans sections, avec les mêmes lignes et les mêmes totaux. Utile quand votre offre n’inclut pas les sections.',
             default: false,
             example: false
         }
@@ -1076,23 +1090,28 @@ export const ConvertedAmountsLineDtoSchema = {
     properties: {
         priceWithoutTaxBeforeDiscount: {
             type: 'number',
-            example: 100
+            description: 'Montant HT avant la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.',
+            example: 12000
         },
         discountAmount: {
             type: 'number',
-            example: 10
+            description: 'Montant HT de la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.',
+            example: 1200
         },
         priceWithoutTaxAfterDiscount: {
             type: 'number',
-            example: 90
+            description: 'Montant HT après la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.',
+            example: 10800
         },
         vatAmount: {
             type: 'number',
-            example: 18
+            description: 'Montant de la TVA, en centimes, dans la devise du dernier calcul des lignes.',
+            example: 2160
         },
         priceTotalTax: {
             type: 'number',
-            example: 108
+            description: 'Montant TTC après la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.',
+            example: 12960
         }
     },
     required: [
@@ -1358,7 +1377,7 @@ export const CountryCodeSchema = {
         'ZM',
         'ZW'
     ],
-    description: 'Country code of the address'
+    description: 'Code du pays, en deux lettres.'
 } as const;
 
 export const CreateAccountingBookDtoSchema = {
@@ -1480,7 +1499,7 @@ export const CreateAssetFromInvoiceDtoSchema = {
     properties: {
         prefillAtZero: {
             type: 'boolean',
-            description: 'Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.',
+            description: '`true` met les prix unitaires à 0 : fixez-les ensuite avec `PATCH /v2/billing/{billingId}/lines`, en renvoyant la remise globale `discount`. Ignoré dès qu’un avoir finalisé crédite un montant.',
             example: true,
             default: false
         }
@@ -1654,15 +1673,22 @@ export const CreateInvoiceFrequencyDtoSchema = {
     type: 'object',
     properties: {
         from: {
-            type: 'string'
+            type: 'string',
+            description: 'Date de départ de la récurrence, au format `YYYY-MM-DD`. La première facture est générée au moins un intervalle après cette date.',
+            example: '2026-12-01'
         },
         to: {
-            type: 'string'
+            type: 'string',
+            description: 'Date de fin de la récurrence, au format `YYYY-MM-DD`. Aucune facture n’est générée après cette date.',
+            example: '2027-12-01'
         },
         frequency: {
-            type: 'number'
+            type: 'number',
+            description: 'Nombre d’unités `interval` entre deux factures. Entier supérieur ou égal à 1.',
+            example: 1
         },
         interval: {
+            description: 'Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.',
             example: 'month',
             allOf: [
                 {
@@ -1671,13 +1697,19 @@ export const CreateInvoiceFrequencyDtoSchema = {
             ]
         },
         finalizeInvoice: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` finalise chaque facture générée, `false` la laisse en brouillon.',
+            example: true
         },
         sendByMail: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` envoie chaque facture finalisée au client par e-mail. Sans effet quand `finalizeInvoice` vaut `false`.',
+            example: true
         },
         inCopy: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` envoie une copie de l’e-mail du client à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.',
+            example: false
         }
     },
     required: [
@@ -2288,7 +2320,7 @@ export const CurrencyCodeSchema = {
         'XOF',
         'XAF'
     ],
-    description: 'Preferred currency of the customer'
+    description: 'Code de la devise.'
 } as const;
 
 export const CurrencyOriginSchema = {
@@ -2297,7 +2329,8 @@ export const CurrencyOriginSchema = {
         'ECB',
         'USER',
         'FIXED'
-    ]
+    ],
+    description: 'Origine du taux : `ECB` pour la Banque centrale européenne, `FIXED` pour une parité fixe avec l’euro. `USER` indique un taux personnalisé, ou un document enregistré dont l’origine du taux n’est pas conservée.'
 } as const;
 
 export const DeclarationPlatformSchema = {
@@ -2362,7 +2395,7 @@ export const DiscountAdvancePaymentSchema = {
         'none',
         'other'
     ],
-    description: 'Type de remise sur acompte'
+    description: 'Escompte pour paiement anticipé : `none` pour aucun, `other` pour un texte libre.'
 } as const;
 
 export const DiscountDtoSchema = {
@@ -2394,12 +2427,12 @@ export const DiscountLineDtoSchema = {
     properties: {
         amount: {
             type: 'number',
-            example: 1000,
-            description: 'Montant de la remise, 1000 pour 10% ou 10€'
+            description: 'Valeur de la remise : 1000 vaut 10 % avec le mode `PERCENTAGE`, et 10 € avec le mode `AMOUNT`.',
+            example: 1000
         },
         mode: {
+            description: 'Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.',
             example: 'PERCENTAGE',
-            description: 'Mode de la réduction en pourcentage ou en euros',
             allOf: [
                 {
                     $ref: '#/components/schemas/DiscountMode'
@@ -2419,7 +2452,7 @@ export const DiscountModeSchema = {
         'PERCENTAGE',
         'AMOUNT'
     ],
-    description: 'Mode de la réduction en pourcentage ou en euros'
+    description: 'Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.'
 } as const;
 
 export const DismissPreferencesDtoSchema = {
@@ -2502,52 +2535,63 @@ export const DisplayBillingSettingsDtoSchema = {
     properties: {
         displayFullName: {
             type: 'boolean',
+            description: '`true` si l’affichage du nom complet de l’émetteur est activé.',
             example: true
         },
         displayEmail: {
             type: 'boolean',
+            description: '`true` si l’affichage de l’adresse e-mail de l’émetteur est activé.',
             example: true
         },
         displayPhoneNumber: {
             type: 'boolean',
+            description: '`true` si l’affichage du numéro de téléphone de l’émetteur est activé.',
             example: true
         },
         displaySAPAgreement: {
             type: 'boolean',
+            description: '`true` si l’affichage du numéro de services à la personne (SAP) de l’émetteur est activé.',
             example: true
         },
         displayLegalStatus: {
             type: 'boolean',
+            description: '`true` si l’affichage de la forme juridique de l’émetteur est activé.',
             example: true
         },
         displayRequiredMentionsProduct: {
             type: 'boolean',
+            description: '`true` si l’affichage de la mention « Livraison de bien » ou « Prestation de service » sur les lignes est activé.',
             example: true
         },
         displayMemberOfAnApprovedAssociation: {
             type: 'boolean',
+            description: '`true` si l’affichage de la mention « Membre d’une association agréée » est activé.',
             example: true
         },
         displayAbbyLogo: {
             type: 'boolean',
+            description: '`true` si l’affichage du logo Abby est activé.',
             example: true
         },
         displayTitle: {
             type: 'boolean',
+            description: '`true` si l’affichage du titre du document est activé.',
             example: true
         },
         displayGoodForApproval: {
             type: 'boolean',
-            example: true
+            description: '`true` si l’affichage de la mention « Bon pour accord » est activé. Ce réglage concerne les devis et les bons de commande.',
+            example: false
         },
         displayEstimateNumber: {
             type: 'boolean',
+            description: '`true` si l’affichage du numéro du devis ou du bon de commande d’origine est activé.',
             example: true
         },
         displaySectionSubtotals: {
             type: 'boolean',
-            example: true,
-            description: 'Afficher le sous-total de chaque section'
+            description: '`true` si l’affichage du sous-total de chaque section est activé.',
+            example: true
         }
     },
     required: [
@@ -2980,6 +3024,7 @@ export const FinalizeRequirementDtoSchema = {
     type: 'object',
     properties: {
         name: {
+            description: 'Code de la condition à remplir avant la finalisation.',
             example: 'hasValidAmount',
             allOf: [
                 {
@@ -2989,10 +3034,11 @@ export const FinalizeRequirementDtoSchema = {
         },
         message: {
             type: 'string',
+            description: 'Explication de la condition, en français.',
             example: 'Le montant de la somme des avoirs ne peut pas être supérieur au montant total de la facture.'
         },
         metadata: {
-            description: 'Only present on the `hasNoUrssafRoundingDrift` requirement.',
+            description: 'Détail de l’écart d’arrondi URSSAF. Présent seulement quand `name` vaut `hasNoUrssafRoundingDrift`.',
             allOf: [
                 {
                     $ref: '#/components/schemas/UrssafRoundingDriftMetadataDto'
@@ -3033,7 +3079,8 @@ export const FinalizeRequirementNameSchema = {
         'hasNoUrssafRoundingDrift',
         'hasSectionsPlanAccess',
         'hasNoNegativeTotal'
-    ]
+    ],
+    description: 'Code de la condition à remplir avant la finalisation.'
 } as const;
 
 export const FlowItemDtoSchema = {
@@ -3263,22 +3310,32 @@ export const FrequencyDtoSchema = {
     properties: {
         id: {
             type: 'string',
+            description: 'Identifiant de la récurrence.',
             example: '123e4567-e89b-12d3-a456-426614174000'
         },
         from: {
-            type: 'string'
+            type: 'string',
+            description: 'Date de départ de la récurrence, au format `YYYY-MM-DD`.',
+            example: '2026-12-01'
         },
         to: {
-            type: 'string'
+            type: 'string',
+            description: 'Date de fin de la récurrence, au format `YYYY-MM-DD`.',
+            example: '2027-12-01'
         },
         nextBillingAt: {
             type: 'string',
+            description: 'Échéance de facturation de la récurrence, au format `YYYY-MM-DD`.',
+            example: '2027-01-01',
             nullable: true
         },
         frequency: {
-            type: 'number'
+            type: 'number',
+            description: 'Nombre d’unités `interval` entre deux factures.',
+            example: 1
         },
         interval: {
+            description: 'Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.',
             example: 'month',
             allOf: [
                 {
@@ -3287,13 +3344,19 @@ export const FrequencyDtoSchema = {
             ]
         },
         finalizeInvoice: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si la finalisation automatique des factures générées est activée.',
+            example: true
         },
         sendByMail: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si l’envoi automatique des factures finalisées au client par e-mail est activé.',
+            example: true
         },
         inCopy: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si l’envoi à l’entreprise d’une copie de l’e-mail destiné au client est activé.',
+            example: false
         }
     },
     required: [
@@ -3315,15 +3378,16 @@ export const FrequencyIntervalSchema = {
         'week',
         'month',
         'year'
-    ]
+    ],
+    description: 'Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.'
 } as const;
 
 export const GlobalDiscountDtoSchema = {
     type: 'object',
     properties: {
         mode: {
+            description: 'Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.',
             example: 'PERCENTAGE',
-            description: 'The mode of discount application, either percentage or fixed amount',
             allOf: [
                 {
                     $ref: '#/components/schemas/DiscountMode'
@@ -3332,14 +3396,14 @@ export const GlobalDiscountDtoSchema = {
         },
         amount: {
             type: 'number',
-            description: 'The amount for the discount (1000 for 10% or 10€)',
+            description: 'Valeur de la remise : 1000 vaut 10 % avec le mode `PERCENTAGE`, et 10 € avec le mode `AMOUNT`.',
             example: 1000
         },
         label: {
             type: 'string',
+            description: 'Libellé choisi pour la remise. `null` si aucun libellé n’est enregistré.',
             nullable: true,
-            example: 'Remise fidélité',
-            description: 'Printed in place of the default word.'
+            example: 'Remise fidélité'
         }
     },
     required: [
@@ -3433,13 +3497,15 @@ export const LatePenaltySchema = {
         'three_time_legal_rate',
         'bce_director_rate_plus_ten_points',
         'other'
-    ]
+    ],
+    description: 'Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.'
 } as const;
 
 export const LatePenaltyDtoSchema = {
     type: 'object',
     properties: {
         value: {
+            description: 'Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.',
             example: 'three_time_legal_rate',
             allOf: [
                 {
@@ -3449,7 +3515,7 @@ export const LatePenaltyDtoSchema = {
         },
         otherValue: {
             type: 'string',
-            description: 'Description custom si `value` vaut `other`',
+            description: 'Texte libre affiché sur le document quand `value` vaut `other`.',
             example: 'Trois fois le taux actuel en vigueur soit 6,2 %'
         }
     },
@@ -3764,7 +3830,8 @@ export const LegalStatusSchema = {
         'eurl_sarl',
         'sci',
         'association'
-    ]
+    ],
+    description: 'Forme juridique.'
 } as const;
 
 export const LiberalTypeSchema = {
@@ -4098,11 +4165,13 @@ export const OpportunityDtoSchema = {
     properties: {
         id: {
             type: 'string',
+            description: 'Identifiant de l’opportunité.',
             example: '123e4567-e89b-12d3-a456-426614174000'
         },
         name: {
             type: 'string',
-            example: 'Big Sale Opportunity'
+            description: 'Nom de l’opportunité.',
+            example: 'Refonte du site internet'
         }
     },
     required: [
@@ -4160,6 +4229,20 @@ export const PDPMandateStatusSchema = {
         'cancelled'
     ],
     description: 'The status of the PDP mandate'
+} as const;
+
+export const PaArrivalIneligibilityReasonSchema = {
+    type: 'string',
+    enum: [
+        'NO_SIGNED_ABBY_MANDATE',
+        'LINE_NOT_HELD_BY_OTHER_PLATFORM',
+        'MOBILITY_CASE_EXISTS',
+        'DEPARTURE_ACCEPTED',
+        'OTHER_PLATFORM_CHOSEN',
+        'ARRIVAL_ALREADY_ANSWERED',
+        'OTHER_PLATFORM_MANDATE_NOT_OLDER'
+    ],
+    description: 'Pourquoi « Faire d\'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n\'est pas détenue ailleurs ou si la lecture est indisponible.'
 } as const;
 
 export const ParentBillingDtoSchema = {
@@ -4288,7 +4371,8 @@ export const PaymentMethodSchema = {
         'paypal',
         'stripe',
         'other'
-    ]
+    ],
+    description: 'Moyens de paiement.'
 } as const;
 
 export const PaymentMethodLegacySchema = {
@@ -4346,33 +4430,41 @@ export const PaymentRequestDtoSchema = {
     properties: {
         idDemandePaiement: {
             type: 'string',
+            description: 'Identifiant de la demande de paiement, donné par l’URSSAF.',
             example: '123e4567-e89b-12d3-a456-426614174000'
         },
         dateDebutEmploi: {
             type: 'number',
-            example: 1736408178
+            description: 'Premier jour de la période d’emploi, en secondes Unix.',
+            example: 1793577600
         },
         dateFinEmploi: {
             type: 'number',
-            example: 1736408178
+            description: 'Dernier jour de la période d’emploi, en secondes Unix.',
+            example: 1795996800
         },
         dateVirement: {
             type: 'number',
-            example: 1736408178
+            description: 'Date du virement de l’URSSAF, en secondes Unix.',
+            example: 1796688000
         },
         advanceAlreadyPayed: {
             type: 'number',
-            example: '400'
+            description: 'Avance déjà payée par le client, en centimes.',
+            example: 1000
         },
         advancePaymentDate: {
             type: 'number',
-            example: 1736408178
+            description: 'Date de paiement de l’avance, en secondes Unix.',
+            example: 1794268800
         },
         mntVirement: {
             type: 'number',
-            example: '1200'
+            description: 'Montant du virement de l’URSSAF, en euros.',
+            example: 1200
         },
         statut: {
+            description: 'Code du statut ou de l’erreur de la demande de paiement.',
             example: '112',
             allOf: [
                 {
@@ -4392,27 +4484,27 @@ export const PaymentRequestPayloadDtoSchema = {
     properties: {
         advanceAlreadyPaid: {
             type: 'number',
-            description: 'Amount in cents of the advance already paid. This amount must not exceed 50% of the total including or excluding tax of the invoice.',
+            description: 'Avance déjà payée par le client, en centimes : 1000 vaut 10 €. Elle ne doit pas dépasser 50 % du montant TTC restant à payer.',
             example: 1000
         },
         advancePaymentDate: {
             type: 'number',
-            description: 'Date the advance was paid (unix timestamp, seconds). Required when advanceAlreadyPaid > 0.',
-            example: 1739364926,
+            description: 'Date de paiement de l’avance, en secondes Unix. À envoyer quand `advanceAlreadyPaid` dépasse 0.',
+            example: 1794268800,
             minimum: 0,
             maximum: 4102444800
         },
         dateDebutEmploi: {
             type: 'number',
-            description: 'Date of the beginning of the employment period (unix timestamp, seconds).',
-            example: 1739364926,
+            description: 'Premier jour de la période d’emploi, en secondes Unix. Il ne peut pas précéder l’inscription du client à l’URSSAF.',
+            example: 1793577600,
             minimum: 0,
             maximum: 4102444800
         },
         dateFinEmploi: {
             type: 'number',
-            description: 'Date of the end of the employment period (unix timestamp, seconds).',
-            example: 1739364926,
+            description: 'Dernier jour de la période d’emploi, en secondes Unix. Il doit être dans le même mois que `dateDebutEmploi`, et pas avant.',
+            example: 1795996800,
             minimum: 0,
             maximum: 4102444800
         }
@@ -4488,7 +4580,8 @@ export const PaymentRequestStatusUrssafTpSchema = {
         'ERREUR_VALIDATION',
         'ERREUR_TECHNIQUE',
         'ERREUR_INCONNUE'
-    ]
+    ],
+    description: 'Code du statut ou de l’erreur de la demande de paiement.'
 } as const;
 
 export const PersonalServiceActivitySchema = {
@@ -4521,6 +4614,15 @@ export const PersonalServiceActivitySchema = {
         'ASSISTANCE_PERSONNES_TEMPORAIREMENT_DEPENDANTES_A_DOMICILE',
         'COORDINATION_ET_GESTION',
         'DIVERS_NON_ELIGIBLE'
+    ],
+    description: 'Activité de services à la personne.'
+} as const;
+
+export const PlatformChoiceSchema = {
+    type: 'string',
+    enum: [
+        'ABBY',
+        'OTHER'
     ]
 } as const;
 
@@ -4578,7 +4680,8 @@ export const ProductTypeSchema = {
         'commercial_or_craft_services',
         'sale_of_manufactured_goods',
         'disbursement'
-    ]
+    ],
+    description: 'Nature de l’opération : vente de biens, prestation ou débours.'
 } as const;
 
 export const ProductUnitSchema = {
@@ -4612,7 +4715,8 @@ export const ProductUnitSchema = {
         'paragraph',
         'minute',
         'overnight_stay'
-    ]
+    ],
+    description: 'Unité de mesure.'
 } as const;
 
 export const ProviderSignUpSchema = {
@@ -5628,18 +5732,21 @@ export const ReadAdvanceDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            description: 'Identifiant du document.',
+            example: '66e7fb6afcc1f7272c627fcd'
         },
         number: {
             type: 'string',
-            example: 'INV-2023-001'
+            description: 'Numéro du document, attribué à la finalisation.',
+            example: 'F-2026-001'
         },
         title: {
             type: 'string',
-            example: 'Invoice Title',
-            description: 'Title of the billing document'
+            description: 'Titre du document.',
+            example: 'Création du site internet'
         },
         type: {
+            description: 'Type du document.',
             example: 'invoice',
             allOf: [
                 {
@@ -5648,6 +5755,7 @@ export const ReadAdvanceDtoSchema = {
             ]
         },
         state: {
+            description: 'État du document.',
             example: 'paid',
             allOf: [
                 {
@@ -5656,9 +5764,15 @@ export const ReadAdvanceDtoSchema = {
             ]
         },
         customer: {
-            $ref: '#/components/schemas/ReadBillingCustomerDto'
+            description: 'Client du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingCustomerDto'
+                }
+            ]
         },
         locale: {
+            description: 'Langue du document.',
             example: 'fr',
             allOf: [
                 {
@@ -5668,37 +5782,50 @@ export const ReadAdvanceDtoSchema = {
         },
         emittedAt: {
             type: 'number',
+            description: 'Date d’émission, en secondes Unix.',
             example: 1617187200
         },
         archivedAt: {
             type: 'number',
+            description: 'Date d’archivage, en secondes Unix.',
             example: 1617360000
         },
         offeredUsageConsumedAt: {
             type: 'string',
+            description: 'Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.',
             nullable: true,
-            example: '2026-12-02T10:00:00.000Z',
-            description: 'When this document took an offered send by email; null when it took none.'
+            example: '2026-12-02T10:00:00.000Z'
         },
         opportunity: {
-            $ref: '#/components/schemas/OpportunityDto'
+            description: 'Opportunité commerciale liée au document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OpportunityDto'
+                }
+            ]
         },
         locked: {
             type: 'boolean',
+            description: 'Champ réservé, non renvoyé aujourd’hui.',
             example: false
         },
         finalizable: {
             type: 'boolean',
+            description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.',
             example: true
         },
         test: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si le document a été créé en mode test.',
+            example: false
         },
         isEditable: {
             type: 'boolean',
+            description: '`true` si le document peut être modifié.',
             example: true
         },
         currencyCode: {
+            description: 'Code de la devise du document.',
             example: 'EUR',
             allOf: [
                 {
@@ -5707,52 +5834,81 @@ export const ReadAdvanceDtoSchema = {
             ]
         },
         currency: {
-            $ref: '#/components/schemas/ReadCurrencyDto'
+            description: 'Devise du document et son taux de conversion.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadCurrencyDto'
+                }
+            ]
         },
         lastDownloadAt: {
             type: 'number',
+            description: 'Date du dernier téléchargement du PDF, en secondes Unix.',
             example: 1617619200
         },
         attachments: {
+            description: 'Fichiers joints au document.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadFileDto'
             }
         },
         finalizeRequirements: {
+            description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/FinalizeRequirementDto'
             }
         },
         warnings: {
+            description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/BillingWarningDto'
             }
         },
         emitter: {
-            $ref: '#/components/schemas/ReadBillingEmitterDto'
+            description: 'Entreprise qui émet le document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingEmitterDto'
+                }
+            ]
         },
         bankInformation: {
-            $ref: '#/components/schemas/ReadBankInformationDto'
+            description: 'Coordonnées bancaires pour le paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBankInformationDto'
+                }
+            ]
         },
         billingLegals: {
-            $ref: '#/components/schemas/BillingLegalsDto'
+            description: 'Notes, mentions légales, conditions de vente et moyens de paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLegalsDto'
+                }
+            ]
         },
         createdAt: {
             type: 'number',
+            description: 'Date de création, en secondes Unix.',
             example: 1617619200
         },
         updatedAt: {
             type: 'number',
+            description: 'Date de la dernière modification, en secondes Unix.',
             example: 1617619200
         },
         deliveryDate: {
             type: 'number',
+            description: 'Date de livraison, en secondes Unix.',
             example: 1619865600
         },
         optionalDateLabel: {
+            description: 'Libellé de la date de livraison : livraison, prestation ou les deux.',
+            example: 'delivery',
             nullable: true,
             allOf: [
                 {
@@ -5761,6 +5917,7 @@ export const ReadAdvanceDtoSchema = {
             ]
         },
         compatibilityVersion: {
+            description: 'Version du format du document, gérée par Abby.',
             example: 'V2',
             allOf: [
                 {
@@ -5770,24 +5927,28 @@ export const ReadAdvanceDtoSchema = {
         },
         isDeletable: {
             type: 'boolean',
+            description: '`true` si le document peut être supprimé.',
             example: false
         },
         displayDeliveryAddress: {
             type: 'boolean',
+            description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.',
             example: true
         },
         finalizedAt: {
             type: 'number',
+            description: 'Date de finalisation, en secondes Unix.',
             example: 1617619200
         },
         lastSendByEmailAt: {
             type: 'number',
+            description: 'Date du dernier envoi par e-mail, en secondes Unix.',
             example: 1617446400
         },
         themeId: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000',
-            description: 'ID of the theme applied to this document when set'
+            description: 'Identifiant du thème appliqué au document.',
+            example: '123e4567-e89b-12d3-a456-426614174000'
         },
         paymentDelay: {
             example: 'at_reception',
@@ -6091,18 +6252,21 @@ export const ReadAssetDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            description: 'Identifiant du document.',
+            example: '66e7fb6afcc1f7272c627fcd'
         },
         number: {
             type: 'string',
-            example: 'INV-2023-001'
+            description: 'Numéro du document, attribué à la finalisation.',
+            example: 'F-2026-001'
         },
         title: {
             type: 'string',
-            example: 'Invoice Title',
-            description: 'Title of the billing document'
+            description: 'Titre du document.',
+            example: 'Création du site internet'
         },
         type: {
+            description: 'Type du document.',
             example: 'invoice',
             allOf: [
                 {
@@ -6111,6 +6275,7 @@ export const ReadAssetDtoSchema = {
             ]
         },
         state: {
+            description: 'État du document.',
             example: 'paid',
             allOf: [
                 {
@@ -6119,9 +6284,15 @@ export const ReadAssetDtoSchema = {
             ]
         },
         customer: {
-            $ref: '#/components/schemas/ReadBillingCustomerDto'
+            description: 'Client du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingCustomerDto'
+                }
+            ]
         },
         locale: {
+            description: 'Langue du document.',
             example: 'fr',
             allOf: [
                 {
@@ -6131,37 +6302,50 @@ export const ReadAssetDtoSchema = {
         },
         emittedAt: {
             type: 'number',
+            description: 'Date d’émission, en secondes Unix.',
             example: 1617187200
         },
         archivedAt: {
             type: 'number',
+            description: 'Date d’archivage, en secondes Unix.',
             example: 1617360000
         },
         offeredUsageConsumedAt: {
             type: 'string',
+            description: 'Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.',
             nullable: true,
-            example: '2026-12-02T10:00:00.000Z',
-            description: 'When this document took an offered send by email; null when it took none.'
+            example: '2026-12-02T10:00:00.000Z'
         },
         opportunity: {
-            $ref: '#/components/schemas/OpportunityDto'
+            description: 'Opportunité commerciale liée au document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OpportunityDto'
+                }
+            ]
         },
         locked: {
             type: 'boolean',
+            description: 'Champ réservé, non renvoyé aujourd’hui.',
             example: false
         },
         finalizable: {
             type: 'boolean',
+            description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.',
             example: true
         },
         test: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si le document a été créé en mode test.',
+            example: false
         },
         isEditable: {
             type: 'boolean',
+            description: '`true` si le document peut être modifié.',
             example: true
         },
         currencyCode: {
+            description: 'Code de la devise du document.',
             example: 'EUR',
             allOf: [
                 {
@@ -6170,52 +6354,81 @@ export const ReadAssetDtoSchema = {
             ]
         },
         currency: {
-            $ref: '#/components/schemas/ReadCurrencyDto'
+            description: 'Devise du document et son taux de conversion.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadCurrencyDto'
+                }
+            ]
         },
         lastDownloadAt: {
             type: 'number',
+            description: 'Date du dernier téléchargement du PDF, en secondes Unix.',
             example: 1617619200
         },
         attachments: {
+            description: 'Fichiers joints au document.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadFileDto'
             }
         },
         finalizeRequirements: {
+            description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/FinalizeRequirementDto'
             }
         },
         warnings: {
+            description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/BillingWarningDto'
             }
         },
         emitter: {
-            $ref: '#/components/schemas/ReadBillingEmitterDto'
+            description: 'Entreprise qui émet le document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingEmitterDto'
+                }
+            ]
         },
         bankInformation: {
-            $ref: '#/components/schemas/ReadBankInformationDto'
+            description: 'Coordonnées bancaires pour le paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBankInformationDto'
+                }
+            ]
         },
         billingLegals: {
-            $ref: '#/components/schemas/BillingLegalsDto'
+            description: 'Notes, mentions légales, conditions de vente et moyens de paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLegalsDto'
+                }
+            ]
         },
         createdAt: {
             type: 'number',
+            description: 'Date de création, en secondes Unix.',
             example: 1617619200
         },
         updatedAt: {
             type: 'number',
+            description: 'Date de la dernière modification, en secondes Unix.',
             example: 1617619200
         },
         deliveryDate: {
             type: 'number',
+            description: 'Date de livraison, en secondes Unix.',
             example: 1619865600
         },
         optionalDateLabel: {
+            description: 'Libellé de la date de livraison : livraison, prestation ou les deux.',
+            example: 'delivery',
             nullable: true,
             allOf: [
                 {
@@ -6224,6 +6437,7 @@ export const ReadAssetDtoSchema = {
             ]
         },
         compatibilityVersion: {
+            description: 'Version du format du document, gérée par Abby.',
             example: 'V2',
             allOf: [
                 {
@@ -6233,24 +6447,28 @@ export const ReadAssetDtoSchema = {
         },
         isDeletable: {
             type: 'boolean',
+            description: '`true` si le document peut être supprimé.',
             example: false
         },
         displayDeliveryAddress: {
             type: 'boolean',
+            description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.',
             example: true
         },
         finalizedAt: {
             type: 'number',
+            description: 'Date de finalisation, en secondes Unix.',
             example: 1617619200
         },
         lastSendByEmailAt: {
             type: 'number',
+            description: 'Date du dernier envoi par e-mail, en secondes Unix.',
             example: 1617619200
         },
         themeId: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000',
-            description: 'ID of the theme applied to this document when set'
+            description: 'Identifiant du thème appliqué au document.',
+            example: '123e4567-e89b-12d3-a456-426614174000'
         },
         lines: {
             type: 'array',
@@ -6394,15 +6612,18 @@ export const ReadBankInformationDtoSchema = {
     properties: {
         bic: {
             type: 'string',
-            example: '12345678901234567890'
+            description: 'Code BIC de la banque.',
+            example: 'BNPAFRPPXXX'
         },
         iban: {
             type: 'string',
-            example: '12345678901234567890'
+            description: 'IBAN du compte bancaire.',
+            example: 'FR7630006000011234567890189'
         },
         holder: {
             type: 'string',
-            example: 'John Doe'
+            description: 'Libellé bancaire, le plus souvent le nom de la banque.',
+            example: 'BNP Paribas'
         }
     },
     required: [
@@ -6708,17 +6929,17 @@ export const ReadBillingCustomerDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000',
-            description: 'Unique identifier of the customer'
+            description: 'Identifiant du client.',
+            example: '123e4567-e89b-12d3-a456-426614174000'
         },
         legacyId: {
             type: 'string',
-            example: '123e4567',
-            description: 'Legacy identifier of the customer'
+            description: 'Ancien identifiant du client.',
+            example: '66e7fb6afcc1f7272c627fcd'
         },
         currency: {
+            description: 'Code de la devise.',
             example: 'EUR',
-            description: 'Preferred currency of the customer',
             allOf: [
                 {
                     $ref: '#/components/schemas/CurrencyCode'
@@ -6727,31 +6948,31 @@ export const ReadBillingCustomerDtoSchema = {
         },
         firstname: {
             type: 'string',
-            example: 'John',
-            description: 'First name of the customer'
+            description: 'Prénom du client.',
+            example: 'John'
         },
         lastname: {
             type: 'string',
-            example: 'Doe',
-            description: 'Last name of the customer'
+            description: 'Nom de famille du client.',
+            example: 'Doe'
         },
         phoneNumber: {
             type: 'string',
-            example: '+33 6 12 34 56 78',
-            description: 'Phone number of the customer'
+            description: 'Numéro de téléphone du client.',
+            example: '+33 6 12 34 56 78'
         },
         emails: {
+            description: 'Adresses e-mail du client.',
             example: [
                 'john.doe@example.com'
             ],
-            description: 'Email addresses of the customer',
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         billingAddress: {
-            description: 'Billing address of the customer',
+            description: 'Adresse de facturation du client.',
             allOf: [
                 {
                     $ref: '#/components/schemas/AddressDto'
@@ -6759,7 +6980,7 @@ export const ReadBillingCustomerDtoSchema = {
             ]
         },
         deliveryAddress: {
-            description: 'Delivery address of the customer',
+            description: 'Adresse de livraison du client.',
             allOf: [
                 {
                     $ref: '#/components/schemas/AddressDto'
@@ -6768,51 +6989,51 @@ export const ReadBillingCustomerDtoSchema = {
         },
         deliveryAddressIsSame: {
             type: 'boolean',
-            example: true,
-            description: 'Tell if delivery and billing address are deep equal or not'
+            description: '`true` si l’adresse de livraison est identique à l’adresse de facturation.',
+            example: true
         },
         language: {
             type: 'string',
-            example: 'fr',
-            description: 'Preferred language of the customer'
+            description: 'Code de la langue préférée du client.',
+            example: 'fr'
         },
         name: {
             type: 'string',
-            example: 'John Doe',
-            description: 'Full name of the customer'
+            description: 'Raison sociale du client, quand c’est une entreprise.',
+            example: 'Doe Conseil'
         },
         commercialName: {
             type: 'string',
-            example: 'Doe Enterprises',
-            description: 'Commercial name of the customer'
+            description: 'Nom commercial du client.',
+            example: 'Studio Doe'
         },
         siren: {
             type: 'string',
-            example: '123 456 789',
-            description: 'SIREN number of the customer'
+            description: 'Numéro SIREN du client : les neuf premiers chiffres du SIRET.',
+            example: '732829320'
         },
         siret: {
             type: 'string',
-            example: '123 456 789 00012',
-            description: 'SIRET number of the customer'
+            description: 'Numéro SIRET du client.',
+            example: '73282932000074'
         },
         nafCode: {
             type: 'string',
-            example: '62.02A',
-            description: 'NAF code of the customer'
+            description: 'Code NAF du client.',
+            example: '6202A'
         },
         vatNumber: {
             type: 'string',
-            example: 'FR12345678900',
-            description: 'VAT number of the customer'
+            description: 'Numéro de TVA intracommunautaire du client.',
+            example: 'FR44732829320'
         },
         token: {
             type: 'string',
-            example: '863aadf3-3cbe-4ba6-ad01-5c3edb05a669',
-            description: 'Token associated with the customer'
+            description: 'Jeton d’accès à l’espace client.',
+            example: '863aadf3-3cbe-4ba6-ad01-5c3edb05a669'
         },
         parent: {
-            description: 'Parent customer information',
+            description: 'Organisation à laquelle le client est rattaché.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ReadBillingCustomerDto'
@@ -6821,23 +7042,23 @@ export const ReadBillingCustomerDtoSchema = {
         },
         contactId: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174001',
-            description: 'Contact identifier associated with the customer'
+            description: 'Identifiant du contact lié au client.',
+            example: '123e4567-e89b-12d3-a456-426614174001'
         },
         organizationId: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174002',
-            description: 'Organization identifier associated with the customer'
+            description: 'Identifiant de l’organisation liée au client.',
+            example: '123e4567-e89b-12d3-a456-426614174002'
         },
         isDefault: {
             type: 'boolean',
-            example: true,
-            description: 'Indicates if this is the default customer'
+            description: '`true` si le client est le contact par défaut de son organisation.',
+            example: true
         },
         test: {
             type: 'boolean',
-            example: false,
-            description: 'Indicates if this is a test customer'
+            description: '`true` si le client est un client de démonstration.',
+            example: false
         }
     },
     required: [
@@ -6855,29 +7076,36 @@ export const ReadBillingDetailsLineDtoSchema = {
     properties: {
         generatedId: {
             type: 'string',
+            description: 'Identifiant temporaire de la ligne, amené à disparaître. Utilisez `id`.',
             example: '123e4567-e89b-12d3-a456-426614174000'
         },
         id: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            description: 'Identifiant de la ligne.',
+            example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b'
         },
         unitPrice: {
             type: 'number',
-            example: 50
+            description: 'Prix unitaire, en centimes. TTC si `isTaxIncluded` vaut `true`, HT sinon.',
+            example: 5000
         },
         unitPriceHT: {
             type: 'number',
-            example: 50
+            description: 'Prix unitaire HT, en centimes.',
+            example: 5000
         },
         productId: {
             type: 'string',
+            description: 'Identifiant du produit lié à la ligne.',
             example: '123e4567-e89b-12d3-a456-426614174000'
         },
         quantity: {
             type: 'number',
+            description: 'Quantité de la ligne, dans l’unité `quantityUnit`.',
             example: 2
         },
         quantityUnit: {
+            description: 'Unité de mesure.',
             example: 'hour',
             allOf: [
                 {
@@ -6887,20 +7115,26 @@ export const ReadBillingDetailsLineDtoSchema = {
         },
         designation: {
             type: 'string',
-            example: 'Consulting Services'
+            description: 'Nom du produit ou du service.',
+            example: 'Prestation de conseil'
         },
         reference: {
             type: 'string',
+            description: 'Référence du produit ou du service.',
             example: 'CONS-001'
         },
         description: {
             type: 'string',
-            example: 'Detailed description of the service'
+            description: 'Description du produit ou du service, en texte ou en HTML.',
+            example: 'Audit du site et recommandations'
         },
         isDeliveryOfGoods: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si la ligne est marquée comme une livraison de biens.',
+            example: false
         },
         type: {
+            description: 'Nature de l’opération : vente de biens, prestation ou débours.',
             example: 'commercial_or_craft_services',
             allOf: [
                 {
@@ -6909,6 +7143,7 @@ export const ReadBillingDetailsLineDtoSchema = {
             ]
         },
         vatCode: {
+            description: 'Code du taux de TVA : `FR_2000` pour 20 %.',
             example: 'FR_2000',
             allOf: [
                 {
@@ -6917,6 +7152,7 @@ export const ReadBillingDetailsLineDtoSchema = {
             ]
         },
         personalServiceActivity: {
+            description: 'Activité de services à la personne.',
             example: 'BRICOLAGE',
             allOf: [
                 {
@@ -6926,43 +7162,58 @@ export const ReadBillingDetailsLineDtoSchema = {
         },
         priceWithoutTaxBeforeDiscount: {
             type: 'number',
-            example: 100
+            description: 'Montant HT de la ligne avant la remise de ligne, en centimes.',
+            example: 10000
         },
         discountAmount: {
             type: 'number',
+            description: 'Montant HT de la remise de ligne, en centimes.',
             example: 1000
         },
         discount: {
-            $ref: '#/components/schemas/DiscountLineDto'
+            description: 'Remise de la ligne, en pourcentage ou en montant fixe.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DiscountLineDto'
+                }
+            ]
         },
         priceWithoutTaxAfterDiscount: {
             type: 'number',
-            example: 90
+            description: 'Montant HT de la ligne après la remise de ligne, en centimes.',
+            example: 9000
         },
         vatAmount: {
             type: 'number',
-            example: 18
+            description: 'Montant de la TVA de la ligne, en centimes.',
+            example: 1800
         },
         priceTotalTax: {
             type: 'number',
-            example: 108
+            description: 'Montant TTC de la ligne après la remise de ligne, en centimes.',
+            example: 10800
         },
         convertedAmounts: {
-            $ref: '#/components/schemas/ConvertedAmountsLineDto'
+            description: 'Montants de la ligne convertis dans la devise du dernier calcul des lignes. Ce champ est facultatif.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ConvertedAmountsLineDto'
+                }
+            ]
         },
         isTaxIncluded: {
             type: 'boolean',
-            example: false,
-            description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT)'
+            description: '`true` si `unitPrice` est TTC, `false` s’il est HT.',
+            example: false
         },
         sectionId: {
             type: 'string',
-            example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21',
-            description: 'Id de la section de la ligne, absent si la ligne est hors section'
+            description: 'Identifiant de la section de la ligne. Absent si la ligne est hors section.',
+            example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21'
         },
         image: {
+            description: 'Image de la ligne. `null` si la ligne n’a pas d’image.',
             nullable: true,
-            description: 'Image of the line, null without image',
             type: 'object',
             allOf: [
                 {
@@ -6972,8 +7223,8 @@ export const ReadBillingDetailsLineDtoSchema = {
         },
         showImage: {
             type: 'boolean',
-            example: true,
-            description: 'Whether the image is shown on the document. True by default; only meaningful with an image'
+            description: '`true` si l’affichage de l’image est activé. Vaut aussi `true` quand la ligne n’a pas d’image.',
+            example: true
         }
     },
     required: [
@@ -7015,43 +7266,53 @@ export const ReadBillingEmitterDtoSchema = {
     properties: {
         name: {
             type: 'string',
-            example: 'John Doe Enterprise'
+            description: 'Nom de l’entreprise.',
+            example: 'Doe Conseil'
         },
         fullName: {
             type: 'string',
+            description: 'Nom complet du propriétaire du compte.',
             example: 'John Doe'
         },
         email: {
             type: 'string',
+            description: 'Adresse e-mail de facturation de l’entreprise, à défaut celle du propriétaire du compte.',
             example: 'john.doe@example.com'
         },
         phone: {
             type: 'string',
+            description: 'Numéro de téléphone de facturation de l’entreprise, à défaut celui du propriétaire du compte.',
             example: '+33 6 12 34 56 78'
         },
         commercialName: {
             type: 'string',
-            example: 'Le magasin de John Doe'
+            description: 'Nom commercial de l’entreprise.',
+            example: 'Studio Doe'
         },
         siret: {
             type: 'string',
-            example: '12345678901234567890'
+            description: 'Numéro SIRET de l’entreprise.',
+            example: '73282932000074'
         },
         vatNumber: {
             type: 'string',
-            example: 'FR12345678901234'
+            description: 'Numéro de TVA intracommunautaire de l’entreprise.',
+            example: 'FR44732829320'
         },
         rcsNumber: {
             type: 'string',
-            example: 'RCS Paris 552 100 554',
+            description: 'Inscription de l’entreprise au registre du commerce et des sociétés (RCS).',
+            example: 'RCS Paris 732 829 320',
             nullable: true
         },
         rsacNumber: {
             type: 'string',
-            example: 'RSAC Paris 552 100 554',
+            description: 'Inscription de l’entreprise au registre spécial des agents commerciaux (RSAC).',
+            example: 'RSAC Paris 732 829 320',
             nullable: true
         },
         legalStatus: {
+            description: 'Forme juridique.',
             example: 'ei',
             allOf: [
                 {
@@ -7061,10 +7322,12 @@ export const ReadBillingEmitterDtoSchema = {
         },
         sapAgreementNumber: {
             type: 'string',
-            example: 'SAP123456789'
+            description: 'Numéro de services à la personne (SAP) de l’entreprise.',
+            example: 'SAP732829320'
         },
         hasVat: {
             type: 'boolean',
+            description: '`true` si l’entreprise facture la TVA.',
             example: true
         }
     }
@@ -7075,13 +7338,14 @@ export const ReadBillingLineImageDtoSchema = {
     properties: {
         fileId: {
             type: 'string',
-            example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b',
-            description: 'File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm'
+            description: 'Identifiant du fichier de l’image.',
+            example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b'
         },
         thumbnailUrl: {
             type: 'string',
+            description: 'URL de la miniature de l’image. `null` si aucune miniature n’est disponible.',
             nullable: true,
-            description: 'The line only stores the original file, which is not linked to its thumbnail: always null for now. Read the file with GET /file/info/{fileId}.'
+            example: 'https://files.example.com/0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a50/0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5c-article-image.jpg?Expires=2082672000&Signature=exemple&Key-Pair-Id=EXEMPLE'
         }
     },
     required: [
@@ -7133,7 +7397,8 @@ export const ReadBillingSectionConvertedAmountsDtoSchema = {
     properties: {
         subtotalAmountWithoutTax: {
             type: 'number',
-            example: 10845
+            description: 'Somme HT des lignes de la section, en centimes, dans la devise du document.',
+            example: 12000
         }
     },
     required: [
@@ -7146,25 +7411,28 @@ export const ReadBillingSectionDtoSchema = {
     properties: {
         id: {
             type: 'string',
+            description: 'Identifiant de la section.',
             example: '3f6c1f0e-8a4b-4c55-9d7e-2b1a0c9e7f21'
         },
         title: {
             type: 'string',
+            description: 'Titre de la section.',
             example: 'Gros œuvre',
             maxLength: 120
         },
         description: {
             type: 'string',
+            description: 'Description de la section.',
             example: 'Travaux de maçonnerie',
             nullable: true
         },
         subtotalAmountWithoutTax: {
             type: 'number',
-            example: 10000,
-            description: 'Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.'
+            description: 'Somme HT des lignes de la section, en centimes. Elle tient compte des remises de ligne, pas de la remise globale.',
+            example: 10000
         },
         convertedAmounts: {
-            description: 'Sous-total converti une fois dans la devise du document, comme les totaux. Présent hors EUR.',
+            description: 'Sous-total de la section dans la devise du document. Absent quand la devise est l’euro.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ReadBillingSectionConvertedAmountsDto'
@@ -7253,22 +7521,22 @@ export const ReadBillingStatisticsDtoSchema = {
         },
         amountOverdueWithoutTax: {
             type: 'number',
-            description: 'Total amount without tax for overdue billings (in cents)',
+            description: 'Total amount without tax for overdue billings (in cents). A partial payment lowers it in the same proportion as the amount with tax',
             example: 100000
         },
         amountOverdueTotalTax: {
             type: 'number',
-            description: 'Total tax amount for overdue billings (in cents)',
+            description: 'Total amount with tax left to collect for overdue billings (in cents). Partial payments are deducted',
             example: 20000
         },
         amountWaitingWithoutTax: {
             type: 'number',
-            description: 'Total amount without tax for waiting billings (in cents)',
+            description: 'Total amount without tax for waiting billings (in cents). A partial payment lowers it in the same proportion as the amount with tax',
             example: 150000
         },
         amountWaitingTotalTax: {
             type: 'number',
-            description: 'Total tax amount for waiting billings (in cents)',
+            description: 'Total amount with tax left to collect for waiting billings (in cents). Partial payments are deducted',
             example: 30000
         },
         amountSignedWithoutTax: {
@@ -8464,7 +8732,8 @@ export const ReadCurrencyDtoSchema = {
     type: 'object',
     properties: {
         currencyCode: {
-            example: 'EUR',
+            description: 'Code de la devise.',
+            example: 'USD',
             allOf: [
                 {
                     $ref: '#/components/schemas/CurrencyCode'
@@ -8473,14 +8742,17 @@ export const ReadCurrencyDtoSchema = {
         },
         currencyDate: {
             type: 'number',
+            description: 'Date du taux de conversion, en secondes Unix.',
             example: 1617187200
         },
         currencyRate: {
             type: 'number',
+            description: 'Taux de conversion : nombre d’unités de la devise pour 1 euro.',
             example: 1.2
         },
         origin: {
-            example: 'ECB',
+            description: 'Origine du taux : `ECB` pour la Banque centrale européenne, `FIXED` pour une parité fixe avec l’euro. `USER` indique un taux personnalisé, ou un document enregistré dont l’origine du taux n’est pas conservée.',
+            example: 'USER',
             allOf: [
                 {
                     $ref: '#/components/schemas/CurrencyOrigin'
@@ -8969,18 +9241,21 @@ export const ReadEstimateDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            description: 'Identifiant du document.',
+            example: '66e7fb6afcc1f7272c627fcd'
         },
         number: {
             type: 'string',
-            example: 'INV-2023-001'
+            description: 'Numéro du document, attribué à la finalisation.',
+            example: 'F-2026-001'
         },
         title: {
             type: 'string',
-            example: 'Invoice Title',
-            description: 'Title of the billing document'
+            description: 'Titre du document.',
+            example: 'Création du site internet'
         },
         type: {
+            description: 'Type du document.',
             example: 'invoice',
             allOf: [
                 {
@@ -8989,6 +9264,7 @@ export const ReadEstimateDtoSchema = {
             ]
         },
         state: {
+            description: 'État du document.',
             example: 'paid',
             allOf: [
                 {
@@ -8997,9 +9273,15 @@ export const ReadEstimateDtoSchema = {
             ]
         },
         customer: {
-            $ref: '#/components/schemas/ReadBillingCustomerDto'
+            description: 'Client du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingCustomerDto'
+                }
+            ]
         },
         locale: {
+            description: 'Langue du document.',
             example: 'fr',
             allOf: [
                 {
@@ -9009,37 +9291,50 @@ export const ReadEstimateDtoSchema = {
         },
         emittedAt: {
             type: 'number',
+            description: 'Date d’émission, en secondes Unix.',
             example: 1617187200
         },
         archivedAt: {
             type: 'number',
+            description: 'Date d’archivage, en secondes Unix.',
             example: 1617360000
         },
         offeredUsageConsumedAt: {
             type: 'string',
+            description: 'Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.',
             nullable: true,
-            example: '2026-12-02T10:00:00.000Z',
-            description: 'When this document took an offered send by email; null when it took none.'
+            example: '2026-12-02T10:00:00.000Z'
         },
         opportunity: {
-            $ref: '#/components/schemas/OpportunityDto'
+            description: 'Opportunité commerciale liée au document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OpportunityDto'
+                }
+            ]
         },
         locked: {
             type: 'boolean',
+            description: 'Champ réservé, non renvoyé aujourd’hui.',
             example: false
         },
         finalizable: {
             type: 'boolean',
+            description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.',
             example: true
         },
         test: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si le document a été créé en mode test.',
+            example: false
         },
         isEditable: {
             type: 'boolean',
+            description: '`true` si le document peut être modifié.',
             example: true
         },
         currencyCode: {
+            description: 'Code de la devise du document.',
             example: 'EUR',
             allOf: [
                 {
@@ -9048,52 +9343,81 @@ export const ReadEstimateDtoSchema = {
             ]
         },
         currency: {
-            $ref: '#/components/schemas/ReadCurrencyDto'
+            description: 'Devise du document et son taux de conversion.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadCurrencyDto'
+                }
+            ]
         },
         lastDownloadAt: {
             type: 'number',
+            description: 'Date du dernier téléchargement du PDF, en secondes Unix.',
             example: 1617619200
         },
         attachments: {
+            description: 'Fichiers joints au document.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadFileDto'
             }
         },
         finalizeRequirements: {
+            description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/FinalizeRequirementDto'
             }
         },
         warnings: {
+            description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/BillingWarningDto'
             }
         },
         emitter: {
-            $ref: '#/components/schemas/ReadBillingEmitterDto'
+            description: 'Entreprise qui émet le document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingEmitterDto'
+                }
+            ]
         },
         bankInformation: {
-            $ref: '#/components/schemas/ReadBankInformationDto'
+            description: 'Coordonnées bancaires pour le paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBankInformationDto'
+                }
+            ]
         },
         billingLegals: {
-            $ref: '#/components/schemas/BillingLegalsDto'
+            description: 'Notes, mentions légales, conditions de vente et moyens de paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLegalsDto'
+                }
+            ]
         },
         createdAt: {
             type: 'number',
+            description: 'Date de création, en secondes Unix.',
             example: 1617619200
         },
         updatedAt: {
             type: 'number',
+            description: 'Date de la dernière modification, en secondes Unix.',
             example: 1617619200
         },
         deliveryDate: {
             type: 'number',
+            description: 'Date de livraison, en secondes Unix.',
             example: 1617619200
         },
         optionalDateLabel: {
+            description: 'Libellé de la date de livraison : livraison, prestation ou les deux.',
+            example: 'delivery',
             nullable: true,
             allOf: [
                 {
@@ -9102,6 +9426,7 @@ export const ReadEstimateDtoSchema = {
             ]
         },
         compatibilityVersion: {
+            description: 'Version du format du document, gérée par Abby.',
             example: 'V2',
             allOf: [
                 {
@@ -9111,24 +9436,28 @@ export const ReadEstimateDtoSchema = {
         },
         isDeletable: {
             type: 'boolean',
+            description: '`true` si le document peut être supprimé.',
             example: true
         },
         displayDeliveryAddress: {
             type: 'boolean',
+            description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.',
             example: true
         },
         finalizedAt: {
             type: 'number',
+            description: 'Date de finalisation, en secondes Unix.',
             example: 1617619200
         },
         lastSendByEmailAt: {
             type: 'number',
+            description: 'Date du dernier envoi par e-mail, en secondes Unix.',
             example: 1617446400
         },
         themeId: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000',
-            description: 'ID of the theme applied to this document when set'
+            description: 'Identifiant du thème appliqué au document.',
+            example: '123e4567-e89b-12d3-a456-426614174000'
         },
         paymentDelay: {
             example: 'at_reception',
@@ -9263,28 +9592,44 @@ export const ReadFileDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du fichier.',
+            example: '123e4567-e89b-12d3-a456-426614174000'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom du fichier.',
+            example: 'cahier-des-charges'
         },
         extension: {
-            type: 'string'
+            type: 'string',
+            description: 'Extension du fichier.',
+            example: 'pdf'
         },
         mimeType: {
-            type: 'string'
+            type: 'string',
+            description: 'Type MIME du fichier.',
+            example: 'application/pdf'
         },
         url: {
-            type: 'string'
+            type: 'string',
+            description: 'URL complète du fichier.',
+            example: 'https://files.example.com/0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a50/123e4567-e89b-12d3-a456-426614174000.pdf?Expires=2082672000&Signature=exemple&Key-Pair-Id=EXEMPLE'
         },
         relativeUrl: {
-            type: 'string'
+            type: 'string',
+            description: 'URL relative du fichier, sans nom de domaine.',
+            example: '/file/0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a50/123e4567-e89b-12d3-a456-426614174000.pdf?Expires=2082672000&Signature=exemple&Key-Pair-Id=EXEMPLE'
         },
         isCertified: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si le fichier porte un cachet électronique. Sur une pièce jointe de document, `false` ne prouve pas l’absence de cachet.',
+            example: false
         },
         isCertifiable: {
-            type: 'boolean'
+            type: 'boolean',
+            description: 'Indicateur qui dépend de la date de création du fichier. Il ne garantit pas que le fichier peut recevoir un cachet électronique, ni le contraire.',
+            example: false
         }
     },
     required: [
@@ -9612,18 +9957,21 @@ export const ReadInvoiceDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            description: 'Identifiant du document.',
+            example: '66e7fb6afcc1f7272c627fcd'
         },
         number: {
             type: 'string',
-            example: 'INV-2023-001'
+            description: 'Numéro du document, attribué à la finalisation.',
+            example: 'F-2026-001'
         },
         title: {
             type: 'string',
-            example: 'Invoice Title',
-            description: 'Title of the billing document'
+            description: 'Titre du document.',
+            example: 'Création du site internet'
         },
         type: {
+            description: 'Type du document.',
             example: 'invoice',
             allOf: [
                 {
@@ -9632,6 +9980,7 @@ export const ReadInvoiceDtoSchema = {
             ]
         },
         state: {
+            description: 'État du document.',
             example: 'paid',
             allOf: [
                 {
@@ -9640,9 +9989,15 @@ export const ReadInvoiceDtoSchema = {
             ]
         },
         customer: {
-            $ref: '#/components/schemas/ReadBillingCustomerDto'
+            description: 'Client du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingCustomerDto'
+                }
+            ]
         },
         locale: {
+            description: 'Langue du document.',
             example: 'fr',
             allOf: [
                 {
@@ -9652,37 +10007,50 @@ export const ReadInvoiceDtoSchema = {
         },
         emittedAt: {
             type: 'number',
+            description: 'Date d’émission, en secondes Unix.',
             example: 1617187200
         },
         archivedAt: {
             type: 'number',
+            description: 'Date d’archivage, en secondes Unix.',
             example: 1617360000
         },
         offeredUsageConsumedAt: {
             type: 'string',
+            description: 'Date à laquelle ce document a utilisé un envoi par e-mail offert, au format ISO 8601. `null` s’il n’en a pas utilisé.',
             nullable: true,
-            example: '2026-12-02T10:00:00.000Z',
-            description: 'When this document took an offered send by email; null when it took none.'
+            example: '2026-12-02T10:00:00.000Z'
         },
         opportunity: {
-            $ref: '#/components/schemas/OpportunityDto'
+            description: 'Opportunité commerciale liée au document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/OpportunityDto'
+                }
+            ]
         },
         locked: {
             type: 'boolean',
+            description: 'Champ réservé, non renvoyé aujourd’hui.',
             example: false
         },
         finalizable: {
             type: 'boolean',
+            description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.',
             example: true
         },
         test: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` si le document a été créé en mode test.',
+            example: false
         },
         isEditable: {
             type: 'boolean',
+            description: '`true` si le document peut être modifié.',
             example: true
         },
         currencyCode: {
+            description: 'Code de la devise du document.',
             example: 'EUR',
             allOf: [
                 {
@@ -9691,52 +10059,81 @@ export const ReadInvoiceDtoSchema = {
             ]
         },
         currency: {
-            $ref: '#/components/schemas/ReadCurrencyDto'
+            description: 'Devise du document et son taux de conversion.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadCurrencyDto'
+                }
+            ]
         },
         lastDownloadAt: {
             type: 'number',
+            description: 'Date du dernier téléchargement du PDF, en secondes Unix.',
             example: 1617619200
         },
         attachments: {
+            description: 'Fichiers joints au document.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadFileDto'
             }
         },
         finalizeRequirements: {
+            description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/FinalizeRequirementDto'
             }
         },
         warnings: {
+            description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/BillingWarningDto'
             }
         },
         emitter: {
-            $ref: '#/components/schemas/ReadBillingEmitterDto'
+            description: 'Entreprise qui émet le document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBillingEmitterDto'
+                }
+            ]
         },
         bankInformation: {
-            $ref: '#/components/schemas/ReadBankInformationDto'
+            description: 'Coordonnées bancaires pour le paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadBankInformationDto'
+                }
+            ]
         },
         billingLegals: {
-            $ref: '#/components/schemas/BillingLegalsDto'
+            description: 'Notes, mentions légales, conditions de vente et moyens de paiement du document.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLegalsDto'
+                }
+            ]
         },
         createdAt: {
             type: 'number',
+            description: 'Date de création, en secondes Unix.',
             example: 1617619200
         },
         updatedAt: {
             type: 'number',
+            description: 'Date de la dernière modification, en secondes Unix.',
             example: 1617619200
         },
         deliveryDate: {
             type: 'number',
+            description: 'Date de livraison, en secondes Unix.',
             example: 1619865600
         },
         optionalDateLabel: {
+            description: 'Libellé de la date de livraison : livraison, prestation ou les deux.',
+            example: 'delivery',
             nullable: true,
             allOf: [
                 {
@@ -9745,6 +10142,7 @@ export const ReadInvoiceDtoSchema = {
             ]
         },
         compatibilityVersion: {
+            description: 'Version du format du document, gérée par Abby.',
             example: 'V2',
             allOf: [
                 {
@@ -9754,26 +10152,31 @@ export const ReadInvoiceDtoSchema = {
         },
         isDeletable: {
             type: 'boolean',
+            description: '`true` si le document peut être supprimé.',
             example: false
         },
         displayDeliveryAddress: {
             type: 'boolean',
+            description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.',
             example: true
         },
         finalizedAt: {
             type: 'number',
+            description: 'Date de finalisation, en secondes Unix.',
             example: 1617619200
         },
         lastSendByEmailAt: {
             type: 'number',
+            description: 'Date du dernier envoi par e-mail, en secondes Unix.',
             example: 1617446400
         },
         themeId: {
             type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000',
-            description: 'ID of the theme applied to this document when set'
+            description: 'Identifiant du thème appliqué au document.',
+            example: '123e4567-e89b-12d3-a456-426614174000'
         },
         paymentDelay: {
+            description: 'Délai de paiement compté depuis la date d’émission. `other` indique une date d’échéance libre.',
             example: 'at_reception',
             allOf: [
                 {
@@ -9783,29 +10186,36 @@ export const ReadInvoiceDtoSchema = {
         },
         dueAt: {
             type: 'number',
+            description: 'Date d’échéance, en secondes Unix.',
             example: 1619865600
         },
         paidAt: {
             type: 'number',
+            description: 'Date de paiement de la facture, en secondes Unix.',
             example: 1617273600
         },
         lastReminderSentAt: {
             type: 'number',
+            description: 'Date de la dernière relance envoyée, en secondes Unix.',
             example: 1617532800
         },
         isReminderActivated: {
             type: 'boolean',
+            description: '`true` si les relances sont actives.',
             example: true
         },
         isOnlinePaymentActivated: {
             type: 'boolean',
+            description: '`true` si le paiement en ligne est activé pour cette facture.',
             example: true
         },
         isFinalInvoice: {
             type: 'boolean',
+            description: '`true` si la facture vient d’un devis ou d’un bon de commande qui a au moins un acompte.',
             example: true
         },
         lines: {
+            description: 'Lignes de la facture.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadBillingDetailsLineDto'
@@ -9819,21 +10229,47 @@ export const ReadInvoiceDtoSchema = {
             }
         },
         total: {
-            $ref: '#/components/schemas/ReadInvoiceTotalDto'
+            description: 'Totaux de la facture, en centimes d’euro.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadInvoiceTotalDto'
+                }
+            ]
         },
         reminder: {
-            $ref: '#/components/schemas/ReminderDto'
+            description: 'Réglages des relances de la facture.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReminderDto'
+                }
+            ]
         },
         discount: {
-            $ref: '#/components/schemas/GlobalDiscountDto'
+            description: 'Remise globale de la facture.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/GlobalDiscountDto'
+                }
+            ]
         },
         latePenalty: {
-            $ref: '#/components/schemas/LatePenaltyDto'
+            description: 'Pénalités de retard affichées sur la facture.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/LatePenaltyDto'
+                }
+            ]
         },
         lumpSumCompensation: {
-            $ref: '#/components/schemas/BillingLumpSumCompensationDto'
+            description: 'Indemnité forfaitaire pour frais de recouvrement.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLumpSumCompensationDto'
+                }
+            ]
         },
         discountAdvancePayment: {
+            description: 'Escompte pour paiement anticipé.',
             nullable: true,
             type: 'object',
             allOf: [
@@ -9843,9 +10279,15 @@ export const ReadInvoiceDtoSchema = {
             ]
         },
         displaySettings: {
-            $ref: '#/components/schemas/DisplayBillingSettingsDto'
+            description: 'Réglages d’affichage de la facture.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DisplayBillingSettingsDto'
+                }
+            ]
         },
         paymentRequest: {
+            description: 'Demande de paiement URSSAF de la facture, pour l’avance immédiate de crédit d’impôt.',
             nullable: true,
             type: 'object',
             allOf: [
@@ -9855,37 +10297,54 @@ export const ReadInvoiceDtoSchema = {
             ]
         },
         parent: {
-            $ref: '#/components/schemas/ReadEstimateDto'
+            description: 'Devis ou bon de commande dont la facture est issue.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadEstimateDto'
+                }
+            ]
         },
         advanceNumbers: {
-            description: 'Numbers of the advances associated with this invoice',
+            description: 'Numéros des acomptes déduits de cette facture.',
+            example: [
+                'AC-2026-001'
+            ],
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         frequency: {
-            $ref: '#/components/schemas/FrequencyDto'
+            description: 'Récurrence associée à la facture.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/FrequencyDto'
+                }
+            ]
         },
         hasAssociatedTransaction: {
             type: 'boolean',
-            example: false,
-            description: 'Indicates if the customer has an associated transaction'
+            description: '`true` si une transaction est associée à la facture. Renseigné seulement dans les listes de documents : vaut `false` ici.',
+            example: false
         },
         numberingBlocked: {
             type: 'boolean',
-            description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+            description: 'Présent et `true` quand un problème de numérotation a empêché la finalisation automatique d’une facture récurrente. La facture reste en brouillon.',
+            example: true
         },
         includeDiscountDisbursement: {
             type: 'boolean',
+            description: '`true` si la remise globale s’applique aussi aux débours.',
             example: true
         },
         expiredAt: {
             type: 'number',
+            description: 'Date d’expiration, en secondes Unix. Ce champ n’est pas renvoyé pour une facture.',
             example: 1617619200
         },
         canceledAt: {
             type: 'number',
+            description: 'Date d’annulation de la facture, en secondes Unix.',
             example: 1617619200
         }
     },
@@ -9929,33 +10388,41 @@ export const ReadInvoiceTotalDtoSchema = {
     properties: {
         amountWithoutTaxBeforeDiscount: {
             type: 'number',
-            example: 1100
+            description: 'Total HT avant la remise globale, en centimes.',
+            example: 100000
         },
         amountWithoutTaxAfterDiscount: {
             type: 'number',
-            example: 1000
+            description: 'Total HT après la remise globale, en centimes.',
+            example: 90000
         },
         amountWithTaxAfterDiscount: {
             type: 'number',
-            example: 1200
+            description: 'Total TTC après la remise globale, en centimes.',
+            example: 108000
         },
         remainingAmountWithoutTax: {
             type: 'number',
-            example: 500
+            description: 'Total HT après déduction des acomptes, en centimes.',
+            example: 60000
         },
         remainingAmountWithTax: {
             type: 'number',
-            example: 600
+            description: 'Total TTC après déduction des acomptes, en centimes.',
+            example: 72000
         },
         remainingReconciliateAmount: {
             type: 'number',
-            example: 600
+            description: 'Solde TTC du document à rapprocher d’un paiement, en centimes. Sur une facture en brouillon, il peut ne pas suivre les modifications des lignes.',
+            example: 72000
         },
         discountAmount: {
             type: 'number',
-            example: 100
+            description: 'Montant HT de la remise globale, en centimes.',
+            example: 10000
         },
         vatDetails: {
+            description: 'Montants de TVA par taux non nul, en centimes.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/VatDetailDto'
@@ -9963,10 +10430,16 @@ export const ReadInvoiceTotalDtoSchema = {
         },
         amountWithoutTaxBeforeDiscountWithoutDisbursement: {
             type: 'number',
-            example: 100
+            description: 'Somme HT des lignes hors débours, avant la remise globale, en centimes.',
+            example: 100000
         },
         convertedAmounts: {
-            $ref: '#/components/schemas/ReadInvoiceTotalWithoutConvertedAmountsDto'
+            description: 'Montants dans la devise du document, en centimes. Absents quand la devise est l’euro.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadInvoiceTotalWithoutConvertedAmountsDto'
+                }
+            ]
         }
     },
     required: [
@@ -9986,33 +10459,41 @@ export const ReadInvoiceTotalWithoutConvertedAmountsDtoSchema = {
     properties: {
         amountWithoutTaxBeforeDiscount: {
             type: 'number',
-            example: 1100
+            description: 'Total HT avant la remise globale, en centimes.',
+            example: 100000
         },
         amountWithoutTaxAfterDiscount: {
             type: 'number',
-            example: 1000
+            description: 'Total HT après la remise globale, en centimes.',
+            example: 90000
         },
         amountWithTaxAfterDiscount: {
             type: 'number',
-            example: 1200
+            description: 'Total TTC après la remise globale, en centimes.',
+            example: 108000
         },
         remainingAmountWithoutTax: {
             type: 'number',
-            example: 500
+            description: 'Total HT après déduction des acomptes, en centimes.',
+            example: 60000
         },
         remainingAmountWithTax: {
             type: 'number',
-            example: 600
+            description: 'Total TTC après déduction des acomptes, en centimes.',
+            example: 72000
         },
         remainingReconciliateAmount: {
             type: 'number',
-            example: 600
+            description: 'Solde TTC du document à rapprocher d’un paiement, en centimes. Sur une facture en brouillon, il peut ne pas suivre les modifications des lignes.',
+            example: 72000
         },
         discountAmount: {
             type: 'number',
-            example: 100
+            description: 'Montant HT de la remise globale, en centimes.',
+            example: 10000
         },
         vatDetails: {
+            description: 'Montants de TVA par taux non nul, en centimes.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/VatDetailDto'
@@ -10020,7 +10501,8 @@ export const ReadInvoiceTotalWithoutConvertedAmountsDtoSchema = {
         },
         amountWithoutTaxBeforeDiscountWithoutDisbursement: {
             type: 'number',
-            example: 100
+            description: 'Somme HT des lignes hors débours, avant la remise globale, en centimes.',
+            example: 100000
         }
     },
     required: [
@@ -10280,6 +10762,49 @@ export const ReadMeEInvoicingDtoSchema = {
         paArrivalConfirmationPending: {
             type: 'boolean',
             description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
+        },
+        paArrivalAgreementLive: {
+            type: 'boolean',
+            description: 'Vrai tant qu\'un accord d\'arrivée chez Abby est en cours : encore valable (48 h), pris par les ops, ou dont le transfert est lancé ou fait (D-15663). Faux sans accord, accord expiré ou transfert échoué. Absent si la lecture est indisponible.'
+        },
+        paArrivalMakeAbbyIneligibilityReason: {
+            nullable: true,
+            description: 'Pourquoi « Faire d\'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n\'est pas détenue ailleurs ou si la lecture est indisponible.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/PaArrivalIneligibilityReason'
+                }
+            ]
+        },
+        heldByOtherPlatform: {
+            type: 'boolean',
+            description: 'Vrai quand la dernière observation de l\'annuaire montre la ligne de l\'entreprise chez une autre plateforme, quel que soit le statut de l\'inscription (D-15663). Faux si le flag `e-invoicing-held-elsewhere-choice` est éteint pour l\'entreprise ou si la lecture est indisponible.'
+        },
+        currentPlatformName: {
+            type: 'string',
+            nullable: true,
+            example: 'Qonto',
+            description: 'Nom de la plateforme qui détient la ligne, d\'après l\'annuaire. `null` s\'il est inconnu, si la ligne n\'est pas détenue ailleurs ou si le flag est éteint.'
+        },
+        platformChoice: {
+            nullable: true,
+            allOf: [
+                {
+                    $ref: '#/components/schemas/PlatformChoice'
+                }
+            ]
+        },
+        platformChoiceDecidedAt: {
+            format: 'date-time',
+            type: 'string',
+            nullable: true,
+            description: 'Date du choix de plateforme du client (`platformChoice`). `null` sans choix ou si le flag est éteint.'
+        },
+        heldElsewhereJourneyStartedAt: {
+            format: 'date-time',
+            type: 'string',
+            nullable: true,
+            description: 'Clic « Faire d\'Abby ma plateforme agréée », enregistré par l\'API (T-11178) : la page du mandat n\'enregistre le choix qu\'après une signature postérieure, dans les 48 h. `null` sans clic ou si le flag est éteint.'
         }
     },
     required: [
@@ -12589,9 +13114,11 @@ export const ReminderDtoSchema = {
     properties: {
         inCopy: {
             type: 'boolean',
+            description: '`true` si l’envoi d’une copie des relances à l’entreprise est activé.',
             example: true
         },
         frequency: {
+            description: 'Rythme des relances : une seule le jour de l’échéance, ou une par semaine à partir de l’échéance.',
             example: 'every_week',
             allOf: [
                 {
@@ -12601,13 +13128,19 @@ export const ReminderDtoSchema = {
         },
         numberOfRemindersToSend: {
             type: 'number',
+            description: 'Nombre de relances à envoyer avec `every_week`.',
             example: 3
         },
         active: {
             type: 'boolean',
+            description: '`true` si les relances sont activées.',
             example: true
         },
         recipients: {
+            description: 'Adresses e-mail enregistrées pour les relances.',
+            example: [
+                'john.doe@example.com'
+            ],
             type: 'array',
             items: {
                 type: 'string'
@@ -12629,7 +13162,7 @@ export const ReminderFrequencySchema = {
         'on_due_date',
         'every_week'
     ],
-    description: 'The frequency at which reminders should be sent'
+    description: 'Rythme des relances : `on_due_date` en envoie une seule, le jour de l’échéance ; `every_week` en envoie une par semaine à partir de l’échéance.'
 } as const;
 
 export const RentabilityPreferencesDtoSchema = {
@@ -13120,30 +13653,30 @@ export const UpdateAdvanceGeneralInformationsDtoSchema = {
     properties: {
         headerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the header of the billing',
-            example: 'Thank you for your business!'
+            description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Merci pour votre confiance.'
         },
         footerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the footer of the billing',
-            example: 'Please pay within 30 days.'
+            description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Paiement sous 30 jours.'
         },
         generalTermsAndConditionsOfSale: {
             type: 'string',
-            description: 'General terms and conditions of sale to be included in the billing',
-            example: 'All goods remain our property until paid in full.'
+            description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.',
+            example: 'Les marchandises restent notre propriété jusqu’au paiement complet.'
         },
         mentionMediator: {
             type: 'string',
-            description: 'Mention mediateur to be included in the billing',
-            example: 'Mention mediateur'
+            description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.',
+            example: 'En cas de litige, le client peut saisir gratuitement le médiateur de la consommation.'
         },
         paymentMethods: {
             type: 'array',
-            description: 'Array of accepted payment methods for the billing',
+            description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.',
             example: [
                 'transfer',
-                'direct_debit'
+                'other'
             ],
             items: {
                 $ref: '#/components/schemas/PaymentMethod'
@@ -13151,11 +13684,11 @@ export const UpdateAdvanceGeneralInformationsDtoSchema = {
         },
         otherPaymentMethod: {
             type: 'string',
-            description: 'Other payment method',
+            description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.',
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing, null for no mention',
+            description: 'Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.',
             example: 'vat_not_applicable',
             nullable: true,
             allOf: [
@@ -13221,14 +13754,14 @@ export const UpdateAdvanceTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
+            description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
         },
         paymentDelay: {
-            description: 'The payment delay for the invoice',
-            example: 'thirty_days',
+            description: 'Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.',
+            example: 'other',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentDelay'
@@ -13237,14 +13770,14 @@ export const UpdateAdvanceTimelineDtoSchema = {
         },
         customDueDate: {
             type: 'number',
-            description: 'Custom due date for the invoice when payment delay is OTHER, in seconds',
+            description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.',
             example: 1619865600,
             minimum: 0,
             maximum: 4102444800
         },
         deliveryDate: {
             type: 'number',
-            description: 'The timestamp for delivery date, in seconds',
+            description: 'Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.',
             example: 1617187200,
             nullable: true,
             minimum: 0,
@@ -13261,30 +13794,30 @@ export const UpdateAssetGeneralInformationsDtoSchema = {
     properties: {
         headerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the header of the billing',
-            example: 'Thank you for your business!'
+            description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Merci pour votre confiance.'
         },
         footerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the footer of the billing',
-            example: 'Please pay within 30 days.'
+            description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Paiement sous 30 jours.'
         },
         generalTermsAndConditionsOfSale: {
             type: 'string',
-            description: 'General terms and conditions of sale to be included in the billing',
-            example: 'All goods remain our property until paid in full.'
+            description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.',
+            example: 'Les marchandises restent notre propriété jusqu’au paiement complet.'
         },
         mentionMediator: {
             type: 'string',
-            description: 'Mention mediateur to be included in the billing',
-            example: 'Mention mediateur'
+            description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.',
+            example: 'En cas de litige, le client peut saisir gratuitement le médiateur de la consommation.'
         },
         paymentMethods: {
             type: 'array',
-            description: 'Array of accepted payment methods for the billing',
+            description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.',
             example: [
                 'transfer',
-                'direct_debit'
+                'other'
             ],
             items: {
                 $ref: '#/components/schemas/PaymentMethod'
@@ -13292,11 +13825,11 @@ export const UpdateAssetGeneralInformationsDtoSchema = {
         },
         otherPaymentMethod: {
             type: 'string',
-            description: 'Other payment method',
+            description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.',
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing, null for no mention',
+            description: 'Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.',
             example: 'vat_not_applicable',
             nullable: true,
             allOf: [
@@ -13340,14 +13873,14 @@ export const UpdateAssetTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
+            description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
         },
         paymentDelay: {
-            description: 'The payment delay for the invoice',
-            example: 'thirty_days',
+            description: 'Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.',
+            example: 'other',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentDelay'
@@ -13356,14 +13889,14 @@ export const UpdateAssetTimelineDtoSchema = {
         },
         customDueDate: {
             type: 'number',
-            description: 'Custom due date for the invoice when payment delay is OTHER, in seconds',
+            description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.',
             example: 1619865600,
             minimum: 0,
             maximum: 4102444800
         },
         deliveryDate: {
             type: 'number',
-            description: 'The timestamp for delivery date, in seconds',
+            description: 'Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.',
             example: 1617187200,
             nullable: true,
             minimum: 0,
@@ -13397,8 +13930,8 @@ export const UpdateBillingCurrencyDtoSchema = {
     type: 'object',
     properties: {
         currency: {
-            example: 'EUR',
-            description: 'The currency which will be used with the billing',
+            example: 'USD',
+            description: 'Nouvelle devise du document.',
             allOf: [
                 {
                     $ref: '#/components/schemas/CurrencyCode'
@@ -13408,7 +13941,7 @@ export const UpdateBillingCurrencyDtoSchema = {
         currencyRate: {
             type: 'number',
             example: 1.2,
-            description: 'The conversion rate from the billing currency to the new currency'
+            description: 'Taux de conversion : nombre d’unités de la nouvelle devise pour 1 euro. Absent : l’API applique le taux officiel connu à la date d’émission.'
         }
     },
     required: [
@@ -13578,7 +14111,7 @@ export const UpdateBillingLocaleDtoSchema = {
     properties: {
         locale: {
             example: 'fr',
-            description: 'The locale of the billing document',
+            description: 'Langue du document.',
             allOf: [
                 {
                     $ref: '#/components/schemas/BillingLocale'
@@ -13909,30 +14442,30 @@ export const UpdateEstimateGeneralInformationsDtoSchema = {
     properties: {
         headerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the header of the billing',
-            example: 'Thank you for your business!'
+            description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Merci pour votre confiance.'
         },
         footerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the footer of the billing',
-            example: 'Please pay within 30 days.'
+            description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Paiement sous 30 jours.'
         },
         generalTermsAndConditionsOfSale: {
             type: 'string',
-            description: 'General terms and conditions of sale to be included in the billing',
-            example: 'All goods remain our property until paid in full.'
+            description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.',
+            example: 'Les marchandises restent notre propriété jusqu’au paiement complet.'
         },
         mentionMediator: {
             type: 'string',
-            description: 'Mention mediateur to be included in the billing',
-            example: 'Mention mediateur'
+            description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.',
+            example: 'En cas de litige, le client peut saisir gratuitement le médiateur de la consommation.'
         },
         paymentMethods: {
             type: 'array',
-            description: 'Array of accepted payment methods for the billing',
+            description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.',
             example: [
                 'transfer',
-                'direct_debit'
+                'other'
             ],
             items: {
                 $ref: '#/components/schemas/PaymentMethod'
@@ -13940,11 +14473,11 @@ export const UpdateEstimateGeneralInformationsDtoSchema = {
         },
         otherPaymentMethod: {
             type: 'string',
-            description: 'Other payment method',
+            description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.',
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing, null for no mention',
+            description: 'Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.',
             example: 'vat_not_applicable',
             nullable: true,
             allOf: [
@@ -13988,14 +14521,14 @@ export const UpdateEstimateTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
+            description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
         },
         paymentDelay: {
-            description: 'The payment delay for the invoice',
-            example: 'thirty_days',
+            description: 'Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.',
+            example: 'other',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentDelay'
@@ -14004,14 +14537,14 @@ export const UpdateEstimateTimelineDtoSchema = {
         },
         customDueDate: {
             type: 'number',
-            description: 'Custom due date for the invoice when payment delay is OTHER, in seconds',
+            description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.',
             example: 1619865600,
             minimum: 0,
             maximum: 4102444800
         },
         deliveryDate: {
             type: 'number',
-            description: 'The timestamp for delivery date, in seconds',
+            description: 'Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.',
             example: 1617187200,
             nullable: true,
             minimum: 0,
@@ -14106,15 +14639,22 @@ export const UpdateInvoiceFrequencyDtoSchema = {
     type: 'object',
     properties: {
         from: {
-            type: 'string'
+            type: 'string',
+            description: 'Date de départ de la récurrence, au format `YYYY-MM-DD`. La première facture est générée au moins un intervalle après cette date.',
+            example: '2026-12-01'
         },
         to: {
-            type: 'string'
+            type: 'string',
+            description: 'Date de fin de la récurrence, au format `YYYY-MM-DD`. Aucune facture n’est générée après cette date.',
+            example: '2027-12-01'
         },
         frequency: {
-            type: 'number'
+            type: 'number',
+            description: 'Nombre d’unités `interval` entre deux factures. Entier supérieur ou égal à 1.',
+            example: 1
         },
         interval: {
+            description: 'Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.',
             example: 'month',
             allOf: [
                 {
@@ -14123,13 +14663,19 @@ export const UpdateInvoiceFrequencyDtoSchema = {
             ]
         },
         finalizeInvoice: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` finalise chaque facture générée, `false` la laisse en brouillon.',
+            example: true
         },
         sendByMail: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` envoie chaque facture finalisée au client par e-mail. Sans effet quand `finalizeInvoice` vaut `false`.',
+            example: true
         },
         inCopy: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` envoie une copie de l’e-mail du client à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.',
+            example: false
         }
     },
     required: [
@@ -14148,30 +14694,30 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
     properties: {
         headerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the header of the billing',
-            example: 'Thank you for your business!'
+            description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Merci pour votre confiance.'
         },
         footerNote: {
             type: 'string',
-            description: 'Custom note to be displayed in the footer of the billing',
-            example: 'Please pay within 30 days.'
+            description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.',
+            example: 'Paiement sous 30 jours.'
         },
         generalTermsAndConditionsOfSale: {
             type: 'string',
-            description: 'General terms and conditions of sale to be included in the billing',
-            example: 'All goods remain our property until paid in full.'
+            description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.',
+            example: 'Les marchandises restent notre propriété jusqu’au paiement complet.'
         },
         mentionMediator: {
             type: 'string',
-            description: 'Mention mediateur to be included in the billing',
-            example: 'Mention mediateur'
+            description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.',
+            example: 'En cas de litige, le client peut saisir gratuitement le médiateur de la consommation.'
         },
         paymentMethods: {
             type: 'array',
-            description: 'Array of accepted payment methods for the billing',
+            description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.',
             example: [
                 'transfer',
-                'direct_debit'
+                'other'
             ],
             items: {
                 $ref: '#/components/schemas/PaymentMethod'
@@ -14179,11 +14725,11 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
         },
         otherPaymentMethod: {
             type: 'string',
-            description: 'Other payment method',
+            description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.',
             example: 'Lydia'
         },
         vatMention: {
-            description: 'Vat mention applicable for a billing, null for no mention',
+            description: 'Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.',
             example: 'vat_not_applicable',
             nullable: true,
             allOf: [
@@ -14193,6 +14739,7 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
             ]
         },
         latePenalty: {
+            description: 'Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.',
             nullable: true,
             type: 'object',
             allOf: [
@@ -14202,6 +14749,7 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
             ]
         },
         lumpSumCompensation: {
+            description: 'Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.',
             nullable: true,
             type: 'object',
             allOf: [
@@ -14211,6 +14759,7 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
             ]
         },
         discountAdvancePayment: {
+            description: 'Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.',
             nullable: true,
             type: 'object',
             allOf: [
@@ -14221,11 +14770,11 @@ export const UpdateInvoiceGeneralInformationsDtoSchema = {
         },
         isOnlinePaymentActivated: {
             type: 'boolean',
-            description: 'Indicates if online payment is activated for this invoice',
+            description: '`true` active le paiement en ligne et demande un compte de paiement actif. `false` ou absent : le paiement en ligne est désactivé.',
             example: true
         },
         reminder: {
-            description: 'Reminder settings for the invoice',
+            description: 'Réglages des relances envoyées au client. Absents : les réglages actuels sont gardés.',
             example: {
                 inCopy: true,
                 frequency: 'on_due_date',
@@ -14248,7 +14797,7 @@ export const UpdateInvoicePaymentRequestDtoSchema = {
     type: 'object',
     properties: {
         paymentRequest: {
-            description: 'The payment request for the invoice',
+            description: 'Demande de paiement URSSAF de la facture. `null` retire une demande pas encore transmise.',
             nullable: true,
             type: 'object',
             allOf: [
@@ -14268,14 +14817,14 @@ export const UpdateInvoiceTimelineDtoSchema = {
     properties: {
         emittedAt: {
             type: 'number',
-            description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept',
+            description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.',
             example: 1617187200,
             minimum: 0,
             maximum: 4102444800
         },
         paymentDelay: {
-            description: 'The payment delay for the invoice',
-            example: 'thirty_days',
+            description: 'Délai de paiement compté depuis la date d’émission, obligatoire. Avec `other`, donnez la date d’échéance dans `customDueDate`.',
+            example: 'other',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentDelay'
@@ -14284,14 +14833,14 @@ export const UpdateInvoiceTimelineDtoSchema = {
         },
         customDueDate: {
             type: 'number',
-            description: 'Custom due date for the invoice when payment delay is OTHER, in seconds',
+            description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.',
             example: 1619865600,
             minimum: 0,
             maximum: 4102444800
         },
         deliveryDate: {
             type: 'number',
-            description: 'The timestamp for delivery date, in seconds',
+            description: 'Date de livraison, en secondes Unix. Absente : la date actuelle est gardée ; `null` : elle est retirée.',
             example: 1617187200,
             nullable: true,
             minimum: 0,
@@ -14866,29 +15415,29 @@ export const UrssafRoundingDriftLineDtoSchema = {
     properties: {
         lineId: {
             type: 'string',
-            example: '66e7fb6afcc1f7272c627fcd',
-            description: 'Id of the invoice line whose transmitted amounts do not add up.'
+            description: 'Identifiant de la ligne dont les montants sont à corriger.',
+            example: '66e7fb6afcc1f7272c627fcd'
         },
         driftHtCents: {
             type: 'number',
-            example: 3,
-            description: 'Difference in cents between the transmitted line total excl. tax and the stored one.'
+            description: 'Écart, en centimes, entre deux montants HT de la ligne : celui calculé pour l’URSSAF et celui de la facture.',
+            example: 3
         },
         driftTtcCents: {
             type: 'number',
-            example: 7,
-            description: 'Difference in cents between the transmitted line total incl. tax and the stored one.'
+            description: 'Écart, en centimes, entre deux montants TTC de la ligne : celui calculé pour l’URSSAF et celui de la facture.',
+            example: 7
         },
         suggestedUnitAmountCents: {
             type: 'number',
+            description: 'Prix unitaire proposé pour corriger l’écart avec une quantité de 1, en centimes. `null` si aucun prix ne convient.',
             nullable: true,
-            example: 209479,
-            description: 'Quantity-1 unit amount, in cents, that clears the drift for the whole invoice. Null when no amount was found.'
+            example: 209479
         },
         suggestedIsTaxIncluded: {
             type: 'boolean',
-            example: false,
-            description: 'Whether the suggested amount is expressed tax-included.'
+            description: '`true` si le prix proposé est TTC, `false` s’il est HT.',
+            example: false
         }
     },
     required: [
@@ -14904,6 +15453,7 @@ export const UrssafRoundingDriftMetadataDtoSchema = {
     type: 'object',
     properties: {
         lines: {
+            description: 'Lignes dont les montants sont à corriger.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/UrssafRoundingDriftLineDto'
@@ -14911,13 +15461,13 @@ export const UrssafRoundingDriftMetadataDtoSchema = {
         },
         totalDriftHtCents: {
             type: 'number',
-            example: 3,
-            description: 'Difference in cents between the sum of transmitted line totals excl. tax and the invoice total.'
+            description: 'Écart, en centimes, entre la somme HT des lignes calculée pour l’URSSAF et le total HT de la facture.',
+            example: 3
         },
         totalDriftTtcCents: {
             type: 'number',
-            example: 7,
-            description: 'Difference in cents between the sum of transmitted line totals incl. tax and the invoice total.'
+            description: 'Écart, en centimes, entre la somme TTC des lignes calculée pour l’URSSAF et le total TTC de la facture.',
+            example: 7
         }
     },
     required: [
@@ -14988,13 +15538,15 @@ export const VatCodeSchema = {
         'FR_00HT',
         'FR_00UE',
         'FR_0HUE'
-    ]
+    ],
+    description: 'Code du taux de TVA : `FR_2000` pour 20 %.'
 } as const;
 
 export const VatDetailDtoSchema = {
     type: 'object',
     properties: {
         vatCode: {
+            description: 'Code du taux de TVA : `FR_2000` pour 20 %.',
             example: 'FR_2000',
             allOf: [
                 {
@@ -15004,11 +15556,13 @@ export const VatDetailDtoSchema = {
         },
         amount: {
             type: 'number',
-            example: 200
+            description: 'Montant de la TVA à ce taux, en centimes.',
+            example: 18000
         },
         vatRate: {
             type: 'number',
-            example: 20
+            description: 'Taux de TVA, en centièmes de pour cent : 2000 vaut 20 %.',
+            example: 2000
         }
     },
     required: [
@@ -15042,7 +15596,8 @@ export const VatMentionSchema = {
         'vat_reduced_rate_2',
         'vat_article_261c_cgi',
         'vat_exemption_294_cgi'
-    ]
+    ],
+    description: 'Code de la mention de TVA.'
 } as const;
 
 export const WebhookTestSendOutcomeSchema = {

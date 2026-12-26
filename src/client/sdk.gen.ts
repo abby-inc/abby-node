@@ -809,7 +809,9 @@ export class Estimate {
 
 export class Invoice {
     /**
-     * Get an invoice by ID
+     * Lire une facture
+     *
+     * Renvoie la facture complète, quel que soit son état. Avant de finaliser un brouillon, vérifiez que `finalizable` vaut `true` : sinon, `finalizeRequirements` donne les conditions à remplir.
      */
     public static getInvoiceV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerGetInvoiceV2Data, ThrowOnError>): RequestResult<InvoiceControllerGetInvoiceV2Responses, InvoiceControllerGetInvoiceV2Errors, ThrowOnError> {
         return (options.client ?? client).get<InvoiceControllerGetInvoiceV2Responses, InvoiceControllerGetInvoiceV2Errors, ThrowOnError>({
@@ -822,7 +824,14 @@ export class Invoice {
     }
     
     /**
-     * Create a new invoice with a customerId that can be a contactId or an organizationId
+     * Créer une facture
+     *
+     * Crée une facture en brouillon pour un client, avec vos paramètres de facturation et les préférences du client. La route n’a pas de corps. Gardez l’`id` de la réponse pour les appels suivants.
+     *
+     * Erreurs `400` à prévoir :
+     *
+     * - aucun contact ni aucune organisation de votre entreprise n’a cet identifiant (`customer_not_found`) ;
+     * - vos paramètres de facturation n’existent pas (`billing.configuration.missing`).
      */
     public static createInvoiceByContactOrOrganizationIdV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Data, ThrowOnError>): RequestResult<InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Responses, InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Errors, ThrowOnError> {
         return (options.client ?? client).post<InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Responses, InvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Errors, ThrowOnError>({
@@ -877,7 +886,15 @@ export class Invoice {
     }
     
     /**
-     * Update invoice timeline
+     * Modifier les dates
+     *
+     * Change la date d’émission, le délai de paiement et la date de livraison d’une facture en brouillon. L’API calcule la date d’échéance à partir de la date d’émission et du délai, sauf avec le délai `other`. Les dates sont en secondes Unix.
+     *
+     * Erreurs `400` à prévoir :
+     *
+     * - la facture est déjà finalisée ;
+     * - `customDueDate` manque avec le délai `other`, ou accompagne un autre délai ;
+     * - `customDueDate` tombe avant le jour d’émission.
      */
     public static updateTimelineV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateTimelineV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateTimelineV2Responses, InvoiceControllerUpdateTimelineV2Errors, ThrowOnError> {
         return (options.client ?? client).patch<InvoiceControllerUpdateTimelineV2Responses, InvoiceControllerUpdateTimelineV2Errors, ThrowOnError>({
@@ -894,7 +911,16 @@ export class Invoice {
     }
     
     /**
-     * Create or update invoice payment request infos
+     * Renseigner la demande de paiement URSSAF
+     *
+     * Enregistre la période d’emploi et l’avance d’une demande de paiement URSSAF, pour les services à la personne. L’API vérifie alors vos identifiants URSSAF, mais ne transmet pas la demande. Envoyez `null` dans `paymentRequest` pour retirer une demande pas encore transmise.
+     *
+     * Erreurs `400` à prévoir :
+     *
+     * - la demande est déjà transmise à l’URSSAF ;
+     * - vos identifiants URSSAF manquent ou sont refusés ;
+     * - le client n’est pas inscrit à l’URSSAF, ou la période commence avant son inscription ;
+     * - la période finit avant de commencer, ou s’étend sur deux mois.
      */
     public static updateInvoicePaymentRequestV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateInvoicePaymentRequestV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateInvoicePaymentRequestV2Responses, InvoiceControllerUpdateInvoicePaymentRequestV2Errors, ThrowOnError> {
         return (options.client ?? client).patch<InvoiceControllerUpdateInvoicePaymentRequestV2Responses, InvoiceControllerUpdateInvoicePaymentRequestV2Errors, ThrowOnError>({
@@ -928,7 +954,14 @@ export class Invoice {
     }
     
     /**
-     * Update invoice general informations
+     * Modifier les informations générales
+     *
+     * Change les notes, les conditions, les moyens de paiement et la relance d’une facture : un champ absent garde sa valeur enregistrée, sauf `paymentMethods` et `otherPaymentMethod`, vidés, et `isOnlinePaymentActivated`, désactivé. Pour les conserver, renvoyez leur valeur actuelle ; dans `reminder`, renvoyez aussi `recipients`, sinon les destinataires sont effacés ; renvoyez `headerNote`, `footerNote` et `generalTermsAndConditionsOfSale` pour les retrouver dans la réponse. Sur une facture finalisée, seuls `reminder` et `isOnlinePaymentActivated` peuvent changer : renvoyez les autres champs avec leur valeur actuelle.
+     *
+     * Erreurs à prévoir :
+     *
+     * - `400` : un autre champ change sur une facture finalisée (`billing.document.cannot_update_finalized_document`) ;
+     * - `404` : `isOnlinePaymentActivated` vaut `true` sans compte de paiement actif.
      */
     public static updateInvoiceGeneralInformationsV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateInvoiceGeneralInformationsV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateInvoiceGeneralInformationsV2Responses, InvoiceControllerUpdateInvoiceGeneralInformationsV2Errors, ThrowOnError> {
         return (options.client ?? client).patch<InvoiceControllerUpdateInvoiceGeneralInformationsV2Responses, InvoiceControllerUpdateInvoiceGeneralInformationsV2Errors, ThrowOnError>({
@@ -945,7 +978,14 @@ export class Invoice {
     }
     
     /**
-     * Activate online payment on a finalized invoice
+     * Activer le paiement en ligne
+     *
+     * Permet au client de payer en ligne une facture finalisée. La route n’a pas de corps.
+     *
+     * Erreurs à prévoir :
+     *
+     * - `400` : la facture n’est pas à l’état `finalized`, ou votre compte de paiement n’est pas actif ;
+     * - `403` : votre offre n’inclut pas le paiement en ligne.
      */
     public static activateOnlinePaymentV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerActivateOnlinePaymentV2Data, ThrowOnError>): RequestResult<InvoiceControllerActivateOnlinePaymentV2Responses, InvoiceControllerActivateOnlinePaymentV2Errors, ThrowOnError> {
         return (options.client ?? client).patch<InvoiceControllerActivateOnlinePaymentV2Responses, InvoiceControllerActivateOnlinePaymentV2Errors, ThrowOnError>({
@@ -958,7 +998,15 @@ export class Invoice {
     }
     
     /**
-     * Update invoice locale
+     * Changer la langue
+     *
+     * Change la langue d’une facture en brouillon.
+     *
+     * Erreurs `400` à prévoir :
+     *
+     * - la facture n’est plus un brouillon (`billing.document.not_in_draft_state`) ;
+     * - la facture vient d’un devis ou d’un bon de commande (`billing.invoice.cannot_update_locale`) ;
+     * - votre offre n’inclut pas les documents multilingues (`billing.company.does_not_have_access_to_this_feature`).
      */
     public static updateInvoiceLocaleV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateInvoiceLocaleV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateInvoiceLocaleV2Responses, InvoiceControllerUpdateInvoiceLocaleV2Errors, ThrowOnError> {
         return (options.client ?? client).put<InvoiceControllerUpdateInvoiceLocaleV2Responses, InvoiceControllerUpdateInvoiceLocaleV2Errors, ThrowOnError>({
@@ -975,7 +1023,15 @@ export class Invoice {
     }
     
     /**
-     * Update invoice currency
+     * Changer la devise
+     *
+     * Change la devise d’une facture en brouillon. Les montants enregistrés en euros ne changent pas : le nouveau taux sert à les convertir.
+     *
+     * Erreurs `400` à prévoir :
+     *
+     * - la facture n’est plus un brouillon (`billing.document.not_in_draft_state`) ;
+     * - la facture vient d’un devis ou d’un bon de commande (`billing.invoice.cannot_update_currency`) ;
+     * - votre offre n’inclut pas le multidevise (`billing.company.does_not_have_access_to_this_feature`).
      */
     public static updateInvoiceCurrencyV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateInvoiceCurrencyV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateInvoiceCurrencyV2Responses, InvoiceControllerUpdateInvoiceCurrencyV2Errors, ThrowOnError> {
         return (options.client ?? client).put<InvoiceControllerUpdateInvoiceCurrencyV2Responses, InvoiceControllerUpdateInvoiceCurrencyV2Errors, ThrowOnError>({
@@ -1034,7 +1090,9 @@ export class Invoice {
     }
     
     /**
-     * Create invoice frequency
+     * Supprimer la récurrence
+     *
+     * Supprime la récurrence de la facture : plus aucune facture n’est générée. Les factures déjà générées restent. À chaque génération, la récurrence passe à la nouvelle facture : utilisez l’identifiant de la dernière facture générée.
      */
     public static deleteInvoiceFrequencyV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerDeleteInvoiceFrequencyV2Data, ThrowOnError>): RequestResult<InvoiceControllerDeleteInvoiceFrequencyV2Responses, InvoiceControllerDeleteInvoiceFrequencyV2Errors, ThrowOnError> {
         return (options.client ?? client).delete<InvoiceControllerDeleteInvoiceFrequencyV2Responses, InvoiceControllerDeleteInvoiceFrequencyV2Errors, ThrowOnError>({
@@ -1047,7 +1105,11 @@ export class Invoice {
     }
     
     /**
-     * Create invoice frequency
+     * Créer la récurrence
+     *
+     * Répète la facture à intervalle régulier. La récurrence démarre à la finalisation de la facture : ajoutée à une facture déjà finalisée, elle ne démarre pas. À chaque génération, la récurrence passe à la nouvelle facture : utilisez l’identifiant de la dernière facture générée.
+     *
+     * L’API répond `400` si la facture a déjà une récurrence.
      */
     public static createInvoiceFrequencyV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCreateInvoiceFrequencyV2Data, ThrowOnError>): RequestResult<InvoiceControllerCreateInvoiceFrequencyV2Responses, InvoiceControllerCreateInvoiceFrequencyV2Errors, ThrowOnError> {
         return (options.client ?? client).post<InvoiceControllerCreateInvoiceFrequencyV2Responses, InvoiceControllerCreateInvoiceFrequencyV2Errors, ThrowOnError>({
@@ -1064,7 +1126,11 @@ export class Invoice {
     }
     
     /**
-     * Update invoice frequency
+     * Modifier la récurrence
+     *
+     * Remplace tous les réglages de la récurrence et recalcule la date de la prochaine facture. Tous les champs du corps sont obligatoires. À chaque génération, la récurrence passe à la nouvelle facture : utilisez l’identifiant de la dernière facture générée.
+     *
+     * L’API répond `404` si la facture n’a pas de récurrence.
      */
     public static updateInvoiceFrequencyV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateInvoiceFrequencyV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateInvoiceFrequencyV2Responses, InvoiceControllerUpdateInvoiceFrequencyV2Errors, ThrowOnError> {
         return (options.client ?? client).put<InvoiceControllerUpdateInvoiceFrequencyV2Responses, InvoiceControllerUpdateInvoiceFrequencyV2Errors, ThrowOnError>({
@@ -1081,15 +1147,9 @@ export class Invoice {
     }
     
     /**
-     * Create asset from invoice
+     * Créer un avoir depuis une facture
      *
-     * Creates a draft partial asset (credit note) from the invoice. The asset copies the invoice lines: label, quantity and VAT.
-     *
-     * - **Default** (no `prefillAtZero`): the lines are prorated to the amount left to credit, the invoice remaining amount less the finalized assets.
-     * - **`prefillAtZero: true`**, first partial asset (no finalized asset credits an amount yet, a finalized 0 € asset included): every unit price is 0 and the fixed-amount discounts (lines and global, with its label) are kept but apply only once prices are set, so the asset total is 0 €. Set the prices to credit with `PATCH /v2/billing/{billingId}/lines` before finalizing, and resend the global `discount` (with its label) in that body or it is removed: finalized as is, the asset is a numbered 0 € credit note, refused while a line keeps a fixed discount.
-     * - **`prefillAtZero: true`** once a finalized asset credits an amount: ignored, the asset is prefilled at the amount left to credit.
-     *
-     * To cancel the whole invoice, call `POST /v2/billing/invoice/{invoiceId}/cancel`: it creates the full cancellation asset (`isFullCancellation`), with every line at its invoice price and the advances deducted.
+     * Crée un avoir en brouillon à partir de la facture et renvoie cet avoir. Ses lignes sont celles de la facture, avec des prix au prorata du montant qui reste à créditer. Pour annuler toute la facture, appelez `POST /v2/billing/invoice/{invoiceId}/cancel`.
      */
     public static createAssetV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCreateAssetV2Data, ThrowOnError>): RequestResult<InvoiceControllerCreateAssetV2Responses, InvoiceControllerCreateAssetV2Errors, ThrowOnError> {
         return (options.client ?? client).post<InvoiceControllerCreateAssetV2Responses, InvoiceControllerCreateAssetV2Errors, ThrowOnError>({
@@ -1106,9 +1166,14 @@ export class Invoice {
     }
     
     /**
-     * Cancel an invoice
+     * Annuler une facture
      *
-     * Creates a finalized asset to cancel the invoice. Optionally archives both documents. Without the sections plan, an invoice with sections is refused (403 `invoice.sections_plan_required`) unless `withoutSections` is true: the asset is then created without sections, with the same lines and totals.
+     * Crée un avoir du montant total, acomptes déduits, le finalise et renvoie la facture annulée. Appelez cette route sur une facture finalisée et pas encore annulée. L’annulation est définitive.
+     *
+     * Erreurs à prévoir :
+     *
+     * - `400` : l’avoir ne peut pas être finalisé (`billing.document.asset.not_finalizable`), par exemple quand un avoir finalisé crédite déjà la facture ;
+     * - `403` : la facture a des sections et votre offre ne les inclut pas (`invoice.sections_plan_required`). Envoyez `withoutSections: true`.
      */
     public static cancelInvoiceV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCancelInvoiceV2Data, ThrowOnError>): RequestResult<InvoiceControllerCancelInvoiceV2Responses, InvoiceControllerCancelInvoiceV2Errors, ThrowOnError> {
         return (options.client ?? client).post<InvoiceControllerCancelInvoiceV2Responses, InvoiceControllerCancelInvoiceV2Errors, ThrowOnError>({

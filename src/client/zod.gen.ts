@@ -166,11 +166,16 @@ export const zBankInformationsDto = z.object({
     })
 });
 
+/**
+ * Version du format du document, gérée par Abby.
+ */
 export const zBillingCompatibilityVersion = z.enum([
     'V1',
     'V2',
     'V3'
-]);
+]).register(z.globalRegistry, {
+    description: 'Version du format du document, gérée par Abby.'
+});
 
 export const zBillingEmailType = z.enum([
     'invoice_simple',
@@ -179,6 +184,9 @@ export const zBillingEmailType = z.enum([
     'estimate_simple'
 ]);
 
+/**
+ * Langue du document.
+ */
 export const zBillingLocale = z.enum([
     'fr',
     'en',
@@ -187,7 +195,9 @@ export const zBillingLocale = z.enum([
     'nl',
     'pt',
     'es'
-]);
+]).register(z.globalRegistry, {
+    description: 'Langue du document.'
+});
 
 export const zBillingRangeType = z.enum([
     'emittedAt',
@@ -198,39 +208,53 @@ export const zBillingRangeType = z.enum([
     'refusedAt'
 ]);
 
+/**
+ * État du document.
+ */
 export const zBillingState = z.enum([
     'draft',
     'finalized',
     'signed',
     'refused',
     'paid'
-]);
+]).register(z.globalRegistry, {
+    description: 'État du document.'
+});
 
+/**
+ * Type du document.
+ */
 export const zBillingType = z.enum([
     'estimate',
     'invoice',
     'asset',
     'advance',
     'purchase_order'
-]);
+]).register(z.globalRegistry, {
+    description: 'Type du document.'
+});
 
 export const zBillingWarningDto = z.object({
-    title: z.string(),
-    message: z.string()
+    title: z.string().register(z.globalRegistry, {
+        description: 'Titre de l’avertissement, en français.'
+    }),
+    message: z.string().register(z.globalRegistry, {
+        description: 'Explication de l’avertissement, en français.'
+    })
 });
 
 export const zCancelBillingDto = z.object({
     wantArchiveAfterCancellation: z.boolean().register(z.globalRegistry, {
-        description: 'Whether to archive the document after cancellation'
+        description: '`true` archive le document annulé et son avoir. `false` n’archive rien.'
     })
 });
 
 export const zCancelInvoiceDto = z.object({
     wantArchiveAfterCancellation: z.boolean().register(z.globalRegistry, {
-        description: 'Whether to archive the document after cancellation'
+        description: '`true` archive le document annulé et son avoir. `false` n’archive rien.'
     }),
     withoutSections: z.boolean().register(z.globalRegistry, {
-        description: 'Creates the asset without sections: same lines in the same order, same totals. Lets an invoice with sections be cancelled without the sections plan.'
+        description: '`true` crée l’avoir sans sections, avec les mêmes lignes et les mêmes totaux. Utile quand votre offre n’inclut pas les sections.'
     }).optional().default(false)
 });
 
@@ -313,15 +337,25 @@ export const zConvertedAmountsCollectionItemDto = z.object({
 });
 
 export const zConvertedAmountsLineDto = z.object({
-    priceWithoutTaxBeforeDiscount: z.number(),
-    discountAmount: z.number().optional(),
-    priceWithoutTaxAfterDiscount: z.number(),
-    vatAmount: z.number(),
-    priceTotalTax: z.number()
+    priceWithoutTaxBeforeDiscount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT avant la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.'
+    }),
+    discountAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.'
+    }).optional(),
+    priceWithoutTaxAfterDiscount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT après la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.'
+    }),
+    vatAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant de la TVA, en centimes, dans la devise du dernier calcul des lignes.'
+    }),
+    priceTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC après la remise de ligne, en centimes, dans la devise du dernier calcul des lignes.'
+    })
 });
 
 /**
- * Country code of the address
+ * Code du pays, en deux lettres.
  */
 export const zCountryCode = z.enum([
     'AF',
@@ -576,21 +610,21 @@ export const zCountryCode = z.enum([
     'ZM',
     'ZW'
 ]).register(z.globalRegistry, {
-    description: 'Country code of the address'
+    description: 'Code du pays, en deux lettres.'
 });
 
 export const zAddressDto = z.object({
     line1: z.string().register(z.globalRegistry, {
-        description: 'First line of the address'
+        description: 'Première ligne de l’adresse.'
     }),
     line2: z.string().register(z.globalRegistry, {
-        description: 'Second line of the address'
+        description: 'Deuxième ligne de l’adresse.'
     }).optional(),
     city: z.string().register(z.globalRegistry, {
-        description: 'City of the address'
+        description: 'Ville.'
     }),
     zipCode: z.string().register(z.globalRegistry, {
-        description: 'Zip code of the address'
+        description: 'Code postal.'
     }),
     country: zCountryCode
 });
@@ -629,7 +663,7 @@ export const zCreateArticleImageUploadUrlDto = z.object({
 
 export const zCreateAssetFromInvoiceDto = z.object({
     prefillAtZero: z.boolean().register(z.globalRegistry, {
-        description: 'Prefills the first partial asset at 0 €: invoice lines kept with a zero unit price, fixed discounts and global discount label kept. Ignored once a finalized asset credits an amount: the asset is then prefilled at the amount left to credit. Without it, the asset is prefilled at the amount left to credit.'
+        description: '`true` met les prix unitaires à 0 : fixez-les ensuite avec `PATCH /v2/billing/{billingId}/lines`, en renvoyant la remise globale `discount`. Ignoré dès qu’un avoir finalisé crédite un montant.'
     }).optional().default(false)
 });
 
@@ -761,7 +795,7 @@ export const zCurrency = z.enum([
 ]);
 
 /**
- * Preferred currency of the customer
+ * Code de la devise.
  */
 export const zCurrencyCode = z.enum([
     'EUR',
@@ -791,14 +825,19 @@ export const zCurrencyCode = z.enum([
     'XOF',
     'XAF'
 ]).register(z.globalRegistry, {
-    description: 'Preferred currency of the customer'
+    description: 'Code de la devise.'
 });
 
+/**
+ * Origine du taux : `ECB` pour la Banque centrale européenne, `FIXED` pour une parité fixe avec l’euro. `USER` indique un taux personnalisé, ou un document enregistré dont l’origine du taux n’est pas conservée.
+ */
 export const zCurrencyOrigin = z.enum([
     'ECB',
     'USER',
     'FIXED'
-]);
+]).register(z.globalRegistry, {
+    description: 'Origine du taux : `ECB` pour la Banque centrale européenne, `FIXED` pour une parité fixe avec l’euro. `USER` indique un taux personnalisé, ou un document enregistré dont l’origine du taux n’est pas conservée.'
+});
 
 export const zDeclarationPlatform = z.union([
     z.literal(6),
@@ -818,24 +857,24 @@ export const zDirectoryLineStatus = z.enum([
 ]);
 
 /**
- * Type de remise sur acompte
+ * Escompte pour paiement anticipé : `none` pour aucun, `other` pour un texte libre.
  */
 export const zDiscountAdvancePayment = z.enum(['none', 'other']).register(z.globalRegistry, {
-    description: 'Type de remise sur acompte'
+    description: 'Escompte pour paiement anticipé : `none` pour aucun, `other` pour un texte libre.'
 });
 
 export const zBillingDiscountAdvancePaymentDto = z.object({
     value: zDiscountAdvancePayment,
     otherValue: z.string().register(z.globalRegistry, {
-        description: 'Description custom si `value` vaut `other`'
+        description: 'Texte libre affiché sur le document. Obligatoire quand `value` vaut `other`, refusé sinon.'
     }).optional()
 });
 
 /**
- * Mode de la réduction en pourcentage ou en euros
+ * Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.
  */
 export const zDiscountMode = z.enum(['PERCENTAGE', 'AMOUNT']).register(z.globalRegistry, {
-    description: 'Mode de la réduction en pourcentage ou en euros'
+    description: 'Mode de la remise : `PERCENTAGE` pour un pourcentage, `AMOUNT` pour un montant fixe.'
 });
 
 export const zDiscountDto = z.object({
@@ -847,7 +886,7 @@ export const zDiscountDto = z.object({
 
 export const zDiscountLineDto = z.object({
     amount: z.number().register(z.globalRegistry, {
-        description: 'Montant de la remise, 1000 pour 10% ou 10€'
+        description: 'Valeur de la remise : 1000 vaut 10 % avec le mode `PERCENTAGE`, et 10 € avec le mode `AMOUNT`.'
     }),
     mode: zDiscountMode
 });
@@ -879,19 +918,41 @@ export const zDismissPreferencesDto = z.object({
 });
 
 export const zDisplayBillingSettingsDto = z.object({
-    displayFullName: z.boolean(),
-    displayEmail: z.boolean(),
-    displayPhoneNumber: z.boolean(),
-    displaySAPAgreement: z.boolean(),
-    displayLegalStatus: z.boolean(),
-    displayRequiredMentionsProduct: z.boolean(),
-    displayMemberOfAnApprovedAssociation: z.boolean(),
-    displayAbbyLogo: z.boolean(),
-    displayTitle: z.boolean(),
-    displayGoodForApproval: z.boolean().optional(),
-    displayEstimateNumber: z.boolean().optional(),
+    displayFullName: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage du nom complet de l’émetteur est activé.'
+    }),
+    displayEmail: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de l’adresse e-mail de l’émetteur est activé.'
+    }),
+    displayPhoneNumber: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage du numéro de téléphone de l’émetteur est activé.'
+    }),
+    displaySAPAgreement: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage du numéro de services à la personne (SAP) de l’émetteur est activé.'
+    }),
+    displayLegalStatus: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de la forme juridique de l’émetteur est activé.'
+    }),
+    displayRequiredMentionsProduct: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de la mention « Livraison de bien » ou « Prestation de service » sur les lignes est activé.'
+    }),
+    displayMemberOfAnApprovedAssociation: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de la mention « Membre d’une association agréée » est activé.'
+    }),
+    displayAbbyLogo: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage du logo Abby est activé.'
+    }),
+    displayTitle: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage du titre du document est activé.'
+    }),
+    displayGoodForApproval: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de la mention « Bon pour accord » est activé. Ce réglage concerne les devis et les bons de commande.'
+    }).optional(),
+    displayEstimateNumber: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage du numéro du devis ou du bon de commande d’origine est activé.'
+    }).optional(),
     displaySectionSubtotals: z.boolean().register(z.globalRegistry, {
-        description: 'Afficher le sous-total de chaque section'
+        description: '`true` si l’affichage du sous-total de chaque section est activé.'
     }).optional()
 });
 
@@ -972,6 +1033,9 @@ export const zFinalizeBillingDto = z.object({
     }).optional()
 });
 
+/**
+ * Code de la condition à remplir avant la finalisation.
+ */
 export const zFinalizeRequirementName = z.enum([
     'hasValidLines',
     'hasLineDesignation',
@@ -997,7 +1061,9 @@ export const zFinalizeRequirementName = z.enum([
     'hasNoUrssafRoundingDrift',
     'hasSectionsPlanAccess',
     'hasNoNegativeTotal'
-]);
+]).register(z.globalRegistry, {
+    description: 'Code de la condition à remplir avant la finalisation.'
+});
 
 export const zFlowLastEventDto = z.object({
     code: z.number().register(z.globalRegistry, {
@@ -1105,39 +1171,70 @@ export const zFooterDto = z.object({
     })
 });
 
+/**
+ * Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.
+ */
 export const zFrequencyInterval = z.enum([
     'day',
     'week',
     'month',
     'year'
-]);
+]).register(z.globalRegistry, {
+    description: 'Unité de l’intervalle entre deux factures : jour, semaine, mois ou année.'
+});
 
 export const zCreateInvoiceFrequencyDto = z.object({
-    from: z.string(),
-    to: z.string(),
-    frequency: z.number(),
+    from: z.string().register(z.globalRegistry, {
+        description: 'Date de départ de la récurrence, au format `YYYY-MM-DD`. La première facture est générée au moins un intervalle après cette date.'
+    }),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Date de fin de la récurrence, au format `YYYY-MM-DD`. Aucune facture n’est générée après cette date.'
+    }),
+    frequency: z.number().register(z.globalRegistry, {
+        description: 'Nombre d’unités `interval` entre deux factures. Entier supérieur ou égal à 1.'
+    }),
     interval: zFrequencyInterval,
-    finalizeInvoice: z.boolean(),
-    sendByMail: z.boolean(),
-    inCopy: z.boolean()
+    finalizeInvoice: z.boolean().register(z.globalRegistry, {
+        description: '`true` finalise chaque facture générée, `false` la laisse en brouillon.'
+    }),
+    sendByMail: z.boolean().register(z.globalRegistry, {
+        description: '`true` envoie chaque facture finalisée au client par e-mail. Sans effet quand `finalizeInvoice` vaut `false`.'
+    }),
+    inCopy: z.boolean().register(z.globalRegistry, {
+        description: '`true` envoie une copie de l’e-mail du client à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.'
+    })
 });
 
 export const zFrequencyDto = z.object({
-    id: z.string(),
-    from: z.string(),
-    to: z.string(),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la récurrence.'
+    }),
+    from: z.string().register(z.globalRegistry, {
+        description: 'Date de départ de la récurrence, au format `YYYY-MM-DD`.'
+    }),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Date de fin de la récurrence, au format `YYYY-MM-DD`.'
+    }),
     nextBillingAt: z.string().nullish(),
-    frequency: z.number(),
+    frequency: z.number().register(z.globalRegistry, {
+        description: 'Nombre d’unités `interval` entre deux factures.'
+    }),
     interval: zFrequencyInterval,
-    finalizeInvoice: z.boolean(),
-    sendByMail: z.boolean(),
-    inCopy: z.boolean()
+    finalizeInvoice: z.boolean().register(z.globalRegistry, {
+        description: '`true` si la finalisation automatique des factures générées est activée.'
+    }),
+    sendByMail: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’envoi automatique des factures finalisées au client par e-mail est activé.'
+    }),
+    inCopy: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’envoi à l’entreprise d’une copie de l’e-mail destiné au client est activé.'
+    })
 });
 
 export const zGlobalDiscountDto = z.object({
     mode: zDiscountMode,
     amount: z.number().register(z.globalRegistry, {
-        description: 'The amount for the discount (1000 for 10% or 10€)'
+        description: 'Valeur de la remise : 1000 vaut 10 % avec le mode `PERCENTAGE`, et 10 € avec le mode `AMOUNT`.'
     }),
     label: z.string().nullish()
 });
@@ -1207,23 +1304,28 @@ export const zIncomeBookVatMention = z.enum([
     'cibs_reduced_rate_home_help'
 ]);
 
+/**
+ * Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.
+ */
 export const zLatePenalty = z.enum([
     'three_time_legal_rate',
     'bce_director_rate_plus_ten_points',
     'other'
-]);
+]).register(z.globalRegistry, {
+    description: 'Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.'
+});
 
 export const zBillingLatePenaltyDto = z.object({
     value: zLatePenalty,
     otherValue: z.string().register(z.globalRegistry, {
-        description: 'Description custom si `value` vaut `other`'
+        description: 'Texte libre affiché sur le document. Obligatoire quand `value` vaut `other`, ignoré sinon.'
     }).optional()
 });
 
 export const zLatePenaltyDto = z.object({
     value: zLatePenalty,
     otherValue: z.string().register(z.globalRegistry, {
-        description: 'Description custom si `value` vaut `other`'
+        description: 'Texte libre affiché sur le document quand `value` vaut `other`.'
     }).optional()
 });
 
@@ -1368,6 +1470,9 @@ export const zLegacyUpdateOpportunityDto = z.object({
     dueDate: z.iso.datetime({ offset: true }).optional()
 });
 
+/**
+ * Forme juridique.
+ */
 export const zLegalStatus = z.enum([
     'micro_enterprise',
     'sas',
@@ -1383,7 +1488,9 @@ export const zLegalStatus = z.enum([
     'eurl_sarl',
     'sci',
     'association'
-]);
+]).register(z.globalRegistry, {
+    description: 'Forme juridique.'
+});
 
 export const zLiberalType = z.union([
     z.literal(1),
@@ -1415,7 +1522,7 @@ export const zLumpSumCompensation = z.enum(['forty_euros', 'other']);
 export const zBillingLumpSumCompensationDto = z.object({
     value: zLumpSumCompensation,
     otherValue: z.string().register(z.globalRegistry, {
-        description: 'Description custom si `value` vaut `other`'
+        description: 'Texte libre, affiché sur le document si le client a une raison sociale. Obligatoire quand `value` vaut `other`, ignoré sinon.'
     }).optional()
 });
 
@@ -1460,8 +1567,12 @@ export const zOpportunityCategoryDto = z.object({
 });
 
 export const zOpportunityDto = z.object({
-    id: z.string(),
-    name: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’opportunité.'
+    }),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom de l’opportunité.'
+    })
 });
 
 export const zOpportunityOrderBy = z.enum(['createdAt']);
@@ -1491,6 +1602,21 @@ export const zPdpMandateStatus = z.enum([
     'cancelled'
 ]).register(z.globalRegistry, {
     description: 'The status of the PDP mandate'
+});
+
+/**
+ * Pourquoi « Faire d'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n'est pas détenue ailleurs ou si la lecture est indisponible.
+ */
+export const zPaArrivalIneligibilityReason = z.enum([
+    'NO_SIGNED_ABBY_MANDATE',
+    'LINE_NOT_HELD_BY_OTHER_PLATFORM',
+    'MOBILITY_CASE_EXISTS',
+    'DEPARTURE_ACCEPTED',
+    'OTHER_PLATFORM_CHOSEN',
+    'ARRIVAL_ALREADY_ANSWERED',
+    'OTHER_PLATFORM_MANDATE_NOT_OLDER'
+]).register(z.globalRegistry, {
+    description: 'Pourquoi « Faire d\'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n\'est pas détenue ailleurs ou si la lecture est indisponible.'
 });
 
 export const zParentBillingDto = z.object({
@@ -1557,6 +1683,9 @@ export const zPaymentDelay = z.enum([
     'other'
 ]);
 
+/**
+ * Moyens de paiement.
+ */
 export const zPaymentMethod = z.enum([
     'transfer',
     'direct_debit',
@@ -1567,7 +1696,9 @@ export const zPaymentMethod = z.enum([
     'paypal',
     'stripe',
     'other'
-]);
+]).register(z.globalRegistry, {
+    description: 'Moyens de paiement.'
+});
 
 export const zClientPreferencesDto = z.object({
     language: zBillingLocale.optional(),
@@ -1670,19 +1801,22 @@ export const zPaymentProvider = z.enum(['stripe_connect']).register(z.globalRegi
 
 export const zPaymentRequestPayloadDto = z.object({
     advanceAlreadyPaid: z.number().register(z.globalRegistry, {
-        description: 'Amount in cents of the advance already paid. This amount must not exceed 50% of the total including or excluding tax of the invoice.'
+        description: 'Avance déjà payée par le client, en centimes : 1000 vaut 10 €. Elle ne doit pas dépasser 50 % du montant TTC restant à payer.'
     }),
     advancePaymentDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Date the advance was paid (unix timestamp, seconds). Required when advanceAlreadyPaid > 0.'
+        description: 'Date de paiement de l’avance, en secondes Unix. À envoyer quand `advanceAlreadyPaid` dépasse 0.'
     }).optional(),
     dateDebutEmploi: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Date of the beginning of the employment period (unix timestamp, seconds).'
+        description: 'Premier jour de la période d’emploi, en secondes Unix. Il ne peut pas précéder l’inscription du client à l’URSSAF.'
     }),
     dateFinEmploi: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Date of the end of the employment period (unix timestamp, seconds).'
+        description: 'Dernier jour de la période d’emploi, en secondes Unix. Il doit être dans le même mois que `dateDebutEmploi`, et pas avant.'
     })
 });
 
+/**
+ * Code du statut ou de l’erreur de la demande de paiement.
+ */
 export const zPaymentRequestStatusUrssafTp = z.union([
     z.literal(0),
     z.literal('10'),
@@ -1745,7 +1879,9 @@ export const zPaymentRequestStatusUrssafTp = z.union([
     z.literal('ERREUR_VALIDATION'),
     z.literal('ERREUR_TECHNIQUE'),
     z.literal('ERREUR_INCONNUE')
-]);
+]).register(z.globalRegistry, {
+    description: 'Code du statut ou de l’erreur de la demande de paiement.'
+});
 
 export const zPaymentMethodUsedDto = z.object({
     value: z.string(),
@@ -1755,16 +1891,33 @@ export const zPaymentMethodUsedDto = z.object({
 });
 
 export const zPaymentRequestDto = z.object({
-    idDemandePaiement: z.string().optional(),
-    dateDebutEmploi: z.number(),
-    dateFinEmploi: z.number(),
-    dateVirement: z.number().optional(),
-    advanceAlreadyPayed: z.number().optional(),
-    advancePaymentDate: z.number().optional(),
-    mntVirement: z.number().optional(),
+    idDemandePaiement: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la demande de paiement, donné par l’URSSAF.'
+    }).optional(),
+    dateDebutEmploi: z.number().register(z.globalRegistry, {
+        description: 'Premier jour de la période d’emploi, en secondes Unix.'
+    }),
+    dateFinEmploi: z.number().register(z.globalRegistry, {
+        description: 'Dernier jour de la période d’emploi, en secondes Unix.'
+    }),
+    dateVirement: z.number().register(z.globalRegistry, {
+        description: 'Date du virement de l’URSSAF, en secondes Unix.'
+    }).optional(),
+    advanceAlreadyPayed: z.number().register(z.globalRegistry, {
+        description: 'Avance déjà payée par le client, en centimes.'
+    }).optional(),
+    advancePaymentDate: z.number().register(z.globalRegistry, {
+        description: 'Date de paiement de l’avance, en secondes Unix.'
+    }).optional(),
+    mntVirement: z.number().register(z.globalRegistry, {
+        description: 'Montant du virement de l’URSSAF, en euros.'
+    }).optional(),
     statut: zPaymentRequestStatusUrssafTp.optional()
 });
 
+/**
+ * Activité de services à la personne.
+ */
 export const zPersonalServiceActivity = z.enum([
     'GARDE_ENFANT_HANDICAPE',
     'ACCOMPAGNEMENT_ENFANT_HANDICAPE',
@@ -1793,7 +1946,11 @@ export const zPersonalServiceActivity = z.enum([
     'ASSISTANCE_PERSONNES_TEMPORAIREMENT_DEPENDANTES_A_DOMICILE',
     'COORDINATION_ET_GESTION',
     'DIVERS_NON_ELIGIBLE'
-]);
+]).register(z.globalRegistry, {
+    description: 'Activité de services à la personne.'
+});
+
+export const zPlatformChoice = z.enum(['ABBY', 'OTHER']);
 
 /**
  * Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.
@@ -1807,14 +1964,22 @@ export const zPlatformTransferStatus = z.enum([
     description: 'Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.'
 });
 
+/**
+ * Nature de l’opération : vente de biens, prestation ou débours.
+ */
 export const zProductType = z.enum([
     'sale_of_goods',
     'service_delivery',
     'commercial_or_craft_services',
     'sale_of_manufactured_goods',
     'disbursement'
-]);
+]).register(z.globalRegistry, {
+    description: 'Nature de l’opération : vente de biens, prestation ou débours.'
+});
 
+/**
+ * Unité de mesure.
+ */
 export const zProductUnit = z.enum([
     'unit',
     'gram',
@@ -1844,7 +2009,9 @@ export const zProductUnit = z.enum([
     'paragraph',
     'minute',
     'overnight_stay'
-]);
+]).register(z.globalRegistry, {
+    description: 'Unité de mesure.'
+});
 
 export const zMigrateSapProductLineDto = z.object({
     lineId: z.string().register(z.globalRegistry, {
@@ -2114,72 +2281,78 @@ export const zReadAssignmentDto = z.object({
 });
 
 export const zReadBankInformationDto = z.object({
-    bic: z.string(),
-    iban: z.string(),
-    holder: z.string()
+    bic: z.string().register(z.globalRegistry, {
+        description: 'Code BIC de la banque.'
+    }),
+    iban: z.string().register(z.globalRegistry, {
+        description: 'IBAN du compte bancaire.'
+    }),
+    holder: z.string().register(z.globalRegistry, {
+        description: 'Libellé bancaire, le plus souvent le nom de la banque.'
+    })
 });
 
 export const zReadBillingCustomerDto = z.object({
     id: z.string().register(z.globalRegistry, {
-        description: 'Unique identifier of the customer'
+        description: 'Identifiant du client.'
     }),
     legacyId: z.string().register(z.globalRegistry, {
-        description: 'Legacy identifier of the customer'
+        description: 'Ancien identifiant du client.'
     }),
     currency: zCurrencyCode.optional(),
     firstname: z.string().register(z.globalRegistry, {
-        description: 'First name of the customer'
+        description: 'Prénom du client.'
     }).optional(),
     lastname: z.string().register(z.globalRegistry, {
-        description: 'Last name of the customer'
+        description: 'Nom de famille du client.'
     }).optional(),
     phoneNumber: z.string().register(z.globalRegistry, {
-        description: 'Phone number of the customer'
+        description: 'Numéro de téléphone du client.'
     }).optional(),
     emails: z.array(z.string()).register(z.globalRegistry, {
-        description: 'Email addresses of the customer'
+        description: 'Adresses e-mail du client.'
     }).optional(),
     billingAddress: zAddressDto,
     deliveryAddress: zAddressDto.optional(),
     deliveryAddressIsSame: z.boolean().register(z.globalRegistry, {
-        description: 'Tell if delivery and billing address are deep equal or not'
+        description: '`true` si l’adresse de livraison est identique à l’adresse de facturation.'
     }),
     language: z.string().register(z.globalRegistry, {
-        description: 'Preferred language of the customer'
+        description: 'Code de la langue préférée du client.'
     }).optional(),
     name: z.string().register(z.globalRegistry, {
-        description: 'Full name of the customer'
+        description: 'Raison sociale du client, quand c’est une entreprise.'
     }).optional(),
     commercialName: z.string().register(z.globalRegistry, {
-        description: 'Commercial name of the customer'
+        description: 'Nom commercial du client.'
     }).optional(),
     siren: z.string().register(z.globalRegistry, {
-        description: 'SIREN number of the customer'
+        description: 'Numéro SIREN du client : les neuf premiers chiffres du SIRET.'
     }).optional(),
     siret: z.string().register(z.globalRegistry, {
-        description: 'SIRET number of the customer'
+        description: 'Numéro SIRET du client.'
     }).optional(),
     nafCode: z.string().register(z.globalRegistry, {
-        description: 'NAF code of the customer'
+        description: 'Code NAF du client.'
     }).optional(),
     vatNumber: z.string().register(z.globalRegistry, {
-        description: 'VAT number of the customer'
+        description: 'Numéro de TVA intracommunautaire du client.'
     }).optional(),
     token: z.string().register(z.globalRegistry, {
-        description: 'Token associated with the customer'
+        description: 'Jeton d’accès à l’espace client.'
     }),
     parent: z.lazy((): any => zReadBillingCustomerDto).optional(),
     contactId: z.string().register(z.globalRegistry, {
-        description: 'Contact identifier associated with the customer'
+        description: 'Identifiant du contact lié au client.'
     }).optional(),
     organizationId: z.string().register(z.globalRegistry, {
-        description: 'Organization identifier associated with the customer'
+        description: 'Identifiant de l’organisation liée au client.'
     }).optional(),
     isDefault: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if this is the default customer'
+        description: '`true` si le client est le contact par défaut de son organisation.'
     }).optional(),
     test: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if this is a test customer'
+        description: '`true` si le client est un client de démonstration.'
     })
 });
 
@@ -2193,37 +2366,61 @@ export const zReadBillingEmailDto = z.object({
 });
 
 export const zReadBillingEmitterDto = z.object({
-    name: z.string().optional(),
-    fullName: z.string().optional(),
-    email: z.string().optional(),
-    phone: z.string().optional(),
-    commercialName: z.string().optional(),
-    siret: z.string().optional(),
-    vatNumber: z.string().optional(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom de l’entreprise.'
+    }).optional(),
+    fullName: z.string().register(z.globalRegistry, {
+        description: 'Nom complet du propriétaire du compte.'
+    }).optional(),
+    email: z.string().register(z.globalRegistry, {
+        description: 'Adresse e-mail de facturation de l’entreprise, à défaut celle du propriétaire du compte.'
+    }).optional(),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone de facturation de l’entreprise, à défaut celui du propriétaire du compte.'
+    }).optional(),
+    commercialName: z.string().register(z.globalRegistry, {
+        description: 'Nom commercial de l’entreprise.'
+    }).optional(),
+    siret: z.string().register(z.globalRegistry, {
+        description: 'Numéro SIRET de l’entreprise.'
+    }).optional(),
+    vatNumber: z.string().register(z.globalRegistry, {
+        description: 'Numéro de TVA intracommunautaire de l’entreprise.'
+    }).optional(),
     rcsNumber: z.string().nullish(),
     rsacNumber: z.string().nullish(),
     legalStatus: zLegalStatus.optional(),
-    sapAgreementNumber: z.string().optional(),
-    hasVat: z.boolean().optional()
+    sapAgreementNumber: z.string().register(z.globalRegistry, {
+        description: 'Numéro de services à la personne (SAP) de l’entreprise.'
+    }).optional(),
+    hasVat: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’entreprise facture la TVA.'
+    }).optional()
 });
 
 export const zReadBillingLineImageDto = z.object({
     fileId: z.string().register(z.globalRegistry, {
-        description: 'File of the image, confirmed through POST /v2/billing/article-images/{fileId}/confirm'
+        description: 'Identifiant du fichier de l’image.'
     }),
     thumbnailUrl: z.string().nullable()
 });
 
 export const zReadBillingSectionConvertedAmountsDto = z.object({
-    subtotalAmountWithoutTax: z.number()
+    subtotalAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Somme HT des lignes de la section, en centimes, dans la devise du document.'
+    })
 });
 
 export const zReadBillingSectionDto = z.object({
-    id: z.string(),
-    title: z.string().max(120),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la section.'
+    }),
+    title: z.string().max(120).register(z.globalRegistry, {
+        description: 'Titre de la section.'
+    }),
     description: z.string().nullish(),
     subtotalAmountWithoutTax: z.number().register(z.globalRegistry, {
-        description: 'Somme HT des lignes de la section, remises de ligne et débours compris, avant remise globale. Même base non convertie que les totaux du document. Calculée, jamais stockée.'
+        description: 'Somme HT des lignes de la section, en centimes. Elle tient compte des remises de ligne, pas de la remise globale.'
     }).optional(),
     convertedAmounts: zReadBillingSectionConvertedAmountsDto.optional()
 });
@@ -2272,16 +2469,16 @@ export const zReadBillingStatisticsDto = z.object({
         description: 'Total tax amount for paid billings (in cents)'
     }),
     amountOverdueWithoutTax: z.number().register(z.globalRegistry, {
-        description: 'Total amount without tax for overdue billings (in cents)'
+        description: 'Total amount without tax for overdue billings (in cents). A partial payment lowers it in the same proportion as the amount with tax'
     }),
     amountOverdueTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount for overdue billings (in cents)'
+        description: 'Total amount with tax left to collect for overdue billings (in cents). Partial payments are deducted'
     }),
     amountWaitingWithoutTax: z.number().register(z.globalRegistry, {
-        description: 'Total amount without tax for waiting billings (in cents)'
+        description: 'Total amount without tax for waiting billings (in cents). A partial payment lowers it in the same proportion as the amount with tax'
     }),
     amountWaitingTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount for waiting billings (in cents)'
+        description: 'Total amount with tax left to collect for waiting billings (in cents). Partial payments are deducted'
     }),
     amountSignedWithoutTax: z.number().register(z.globalRegistry, {
         description: 'Total amount without tax for signed billings (in cents)'
@@ -2434,8 +2631,12 @@ export const zReadContactDto = z.object({
 
 export const zReadCurrencyDto = z.object({
     currencyCode: zCurrencyCode,
-    currencyDate: z.number(),
-    currencyRate: z.number(),
+    currencyDate: z.number().register(z.globalRegistry, {
+        description: 'Date du taux de conversion, en secondes Unix.'
+    }),
+    currencyRate: z.number().register(z.globalRegistry, {
+        description: 'Taux de conversion : nombre d’unités de la devise pour 1 euro.'
+    }),
     origin: zCurrencyOrigin
 });
 
@@ -2478,14 +2679,30 @@ export const zReadEstimateAdvanceLinesDto = z.object({
 });
 
 export const zReadFileDto = z.object({
-    id: z.string(),
-    name: z.string(),
-    extension: z.string(),
-    mimeType: z.string(),
-    url: z.string(),
-    relativeUrl: z.string(),
-    isCertified: z.boolean().optional(),
-    isCertifiable: z.boolean().optional()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du fichier.'
+    }),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom du fichier.'
+    }),
+    extension: z.string().register(z.globalRegistry, {
+        description: 'Extension du fichier.'
+    }),
+    mimeType: z.string().register(z.globalRegistry, {
+        description: 'Type MIME du fichier.'
+    }),
+    url: z.string().register(z.globalRegistry, {
+        description: 'URL complète du fichier.'
+    }),
+    relativeUrl: z.string().register(z.globalRegistry, {
+        description: 'URL relative du fichier, sans nom de domaine.'
+    }),
+    isCertified: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le fichier porte un cachet électronique. Sur une pièce jointe de document, `false` ne prouve pas l’absence de cachet.'
+    }).optional(),
+    isCertifiable: z.boolean().register(z.globalRegistry, {
+        description: 'Indicateur qui dépend de la date de création du fichier. Il ne garantit pas que le fichier peut recevoir un cachet électronique, ni le contraire.'
+    }).optional()
 });
 
 export const zReadFooterLogoDto = z.object({
@@ -3164,7 +3381,18 @@ export const zReadMeEInvoicingDto = z.object({
     failureKind: zRegistrationFailureKind.nullable(),
     paArrivalConfirmationPending: z.boolean().register(z.globalRegistry, {
         description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
-    }).optional()
+    }).optional(),
+    paArrivalAgreementLive: z.boolean().register(z.globalRegistry, {
+        description: 'Vrai tant qu\'un accord d\'arrivée chez Abby est en cours : encore valable (48 h), pris par les ops, ou dont le transfert est lancé ou fait (D-15663). Faux sans accord, accord expiré ou transfert échoué. Absent si la lecture est indisponible.'
+    }).optional(),
+    paArrivalMakeAbbyIneligibilityReason: zPaArrivalIneligibilityReason.nullish(),
+    heldByOtherPlatform: z.boolean().register(z.globalRegistry, {
+        description: 'Vrai quand la dernière observation de l\'annuaire montre la ligne de l\'entreprise chez une autre plateforme, quel que soit le statut de l\'inscription (D-15663). Faux si le flag `e-invoicing-held-elsewhere-choice` est éteint pour l\'entreprise ou si la lecture est indisponible.'
+    }).optional(),
+    currentPlatformName: z.string().nullish(),
+    platformChoice: zPlatformChoice.nullish(),
+    platformChoiceDecidedAt: z.iso.datetime({ offset: true }).nullish(),
+    heldElsewhereJourneyStartedAt: z.iso.datetime({ offset: true }).nullish()
 });
 
 export const zRegulationsDto = z.object({
@@ -3194,34 +3422,42 @@ export const zReconciliateInvoiceDto = z.object({
 });
 
 /**
- * The frequency at which reminders should be sent
+ * Rythme des relances : `on_due_date` en envoie une seule, le jour de l’échéance ; `every_week` en envoie une par semaine à partir de l’échéance.
  */
 export const zReminderFrequency = z.enum(['on_due_date', 'every_week']).register(z.globalRegistry, {
-    description: 'The frequency at which reminders should be sent'
+    description: 'Rythme des relances : `on_due_date` en envoie une seule, le jour de l’échéance ; `every_week` en envoie une par semaine à partir de l’échéance.'
 });
 
 export const zBillingReminderDto = z.object({
     inCopy: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if the sender should be in copy of the reminder'
+        description: '`true` envoie une copie de chaque relance à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.'
     }),
     frequency: zReminderFrequency,
     numberOfRemindersToSend: z.number().register(z.globalRegistry, {
-        description: 'The number of reminders to be sent'
+        description: 'Nombre de relances à envoyer avec `every_week`, de 1 à 6.'
     }),
     active: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if the reminder is active'
+        description: '`true` active les relances, `false` les arrête.'
     }),
     recipients: z.array(z.string()).register(z.globalRegistry, {
-        description: 'Array of email addresses to receive the reminder'
+        description: 'Adresses e-mail qui reçoivent les relances. La liste envoyée remplace la liste enregistrée.'
     }).optional()
 });
 
 export const zReminderDto = z.object({
-    inCopy: z.boolean(),
+    inCopy: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’envoi d’une copie des relances à l’entreprise est activé.'
+    }),
     frequency: zReminderFrequency,
-    numberOfRemindersToSend: z.number(),
-    active: z.boolean(),
-    recipients: z.array(z.string())
+    numberOfRemindersToSend: z.number().register(z.globalRegistry, {
+        description: 'Nombre de relances à envoyer avec `every_week`.'
+    }),
+    active: z.boolean().register(z.globalRegistry, {
+        description: '`true` si les relances sont activées.'
+    }),
+    recipients: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Adresses e-mail enregistrées pour les relances.'
+    })
 });
 
 export const zRentabilityPreferencesDto = z.object({
@@ -3686,22 +3922,22 @@ export const zUpdateAdvanceAmountDto = z.object({
 
 export const zUpdateAdvanceGeneralInformationsDto = z.object({
     headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
+        description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
+        description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
+        description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.'
     }).optional(),
     mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
+        description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.'
     }).optional(),
     paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
+        description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.'
     }).optional(),
     otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
+        description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.'
     }).optional(),
     vatMention: zAnyVatMention.nullish(),
     latePenalty: zBillingLatePenaltyDto.nullish(),
@@ -3715,33 +3951,33 @@ export const zUpdateAdvanceGeneralInformationsDto = z.object({
 
 export const zUpdateAdvanceTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+        description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.'
     }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
+        description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.'
     }).optional(),
     deliveryDate: z.number().gte(0).lte(4102444800).nullish()
 });
 
 export const zUpdateAssetGeneralInformationsDto = z.object({
     headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
+        description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
+        description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
+        description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.'
     }).optional(),
     mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
+        description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.'
     }).optional(),
     paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
+        description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.'
     }).optional(),
     otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
+        description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.'
     }).optional(),
     vatMention: zAnyVatMention.nullish(),
     latePenalty: zBillingLatePenaltyDto.nullish(),
@@ -3751,11 +3987,11 @@ export const zUpdateAssetGeneralInformationsDto = z.object({
 
 export const zUpdateAssetTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+        description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.'
     }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
+        description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.'
     }).optional(),
     deliveryDate: z.number().gte(0).lte(4102444800).nullish()
 });
@@ -3767,7 +4003,7 @@ export const zUpdateBillingBankInformationDto = z.object({
 export const zUpdateBillingCurrencyDto = z.object({
     currency: zCurrencyCode,
     currencyRate: z.number().register(z.globalRegistry, {
-        description: 'The conversion rate from the billing currency to the new currency'
+        description: 'Taux de conversion : nombre d’unités de la nouvelle devise pour 1 euro. Absent : l’API applique le taux officiel connu à la date d’émission.'
     }).optional()
 });
 
@@ -3916,22 +4152,22 @@ export const zUpdateEstimateAdvanceLinesDto = z.object({
 
 export const zUpdateEstimateGeneralInformationsDto = z.object({
     headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
+        description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
+        description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
+        description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.'
     }).optional(),
     mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
+        description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.'
     }).optional(),
     paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
+        description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.'
     }).optional(),
     otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
+        description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.'
     }).optional(),
     vatMention: zAnyVatMention.nullish(),
     latePenalty: zBillingLatePenaltyDto.nullish(),
@@ -3941,11 +4177,11 @@ export const zUpdateEstimateGeneralInformationsDto = z.object({
 
 export const zUpdateEstimateTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+        description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.'
     }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
+        description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.'
     }).optional(),
     deliveryDate: z.number().gte(0).lte(4102444800).nullish(),
     expiredAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
@@ -3973,40 +4209,52 @@ export const zUpdateInvoiceDeliveryAddressDto = z.object({
 });
 
 export const zUpdateInvoiceFrequencyDto = z.object({
-    from: z.string(),
-    to: z.string(),
-    frequency: z.number(),
+    from: z.string().register(z.globalRegistry, {
+        description: 'Date de départ de la récurrence, au format `YYYY-MM-DD`. La première facture est générée au moins un intervalle après cette date.'
+    }),
+    to: z.string().register(z.globalRegistry, {
+        description: 'Date de fin de la récurrence, au format `YYYY-MM-DD`. Aucune facture n’est générée après cette date.'
+    }),
+    frequency: z.number().register(z.globalRegistry, {
+        description: 'Nombre d’unités `interval` entre deux factures. Entier supérieur ou égal à 1.'
+    }),
     interval: zFrequencyInterval,
-    finalizeInvoice: z.boolean(),
-    sendByMail: z.boolean(),
-    inCopy: z.boolean()
+    finalizeInvoice: z.boolean().register(z.globalRegistry, {
+        description: '`true` finalise chaque facture générée, `false` la laisse en brouillon.'
+    }),
+    sendByMail: z.boolean().register(z.globalRegistry, {
+        description: '`true` envoie chaque facture finalisée au client par e-mail. Sans effet quand `finalizeInvoice` vaut `false`.'
+    }),
+    inCopy: z.boolean().register(z.globalRegistry, {
+        description: '`true` envoie une copie de l’e-mail du client à l’adresse e-mail de facturation de l’entreprise, à défaut à celle du propriétaire du compte.'
+    })
 });
 
 export const zUpdateInvoiceGeneralInformationsDto = z.object({
     headerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the header of the billing'
+        description: 'Note affichée en tête du document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     footerNote: z.string().register(z.globalRegistry, {
-        description: 'Custom note to be displayed in the footer of the billing'
+        description: 'Note affichée en pied de document, en texte ou en HTML. Absente : la note enregistrée est gardée, mais la réponse l’omet (renvoyez-la pour l’y retrouver) ; chaîne vide : elle est effacée.'
     }).optional(),
     generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
-        description: 'General terms and conditions of sale to be included in the billing'
+        description: 'Conditions générales de vente du document, en texte ou en HTML. Absentes : les conditions enregistrées sont gardées, mais la réponse les omet (renvoyez-les pour les y retrouver) ; chaîne vide : elles sont effacées.'
     }).optional(),
     mentionMediator: z.string().register(z.globalRegistry, {
-        description: 'Mention mediateur to be included in the billing'
+        description: 'Mention du médiateur de la consommation, en texte ou en HTML. Absente : la mention actuelle est gardée ; chaîne vide : elle est effacée.'
     }).optional(),
     paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
-        description: 'Array of accepted payment methods for the billing'
+        description: 'Moyens de paiement acceptés : la liste envoyée remplace la liste actuelle. Absente : la liste est vidée.'
     }).optional(),
     otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
+        description: 'Nom de l’autre moyen de paiement. Obligatoire quand `paymentMethods` contient `other`, refusé sinon.'
     }).optional(),
     vatMention: zAnyVatMention.nullish(),
     latePenalty: zBillingLatePenaltyDto.nullish(),
     lumpSumCompensation: zBillingLumpSumCompensationDto.nullish(),
     discountAdvancePayment: zBillingDiscountAdvancePaymentDto.nullish(),
     isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if online payment is activated for this invoice'
+        description: '`true` active le paiement en ligne et demande un compte de paiement actif. `false` ou absent : le paiement en ligne est désactivé.'
     }).optional(),
     reminder: zBillingReminderDto.optional()
 });
@@ -4017,11 +4265,11 @@ export const zUpdateInvoicePaymentRequestDto = z.object({
 
 export const zUpdateInvoiceTimelineDto = z.object({
     emittedAt: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'The timestamp when the invoice was emitted, in seconds. Omitted: the current emission date is kept'
+        description: 'Date d’émission, en secondes Unix. Facultative : absente, la date actuelle est gardée.'
     }).optional(),
     paymentDelay: zPaymentDelay,
     customDueDate: z.number().gte(0).lte(4102444800).register(z.globalRegistry, {
-        description: 'Custom due date for the invoice when payment delay is OTHER, in seconds'
+        description: 'Date d’échéance, en secondes Unix. Obligatoire quand `paymentDelay` vaut `other`, refusée sinon.'
     }).optional(),
     deliveryDate: z.number().gte(0).lte(4102444800).nullish()
 });
@@ -4141,33 +4389,37 @@ export const zUploadThemeAssetDto = z.object({
 
 export const zUrssafRoundingDriftLineDto = z.object({
     lineId: z.string().register(z.globalRegistry, {
-        description: 'Id of the invoice line whose transmitted amounts do not add up.'
+        description: 'Identifiant de la ligne dont les montants sont à corriger.'
     }),
     driftHtCents: z.number().register(z.globalRegistry, {
-        description: 'Difference in cents between the transmitted line total excl. tax and the stored one.'
+        description: 'Écart, en centimes, entre deux montants HT de la ligne : celui calculé pour l’URSSAF et celui de la facture.'
     }),
     driftTtcCents: z.number().register(z.globalRegistry, {
-        description: 'Difference in cents between the transmitted line total incl. tax and the stored one.'
+        description: 'Écart, en centimes, entre deux montants TTC de la ligne : celui calculé pour l’URSSAF et celui de la facture.'
     }),
     suggestedUnitAmountCents: z.number().nullable(),
     suggestedIsTaxIncluded: z.boolean().register(z.globalRegistry, {
-        description: 'Whether the suggested amount is expressed tax-included.'
+        description: '`true` si le prix proposé est TTC, `false` s’il est HT.'
     })
 });
 
 export const zUrssafRoundingDriftMetadataDto = z.object({
-    lines: z.array(zUrssafRoundingDriftLineDto),
+    lines: z.array(zUrssafRoundingDriftLineDto).register(z.globalRegistry, {
+        description: 'Lignes dont les montants sont à corriger.'
+    }),
     totalDriftHtCents: z.number().register(z.globalRegistry, {
-        description: 'Difference in cents between the sum of transmitted line totals excl. tax and the invoice total.'
+        description: 'Écart, en centimes, entre la somme HT des lignes calculée pour l’URSSAF et le total HT de la facture.'
     }),
     totalDriftTtcCents: z.number().register(z.globalRegistry, {
-        description: 'Difference in cents between the sum of transmitted line totals incl. tax and the invoice total.'
+        description: 'Écart, en centimes, entre la somme TTC des lignes calculée pour l’URSSAF et le total TTC de la facture.'
     })
 });
 
 export const zFinalizeRequirementDto = z.object({
     name: zFinalizeRequirementName,
-    message: z.string(),
+    message: z.string().register(z.globalRegistry, {
+        description: 'Explication de la condition, en français.'
+    }),
     metadata: zUrssafRoundingDriftMetadataDto.optional()
 });
 
@@ -4280,6 +4532,9 @@ export const zReadMeDto = z.object({
     eInvoicing: zReadMeEInvoicingDto
 });
 
+/**
+ * Code du taux de TVA : `FR_2000` pour 20 %.
+ */
 export const zVatCode = z.enum([
     'FR_210',
     'FR_550',
@@ -4289,7 +4544,9 @@ export const zVatCode = z.enum([
     'FR_00HT',
     'FR_00UE',
     'FR_0HUE'
-]);
+]).register(z.globalRegistry, {
+    description: 'Code du taux de TVA : `FR_2000` pour 20 %.'
+});
 
 export const zCreateProductDto = z.object({
     type: zProductType,
@@ -4441,36 +4698,66 @@ export const zReadAccountingIncomeBookCollectionDto = z.object({
 });
 
 export const zReadBillingDetailsLineDto = z.object({
-    generatedId: z.string().optional(),
-    id: z.string().optional(),
-    unitPrice: z.number(),
-    unitPriceHT: z.number(),
-    productId: z.string().optional(),
-    quantity: z.number().optional(),
+    generatedId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant temporaire de la ligne, amené à disparaître. Utilisez `id`.'
+    }).optional(),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la ligne.'
+    }).optional(),
+    unitPrice: z.number().register(z.globalRegistry, {
+        description: 'Prix unitaire, en centimes. TTC si `isTaxIncluded` vaut `true`, HT sinon.'
+    }),
+    unitPriceHT: z.number().register(z.globalRegistry, {
+        description: 'Prix unitaire HT, en centimes.'
+    }),
+    productId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du produit lié à la ligne.'
+    }).optional(),
+    quantity: z.number().register(z.globalRegistry, {
+        description: 'Quantité de la ligne, dans l’unité `quantityUnit`.'
+    }).optional(),
     quantityUnit: zProductUnit.optional(),
-    designation: z.string(),
-    reference: z.string().optional(),
-    description: z.string().optional(),
-    isDeliveryOfGoods: z.boolean(),
+    designation: z.string().register(z.globalRegistry, {
+        description: 'Nom du produit ou du service.'
+    }),
+    reference: z.string().register(z.globalRegistry, {
+        description: 'Référence du produit ou du service.'
+    }).optional(),
+    description: z.string().register(z.globalRegistry, {
+        description: 'Description du produit ou du service, en texte ou en HTML.'
+    }).optional(),
+    isDeliveryOfGoods: z.boolean().register(z.globalRegistry, {
+        description: '`true` si la ligne est marquée comme une livraison de biens.'
+    }),
     type: zProductType.optional(),
     vatCode: zVatCode.optional(),
     personalServiceActivity: zPersonalServiceActivity.optional(),
-    priceWithoutTaxBeforeDiscount: z.number(),
-    discountAmount: z.number(),
+    priceWithoutTaxBeforeDiscount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la ligne avant la remise de ligne, en centimes.'
+    }),
+    discountAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la remise de ligne, en centimes.'
+    }),
     discount: zDiscountLineDto,
-    priceWithoutTaxAfterDiscount: z.number(),
-    vatAmount: z.number(),
-    priceTotalTax: z.number(),
+    priceWithoutTaxAfterDiscount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la ligne après la remise de ligne, en centimes.'
+    }),
+    vatAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant de la TVA de la ligne, en centimes.'
+    }),
+    priceTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC de la ligne après la remise de ligne, en centimes.'
+    }),
     convertedAmounts: zConvertedAmountsLineDto.optional(),
     isTaxIncluded: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates whether the unit price includes tax (TTC) or excludes tax (HT)'
+        description: '`true` si `unitPrice` est TTC, `false` s’il est HT.'
     }).optional(),
     sectionId: z.string().register(z.globalRegistry, {
-        description: 'Id de la section de la ligne, absent si la ligne est hors section'
+        description: 'Identifiant de la section de la ligne. Absent si la ligne est hors section.'
     }).optional(),
     image: zReadBillingLineImageDto.nullish(),
     showImage: z.boolean().register(z.globalRegistry, {
-        description: 'Whether the image is shown on the document. True by default; only meaningful with an image'
+        description: '`true` si l’affichage de l’image est activé. Vaut aussi `true` quand la ligne n’a pas d’image.'
     }).optional()
 });
 
@@ -4647,8 +4934,12 @@ export const zUpdateProductDto = z.object({
 
 export const zVatDetailDto = z.object({
     vatCode: zVatCode,
-    amount: z.number(),
-    vatRate: z.number()
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant de la TVA à ce taux, en centimes.'
+    }),
+    vatRate: z.number().register(z.globalRegistry, {
+        description: 'Taux de TVA, en centièmes de pour cent : 2000 vaut 20 %.'
+    })
 });
 
 export const zConvertedAmountsDto = z.object({
@@ -4683,27 +4974,63 @@ export const zEstimateTotalDto = z.object({
 });
 
 export const zReadInvoiceTotalWithoutConvertedAmountsDto = z.object({
-    amountWithoutTaxBeforeDiscount: z.number(),
-    amountWithoutTaxAfterDiscount: z.number(),
-    amountWithTaxAfterDiscount: z.number(),
-    remainingAmountWithoutTax: z.number(),
-    remainingAmountWithTax: z.number(),
-    remainingReconciliateAmount: z.number(),
-    discountAmount: z.number().optional(),
-    vatDetails: z.array(zVatDetailDto),
-    amountWithoutTaxBeforeDiscountWithoutDisbursement: z.number()
+    amountWithoutTaxBeforeDiscount: z.number().register(z.globalRegistry, {
+        description: 'Total HT avant la remise globale, en centimes.'
+    }),
+    amountWithoutTaxAfterDiscount: z.number().register(z.globalRegistry, {
+        description: 'Total HT après la remise globale, en centimes.'
+    }),
+    amountWithTaxAfterDiscount: z.number().register(z.globalRegistry, {
+        description: 'Total TTC après la remise globale, en centimes.'
+    }),
+    remainingAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total HT après déduction des acomptes, en centimes.'
+    }),
+    remainingAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Total TTC après déduction des acomptes, en centimes.'
+    }),
+    remainingReconciliateAmount: z.number().register(z.globalRegistry, {
+        description: 'Solde TTC du document à rapprocher d’un paiement, en centimes. Sur une facture en brouillon, il peut ne pas suivre les modifications des lignes.'
+    }),
+    discountAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la remise globale, en centimes.'
+    }).optional(),
+    vatDetails: z.array(zVatDetailDto).register(z.globalRegistry, {
+        description: 'Montants de TVA par taux non nul, en centimes.'
+    }),
+    amountWithoutTaxBeforeDiscountWithoutDisbursement: z.number().register(z.globalRegistry, {
+        description: 'Somme HT des lignes hors débours, avant la remise globale, en centimes.'
+    })
 });
 
 export const zReadInvoiceTotalDto = z.object({
-    amountWithoutTaxBeforeDiscount: z.number(),
-    amountWithoutTaxAfterDiscount: z.number(),
-    amountWithTaxAfterDiscount: z.number(),
-    remainingAmountWithoutTax: z.number(),
-    remainingAmountWithTax: z.number(),
-    remainingReconciliateAmount: z.number(),
-    discountAmount: z.number().optional(),
-    vatDetails: z.array(zVatDetailDto),
-    amountWithoutTaxBeforeDiscountWithoutDisbursement: z.number(),
+    amountWithoutTaxBeforeDiscount: z.number().register(z.globalRegistry, {
+        description: 'Total HT avant la remise globale, en centimes.'
+    }),
+    amountWithoutTaxAfterDiscount: z.number().register(z.globalRegistry, {
+        description: 'Total HT après la remise globale, en centimes.'
+    }),
+    amountWithTaxAfterDiscount: z.number().register(z.globalRegistry, {
+        description: 'Total TTC après la remise globale, en centimes.'
+    }),
+    remainingAmountWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Total HT après déduction des acomptes, en centimes.'
+    }),
+    remainingAmountWithTax: z.number().register(z.globalRegistry, {
+        description: 'Total TTC après déduction des acomptes, en centimes.'
+    }),
+    remainingReconciliateAmount: z.number().register(z.globalRegistry, {
+        description: 'Solde TTC du document à rapprocher d’un paiement, en centimes. Sur une facture en brouillon, il peut ne pas suivre les modifications des lignes.'
+    }),
+    discountAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la remise globale, en centimes.'
+    }).optional(),
+    vatDetails: z.array(zVatDetailDto).register(z.globalRegistry, {
+        description: 'Montants de TVA par taux non nul, en centimes.'
+    }),
+    amountWithoutTaxBeforeDiscountWithoutDisbursement: z.number().register(z.globalRegistry, {
+        description: 'Somme HT des lignes hors débours, avant la remise globale, en centimes.'
+    }),
     convertedAmounts: zReadInvoiceTotalWithoutConvertedAmountsDto.optional()
 });
 
@@ -4719,6 +5046,9 @@ export const zTotalDto = z.object({
     convertedAmounts: zConvertedAmountsDto.optional()
 });
 
+/**
+ * Code de la mention de TVA.
+ */
 export const zVatMention = z.enum([
     'not_subject',
     'second_hand_good',
@@ -4741,17 +5071,29 @@ export const zVatMention = z.enum([
     'vat_reduced_rate_2',
     'vat_article_261c_cgi',
     'vat_exemption_294_cgi'
-]);
+]).register(z.globalRegistry, {
+    description: 'Code de la mention de TVA.'
+});
 
 export const zBillingLegalsDto = z.object({
-    headerNote: z.string().optional(),
-    footerNote: z.string().optional(),
-    generalTermsAndConditionsOfSale: z.string().optional(),
-    mentionMediator: z.string().optional(),
+    headerNote: z.string().register(z.globalRegistry, {
+        description: 'Note en tête du document, en texte ou en HTML.'
+    }).optional(),
+    footerNote: z.string().register(z.globalRegistry, {
+        description: 'Note en pied de document, en texte ou en HTML.'
+    }).optional(),
+    generalTermsAndConditionsOfSale: z.string().register(z.globalRegistry, {
+        description: 'Conditions générales de vente du document, en texte ou en HTML.'
+    }).optional(),
+    mentionMediator: z.string().register(z.globalRegistry, {
+        description: 'Mention du médiateur de la consommation, en texte ou en HTML.'
+    }).optional(),
     vatMention: zVatMention,
-    paymentMethods: z.array(zPaymentMethod),
+    paymentMethods: z.array(zPaymentMethod).register(z.globalRegistry, {
+        description: 'Moyens de paiement.'
+    }),
     otherPaymentMethod: z.string().register(z.globalRegistry, {
-        description: 'Other payment method'
+        description: 'Nom de l’autre moyen de paiement, quand `paymentMethods` contient `other`.'
     }).optional()
 });
 
@@ -4848,43 +5190,81 @@ export const zReadAccountingBookDto = z.object({
 });
 
 export const zReadAdvanceDto = z.object({
-    id: z.string(),
-    number: z.string().optional(),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du document.'
+    }),
+    number: z.string().register(z.globalRegistry, {
+        description: 'Numéro du document, attribué à la finalisation.'
+    }).optional(),
     title: z.string().register(z.globalRegistry, {
-        description: 'Title of the billing document'
+        description: 'Titre du document.'
     }).optional(),
     type: zBillingType,
     state: zBillingState,
     customer: zReadBillingCustomerDto,
     locale: zBillingLocale,
-    emittedAt: z.number(),
-    archivedAt: z.number().optional(),
+    emittedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’émission, en secondes Unix.'
+    }),
+    archivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’archivage, en secondes Unix.'
+    }).optional(),
     offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
-    locked: z.boolean().optional(),
-    finalizable: z.boolean(),
-    test: z.boolean(),
-    isEditable: z.boolean(),
+    locked: z.boolean().register(z.globalRegistry, {
+        description: 'Champ réservé, non renvoyé aujourd’hui.'
+    }).optional(),
+    finalizable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.'
+    }),
+    test: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document a été créé en mode test.'
+    }),
+    isEditable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être modifié.'
+    }),
     currencyCode: zCurrencyCode,
     currency: zReadCurrencyDto,
-    lastDownloadAt: z.number().optional(),
-    attachments: z.array(zReadFileDto),
-    finalizeRequirements: z.array(zFinalizeRequirementDto),
-    warnings: z.array(zBillingWarningDto),
+    lastDownloadAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier téléchargement du PDF, en secondes Unix.'
+    }).optional(),
+    attachments: z.array(zReadFileDto).register(z.globalRegistry, {
+        description: 'Fichiers joints au document.'
+    }),
+    finalizeRequirements: z.array(zFinalizeRequirementDto).register(z.globalRegistry, {
+        description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.'
+    }),
+    warnings: z.array(zBillingWarningDto).register(z.globalRegistry, {
+        description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.'
+    }),
     emitter: zReadBillingEmitterDto,
     bankInformation: zReadBankInformationDto.optional(),
     billingLegals: zBillingLegalsDto,
-    createdAt: z.number(),
-    updatedAt: z.number(),
-    deliveryDate: z.number().optional(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création, en secondes Unix.'
+    }),
+    updatedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de la dernière modification, en secondes Unix.'
+    }),
+    deliveryDate: z.number().register(z.globalRegistry, {
+        description: 'Date de livraison, en secondes Unix.'
+    }).optional(),
     optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
-    isDeletable: z.boolean(),
-    displayDeliveryAddress: z.boolean(),
-    finalizedAt: z.number().optional(),
-    lastSendByEmailAt: z.number().optional(),
+    isDeletable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être supprimé.'
+    }),
+    displayDeliveryAddress: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.'
+    }),
+    finalizedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de finalisation, en secondes Unix.'
+    }).optional(),
+    lastSendByEmailAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier envoi par e-mail, en secondes Unix.'
+    }).optional(),
     themeId: z.string().register(z.globalRegistry, {
-        description: 'ID of the theme applied to this document when set'
+        description: 'Identifiant du thème appliqué au document.'
     }).optional(),
     paymentDelay: zPaymentDelay,
     dueAt: z.number().optional(),
@@ -4920,43 +5300,81 @@ export const zReadAdvanceDto = z.object({
 });
 
 export const zReadAssetDto = z.object({
-    id: z.string(),
-    number: z.string().optional(),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du document.'
+    }),
+    number: z.string().register(z.globalRegistry, {
+        description: 'Numéro du document, attribué à la finalisation.'
+    }).optional(),
     title: z.string().register(z.globalRegistry, {
-        description: 'Title of the billing document'
+        description: 'Titre du document.'
     }).optional(),
     type: zBillingType,
     state: zBillingState,
     customer: zReadBillingCustomerDto,
     locale: zBillingLocale,
-    emittedAt: z.number(),
-    archivedAt: z.number().optional(),
+    emittedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’émission, en secondes Unix.'
+    }),
+    archivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’archivage, en secondes Unix.'
+    }).optional(),
     offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
-    locked: z.boolean().optional(),
-    finalizable: z.boolean(),
-    test: z.boolean(),
-    isEditable: z.boolean(),
+    locked: z.boolean().register(z.globalRegistry, {
+        description: 'Champ réservé, non renvoyé aujourd’hui.'
+    }).optional(),
+    finalizable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.'
+    }),
+    test: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document a été créé en mode test.'
+    }),
+    isEditable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être modifié.'
+    }),
     currencyCode: zCurrencyCode,
     currency: zReadCurrencyDto,
-    lastDownloadAt: z.number().optional(),
-    attachments: z.array(zReadFileDto),
-    finalizeRequirements: z.array(zFinalizeRequirementDto),
-    warnings: z.array(zBillingWarningDto),
+    lastDownloadAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier téléchargement du PDF, en secondes Unix.'
+    }).optional(),
+    attachments: z.array(zReadFileDto).register(z.globalRegistry, {
+        description: 'Fichiers joints au document.'
+    }),
+    finalizeRequirements: z.array(zFinalizeRequirementDto).register(z.globalRegistry, {
+        description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.'
+    }),
+    warnings: z.array(zBillingWarningDto).register(z.globalRegistry, {
+        description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.'
+    }),
     emitter: zReadBillingEmitterDto,
     bankInformation: zReadBankInformationDto.optional(),
     billingLegals: zBillingLegalsDto,
-    createdAt: z.number(),
-    updatedAt: z.number(),
-    deliveryDate: z.number().optional(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création, en secondes Unix.'
+    }),
+    updatedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de la dernière modification, en secondes Unix.'
+    }),
+    deliveryDate: z.number().register(z.globalRegistry, {
+        description: 'Date de livraison, en secondes Unix.'
+    }).optional(),
     optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
-    isDeletable: z.boolean(),
-    displayDeliveryAddress: z.boolean(),
-    finalizedAt: z.number().optional(),
-    lastSendByEmailAt: z.number().optional(),
+    isDeletable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être supprimé.'
+    }),
+    displayDeliveryAddress: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.'
+    }),
+    finalizedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de finalisation, en secondes Unix.'
+    }).optional(),
+    lastSendByEmailAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier envoi par e-mail, en secondes Unix.'
+    }).optional(),
     themeId: z.string().register(z.globalRegistry, {
-        description: 'ID of the theme applied to this document when set'
+        description: 'Identifiant du thème appliqué au document.'
     }).optional(),
     lines: z.array(zReadBillingDetailsLineDto),
     sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
@@ -5119,43 +5537,81 @@ export const zReadEntryDto = z.object({
 });
 
 export const zReadEstimateDto = z.object({
-    id: z.string(),
-    number: z.string().optional(),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du document.'
+    }),
+    number: z.string().register(z.globalRegistry, {
+        description: 'Numéro du document, attribué à la finalisation.'
+    }).optional(),
     title: z.string().register(z.globalRegistry, {
-        description: 'Title of the billing document'
+        description: 'Titre du document.'
     }).optional(),
     type: zBillingType,
     state: zBillingState,
     customer: zReadBillingCustomerDto,
     locale: zBillingLocale,
-    emittedAt: z.number(),
-    archivedAt: z.number().optional(),
+    emittedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’émission, en secondes Unix.'
+    }),
+    archivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’archivage, en secondes Unix.'
+    }).optional(),
     offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
-    locked: z.boolean().optional(),
-    finalizable: z.boolean(),
-    test: z.boolean(),
-    isEditable: z.boolean(),
+    locked: z.boolean().register(z.globalRegistry, {
+        description: 'Champ réservé, non renvoyé aujourd’hui.'
+    }).optional(),
+    finalizable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.'
+    }),
+    test: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document a été créé en mode test.'
+    }),
+    isEditable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être modifié.'
+    }),
     currencyCode: zCurrencyCode,
     currency: zReadCurrencyDto,
-    lastDownloadAt: z.number().optional(),
-    attachments: z.array(zReadFileDto),
-    finalizeRequirements: z.array(zFinalizeRequirementDto),
-    warnings: z.array(zBillingWarningDto),
+    lastDownloadAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier téléchargement du PDF, en secondes Unix.'
+    }).optional(),
+    attachments: z.array(zReadFileDto).register(z.globalRegistry, {
+        description: 'Fichiers joints au document.'
+    }),
+    finalizeRequirements: z.array(zFinalizeRequirementDto).register(z.globalRegistry, {
+        description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.'
+    }),
+    warnings: z.array(zBillingWarningDto).register(z.globalRegistry, {
+        description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.'
+    }),
     emitter: zReadBillingEmitterDto,
     bankInformation: zReadBankInformationDto.optional(),
     billingLegals: zBillingLegalsDto,
-    createdAt: z.number(),
-    updatedAt: z.number(),
-    deliveryDate: z.number().optional(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création, en secondes Unix.'
+    }),
+    updatedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de la dernière modification, en secondes Unix.'
+    }),
+    deliveryDate: z.number().register(z.globalRegistry, {
+        description: 'Date de livraison, en secondes Unix.'
+    }).optional(),
     optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
-    isDeletable: z.boolean(),
-    displayDeliveryAddress: z.boolean(),
-    finalizedAt: z.number().optional(),
-    lastSendByEmailAt: z.number().optional(),
+    isDeletable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être supprimé.'
+    }),
+    displayDeliveryAddress: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.'
+    }),
+    finalizedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de finalisation, en secondes Unix.'
+    }).optional(),
+    lastSendByEmailAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier envoi par e-mail, en secondes Unix.'
+    }).optional(),
     themeId: z.string().register(z.globalRegistry, {
-        description: 'ID of the theme applied to this document when set'
+        description: 'Identifiant du thème appliqué au document.'
     }).optional(),
     paymentDelay: zPaymentDelay,
     expiredAt: z.number(),
@@ -5182,52 +5638,104 @@ export const zReadEstimateDto = z.object({
 });
 
 export const zReadInvoiceDto = z.object({
-    id: z.string(),
-    number: z.string().optional(),
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du document.'
+    }),
+    number: z.string().register(z.globalRegistry, {
+        description: 'Numéro du document, attribué à la finalisation.'
+    }).optional(),
     title: z.string().register(z.globalRegistry, {
-        description: 'Title of the billing document'
+        description: 'Titre du document.'
     }).optional(),
     type: zBillingType,
     state: zBillingState,
     customer: zReadBillingCustomerDto,
     locale: zBillingLocale,
-    emittedAt: z.number(),
-    archivedAt: z.number().optional(),
+    emittedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’émission, en secondes Unix.'
+    }),
+    archivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’archivage, en secondes Unix.'
+    }).optional(),
     offeredUsageConsumedAt: z.string().nullish(),
     opportunity: zOpportunityDto.optional(),
-    locked: z.boolean().optional(),
-    finalizable: z.boolean(),
-    test: z.boolean(),
-    isEditable: z.boolean(),
+    locked: z.boolean().register(z.globalRegistry, {
+        description: 'Champ réservé, non renvoyé aujourd’hui.'
+    }).optional(),
+    finalizable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être finalisé. Sinon, `finalizeRequirements` donne les conditions à remplir.'
+    }),
+    test: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document a été créé en mode test.'
+    }),
+    isEditable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être modifié.'
+    }),
     currencyCode: zCurrencyCode,
     currency: zReadCurrencyDto,
-    lastDownloadAt: z.number().optional(),
-    attachments: z.array(zReadFileDto),
-    finalizeRequirements: z.array(zFinalizeRequirementDto),
-    warnings: z.array(zBillingWarningDto),
+    lastDownloadAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier téléchargement du PDF, en secondes Unix.'
+    }).optional(),
+    attachments: z.array(zReadFileDto).register(z.globalRegistry, {
+        description: 'Fichiers joints au document.'
+    }),
+    finalizeRequirements: z.array(zFinalizeRequirementDto).register(z.globalRegistry, {
+        description: 'Conditions à remplir avant la finalisation. Vide quand `finalizable` vaut `true`.'
+    }),
+    warnings: z.array(zBillingWarningDto).register(z.globalRegistry, {
+        description: 'Avertissements sur le document. Ils n’empêchent pas la finalisation.'
+    }),
     emitter: zReadBillingEmitterDto,
     bankInformation: zReadBankInformationDto.optional(),
     billingLegals: zBillingLegalsDto,
-    createdAt: z.number(),
-    updatedAt: z.number(),
-    deliveryDate: z.number().optional(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création, en secondes Unix.'
+    }),
+    updatedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de la dernière modification, en secondes Unix.'
+    }),
+    deliveryDate: z.number().register(z.globalRegistry, {
+        description: 'Date de livraison, en secondes Unix.'
+    }).optional(),
     optionalDateLabel: zOptionalDateLabel.nullish(),
     compatibilityVersion: zBillingCompatibilityVersion,
-    isDeletable: z.boolean(),
-    displayDeliveryAddress: z.boolean(),
-    finalizedAt: z.number().optional(),
-    lastSendByEmailAt: z.number().optional(),
+    isDeletable: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le document peut être supprimé.'
+    }),
+    displayDeliveryAddress: z.boolean().register(z.globalRegistry, {
+        description: '`true` si l’affichage de l’adresse de livraison est activé pour le document.'
+    }),
+    finalizedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de finalisation, en secondes Unix.'
+    }).optional(),
+    lastSendByEmailAt: z.number().register(z.globalRegistry, {
+        description: 'Date du dernier envoi par e-mail, en secondes Unix.'
+    }).optional(),
     themeId: z.string().register(z.globalRegistry, {
-        description: 'ID of the theme applied to this document when set'
+        description: 'Identifiant du thème appliqué au document.'
     }).optional(),
     paymentDelay: zPaymentDelay,
-    dueAt: z.number(),
-    paidAt: z.number().optional(),
-    lastReminderSentAt: z.number().optional(),
-    isReminderActivated: z.boolean(),
-    isOnlinePaymentActivated: z.boolean(),
-    isFinalInvoice: z.boolean(),
-    lines: z.array(zReadBillingDetailsLineDto),
+    dueAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’échéance, en secondes Unix.'
+    }),
+    paidAt: z.number().register(z.globalRegistry, {
+        description: 'Date de paiement de la facture, en secondes Unix.'
+    }).optional(),
+    lastReminderSentAt: z.number().register(z.globalRegistry, {
+        description: 'Date de la dernière relance envoyée, en secondes Unix.'
+    }).optional(),
+    isReminderActivated: z.boolean().register(z.globalRegistry, {
+        description: '`true` si les relances sont actives.'
+    }),
+    isOnlinePaymentActivated: z.boolean().register(z.globalRegistry, {
+        description: '`true` si le paiement en ligne est activé pour cette facture.'
+    }),
+    isFinalInvoice: z.boolean().register(z.globalRegistry, {
+        description: '`true` si la facture vient d’un devis ou d’un bon de commande qui a au moins un acompte.'
+    }),
+    lines: z.array(zReadBillingDetailsLineDto).register(z.globalRegistry, {
+        description: 'Lignes de la facture.'
+    }),
     sections: z.array(zReadBillingSectionDto).register(z.globalRegistry, {
         description: 'Sections du document, dans l\'ordre d\'affichage. Vide si le document n\'a pas de section.'
     }).optional(),
@@ -5241,18 +5749,24 @@ export const zReadInvoiceDto = z.object({
     paymentRequest: zPaymentRequestDto.nullish(),
     parent: zReadEstimateDto.optional(),
     advanceNumbers: z.array(z.string()).register(z.globalRegistry, {
-        description: 'Numbers of the advances associated with this invoice'
+        description: 'Numéros des acomptes déduits de cette facture.'
     }).optional(),
     frequency: zFrequencyDto.optional(),
     hasAssociatedTransaction: z.boolean().register(z.globalRegistry, {
-        description: 'Indicates if the customer has an associated transaction'
+        description: '`true` si une transaction est associée à la facture. Renseigné seulement dans les listes de documents : vaut `false` ici.'
     }),
     numberingBlocked: z.boolean().register(z.globalRegistry, {
-        description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+        description: 'Présent et `true` quand un problème de numérotation a empêché la finalisation automatique d’une facture récurrente. La facture reste en brouillon.'
     }).optional(),
-    includeDiscountDisbursement: z.boolean(),
-    expiredAt: z.number().optional(),
-    canceledAt: z.number().optional()
+    includeDiscountDisbursement: z.boolean().register(z.globalRegistry, {
+        description: '`true` si la remise globale s’applique aussi aux débours.'
+    }),
+    expiredAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’expiration, en secondes Unix. Ce champ n’est pas renvoyé pour une facture.'
+    }).optional(),
+    canceledAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’annulation de la facture, en secondes Unix.'
+    }).optional()
 });
 
 export const zReadNoteDto = z.object({
@@ -6151,12 +6665,14 @@ export const zEstimateControllerRevertToDraftV2Path = z.object({
 
 export const zInvoiceControllerGetInvoiceV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to retrieve'
+        description: 'Identifiant de la facture.'
     })
 });
 
 export const zInvoiceControllerCreateInvoiceByContactOrOrganizationIdV2Path = z.object({
-    customerId: z.string()
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact ou de l’organisation à facturer.'
+    })
 });
 
 export const zInvoiceControllerUpdateInvoiceLinesV2Body = zUpdateBillingLinesDto;
@@ -6179,7 +6695,7 @@ export const zInvoiceControllerUpdateTimelineV2Body = zUpdateInvoiceTimelineDto;
 
 export const zInvoiceControllerUpdateTimelineV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6187,7 +6703,7 @@ export const zInvoiceControllerUpdateInvoicePaymentRequestV2Body = zUpdateInvoic
 
 export const zInvoiceControllerUpdateInvoicePaymentRequestV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6201,13 +6717,13 @@ export const zInvoiceControllerUpdateInvoiceGeneralInformationsV2Body = zUpdateI
 
 export const zInvoiceControllerUpdateInvoiceGeneralInformationsV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
 export const zInvoiceControllerActivateOnlinePaymentV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6215,7 +6731,7 @@ export const zInvoiceControllerUpdateInvoiceLocaleV2Body = zUpdateBillingLocaleD
 
 export const zInvoiceControllerUpdateInvoiceLocaleV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6223,7 +6739,7 @@ export const zInvoiceControllerUpdateInvoiceCurrencyV2Body = zUpdateBillingCurre
 
 export const zInvoiceControllerUpdateInvoiceCurrencyV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6245,7 +6761,7 @@ export const zInvoiceControllerUpdateInvoiceBankInformationV2Path = z.object({
 
 export const zInvoiceControllerDeleteInvoiceFrequencyV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6253,7 +6769,7 @@ export const zInvoiceControllerCreateInvoiceFrequencyV2Body = zCreateInvoiceFreq
 
 export const zInvoiceControllerCreateInvoiceFrequencyV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6261,10 +6777,10 @@ export const zInvoiceControllerUpdateInvoiceFrequencyV2Body = zUpdateInvoiceFreq
 
 export const zInvoiceControllerUpdateInvoiceFrequencyV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to update'
+        description: 'Identifiant de la facture.'
     }),
     frequencyId: z.unknown().register(z.globalRegistry, {
-        description: 'ID of the frequency to update'
+        description: 'Ignoré par l’API, qui retrouve la récurrence avec `invoiceId`.'
     })
 });
 
@@ -6272,7 +6788,7 @@ export const zInvoiceControllerCreateAssetV2Body = zCreateAssetFromInvoiceDto;
 
 export const zInvoiceControllerCreateAssetV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to create asset from'
+        description: 'Identifiant de la facture.'
     })
 });
 
@@ -6280,7 +6796,7 @@ export const zInvoiceControllerCancelInvoiceV2Body = zCancelInvoiceDto;
 
 export const zInvoiceControllerCancelInvoiceV2Path = z.object({
     invoiceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to cancel'
+        description: 'Identifiant de la facture.'
     })
 });
 
