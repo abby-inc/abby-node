@@ -7894,6 +7894,10 @@ export type InvoiceControllerFinalizeInvoiceV2Errors = {
      */
     404: unknown;
     /**
+     * billing.finalize_in_progress: another finalization is in progress, the invoice stays a draft, retry shortly
+     */
+    409: unknown;
+    /**
      * data.code billing.numbering.not_confirmed: numbering not verified yet, invoice format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, invoice format not compliant.
      */
     422: unknown;
@@ -8957,7 +8961,7 @@ export type BillingControllerFinalizeV2Errors = {
      */
     404: unknown;
     /**
-     * billing.numbering.number_already_issued. data: number, nextFreeNumber, nextFreeRank. billing.advance.estimate_changed_since_read: another advance of the estimate was finalized since the read, the situation stays a draft and a new attempt recomputes its amount
+     * billing.numbering.number_already_issued. data: number, nextFreeNumber, nextFreeRank. billing.advance.estimate_changed_since_read: another advance of the estimate was finalized since the read, the situation stays a draft and a new attempt recomputes its amount. billing.finalize_in_progress: another finalization is in progress, the document stays a draft, retry shortly
      */
     409: unknown;
     /**
