@@ -1617,8 +1617,7 @@ export const CreateIncomeBookItemDtoSchema = {
     properties: {
         paidAt: {
             format: 'date-time',
-            type: 'string',
-            default: '2022-03-01'
+            type: 'string'
         },
         paymentMethodUsed: {
             type: 'object',
@@ -1662,6 +1661,7 @@ export const CreateIncomeBookItemDtoSchema = {
         }
     },
     required: [
+        'paidAt',
         'client',
         'priceWithoutTax',
         'priceTotalTax',
@@ -2504,6 +2504,9 @@ export const DismissPreferencesDtoSchema = {
             $ref: '#/components/schemas/DismissStateDto'
         },
         TRIAL_ENDED_NOTICE: {
+            $ref: '#/components/schemas/DismissStateDto'
+        },
+        LEGAL_ASSISTANCE_PROMO: {
             $ref: '#/components/schemas/DismissStateDto'
         }
     }

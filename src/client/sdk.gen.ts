@@ -412,7 +412,7 @@ export class PurchaseRegister {
      *
      * **`amount`** is in cents and represents the total tax-inclusive amount of the expense. Use a negative amount for a refund.
      *
-     * **`entries`** must split `amount` line by line. Each entry exposes:
+     * **`entries`** must hold at least one line and split `amount` line by line. Each entry exposes:
      * - `amount` (cents, required) — tax-inclusive amount allocated to this line. The sum of `entries[].amount` must equal the parent `amount`.
      * - `isPersonal` (boolean, required) — `true` to flag the line as a personal expense (excluded from VAT and accounting books).
      * - `vatId` (number, optional) — French VAT rate identifier. Allowed values:

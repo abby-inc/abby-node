@@ -914,7 +914,8 @@ export const zDismissPreferencesDto = z.object({
     CIBS_VAT_MENTION_MIGRATION: zDismissStateDto.optional(),
     CIBS_VAT_MENTION_MULTIPLE_CHOICE: zDismissStateDto.optional(),
     TRIAL_RETRY_ENDING_NOTICE: zDismissStateDto.optional(),
-    TRIAL_ENDED_NOTICE: zDismissStateDto.optional()
+    TRIAL_ENDED_NOTICE: zDismissStateDto.optional(),
+    LEGAL_ASSISTANCE_PROMO: zDismissStateDto.optional()
 });
 
 export const zDisplayBillingSettingsDto = z.object({
@@ -1432,7 +1433,7 @@ export const zLegacyProductType = z.union([
 ]);
 
 export const zCreateIncomeBookItemDto = z.object({
-    paidAt: z.iso.datetime({ offset: true }).optional().default('2022-03-01'),
+    paidAt: z.iso.datetime({ offset: true }),
     paymentMethodUsed: z.record(z.string(), z.unknown()).optional().default({ value: 1 }),
     vatAmount: z.number().optional(),
     vatId: z.number().optional(),
