@@ -587,7 +587,7 @@ export type CreateEstimateByCustomerIdDto = {
 };
 
 export type CreateIncomeBookItemDto = {
-    paidAt?: Date;
+    paidAt: Date;
     paymentMethodUsed?: {
         [key: string]: unknown;
     };
@@ -941,6 +941,7 @@ export type DismissPreferencesDto = {
     CIBS_VAT_MENTION_MULTIPLE_CHOICE?: DismissStateDto;
     TRIAL_RETRY_ENDING_NOTICE?: DismissStateDto;
     TRIAL_ENDED_NOTICE?: DismissStateDto;
+    LEGAL_ASSISTANCE_PROMO?: DismissStateDto;
 };
 
 export type DismissStateDto = {
@@ -6491,6 +6492,10 @@ export type IncomeBookControllerPostIncomeBookItemData = {
 
 export type IncomeBookControllerPostIncomeBookItemErrors = {
     /**
+     * Invalid payload (e.g. paidAt is missing)
+     */
+    400: unknown;
+    /**
      * Unauthorized
      */
     401: unknown;
@@ -6851,6 +6856,10 @@ export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Data = {
 };
 
 export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Errors = {
+    /**
+     * Invalid payload (e.g. entries is empty)
+     */
+    400: unknown;
     /**
      * Unauthorized
      */
@@ -12070,7 +12079,7 @@ export type PurchaseRegisterControllerCreateV3Data = {
 
 export type PurchaseRegisterControllerCreateV3Errors = {
     /**
-     * Invalid payload (e.g. entries do not balance amount)
+     * Invalid payload (e.g. entries is empty or does not balance amount)
      */
     400: unknown;
     /**
