@@ -285,7 +285,7 @@ export const zColorsDto = z.object({
 });
 
 /**
- * Champs du profil entreprise manquants pour l'inscription annuaire (name, siren, siret, legalStatus, address, zipCode, city — `legalStatus` couvre aussi une forme juridique inconnue de Docoon), calculés **live** à chaque lecture. Tableau vide si le profil est complet ou si la lecture est indisponible (dégradé, cf. la description du bloc `eInvoicing`) — jamais `null`.
+ * Champs du profil de l'entreprise à compléter pour l'inscription à l'annuaire. `legalStatus` y figure aussi quand la forme juridique n'est pas reconnue. Tableau vide si le profil est complet ou si l'information est indisponible.
  */
 export const zCompanyProfileField = z.enum([
     'name',
@@ -296,7 +296,7 @@ export const zCompanyProfileField = z.enum([
     'zipCode',
     'city'
 ]).register(z.globalRegistry, {
-    description: 'Champs du profil entreprise manquants pour l\'inscription annuaire (name, siren, siret, legalStatus, address, zipCode, city — `legalStatus` couvre aussi une forme juridique inconnue de Docoon), calculés **live** à chaque lecture. Tableau vide si le profil est complet ou si la lecture est indisponible (dégradé, cf. la description du bloc `eInvoicing`) — jamais `null`.'
+    description: 'Champs du profil de l\'entreprise à compléter pour l\'inscription à l\'annuaire. `legalStatus` y figure aussi quand la forme juridique n\'est pas reconnue. Tableau vide si le profil est complet ou si l\'information est indisponible.'
 });
 
 export const zContactListOrganizationDto = z.object({
@@ -915,7 +915,8 @@ export const zDismissPreferencesDto = z.object({
     CIBS_VAT_MENTION_MULTIPLE_CHOICE: zDismissStateDto.optional(),
     TRIAL_RETRY_ENDING_NOTICE: zDismissStateDto.optional(),
     TRIAL_ENDED_NOTICE: zDismissStateDto.optional(),
-    LEGAL_ASSISTANCE_PROMO: zDismissStateDto.optional()
+    LEGAL_ASSISTANCE_PROMO: zDismissStateDto.optional(),
+    PRO_ACCOUNT_SIDEBAR_PROMO: zDismissStateDto.optional()
 });
 
 export const zDisplayBillingSettingsDto = z.object({
@@ -1030,7 +1031,7 @@ export const zFileInputDto = z.object({
 
 export const zFinalizeBillingDto = z.object({
     rank: z.number().gte(1).lte(2147483647).register(z.globalRegistry, {
-        description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Ignored when the numbering-2027 flag is off, for a test document, an already numbered document, or a reserved rank resumed.'
+        description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Omitted: the API tries the next counter rank, and refuses it when its number is already issued. Ignored when the company does not have access to this choice, for a test document, an already numbered document, or a reserved rank resumed.'
     }).optional()
 });
 
@@ -1104,7 +1105,7 @@ export const zFlowItemDto = z.object({
         description: 'Identifiant interne de la facture reçue'
     }),
     flowId: z.string().register(z.globalRegistry, {
-        description: 'Identifiant du flux Docoon'
+        description: 'Identifiant du flux de facturation électronique qui a transmis la facture'
     }),
     flowType: zFlowType,
     flowSyntax: zFlowSyntax,
@@ -1119,13 +1120,13 @@ export const zFlowItemDto = z.object({
         description: 'Numéro de facture'
     }),
     invoiceDate: z.string().register(z.globalRegistry, {
-        description: 'Date de facture (format DATEONLY `YYYY-MM-DD`)'
+        description: 'Date de facture, au format `YYYY-MM-DD`'
     }),
     dueDate: z.string().register(z.globalRegistry, {
-        description: 'Date d\'échéance (format DATEONLY `YYYY-MM-DD`)'
+        description: 'Date d\'échéance, au format `YYYY-MM-DD`. Absente si la facture n\'en donne pas ou si la date donnée est illisible'
     }).optional(),
     paymentDate: z.string().register(z.globalRegistry, {
-        description: 'Date de paiement (format DATEONLY `YYYY-MM-DD`), si la facture est payée'
+        description: 'Date du premier événement de paiement de la facture (`flowStatus` 211, paiement transmis, ou 212, encaissée), au format `YYYY-MM-DD`. Si la date de cet événement est inexploitable, le champ garde la date enregistrée auparavant. Absente sans événement de paiement, ou si aucune date exploitable n\'a été enregistrée : la facture peut alors avoir un statut payé sans date'
     }).optional(),
     currency: z.string().register(z.globalRegistry, {
         description: 'Devise ISO 4217'
@@ -1140,13 +1141,13 @@ export const zFlowItemDto = z.object({
         description: 'Montant TTC en centimes (entier)'
     }),
     flowStatus: z.number().register(z.globalRegistry, {
-        description: 'Code AFNOR de cycle de vie (ex. 204), si Docoon l\'a transmis'
+        description: 'Code AFNOR du statut de cycle de vie (ex. 204). Absent si aucun statut n\'est connu'
     }).optional(),
     flowStatusLabel: z.string().register(z.globalRegistry, {
         description: 'Libellé AFNOR du cycle de vie (ex. "IN_HAND"), "UNKNOWN" si code hors référentiel'
     }).optional(),
     submittedAt: z.number().register(z.globalRegistry, {
-        description: 'Date de réception (soumission Docoon, timestamp Unix en secondes)'
+        description: 'Date de réception de la facture, en secondes Unix. Si cette date manque ou est illisible, le champ contient la fin de la période de collecte qui a récupéré la facture'
     }),
     isCancelled: z.boolean().register(z.globalRegistry, {
         description: 'Facture annulée par une facture rectificative vivante (statut ≠ 210/213) du même fournisseur la référençant via son BT-25. Dérivé à la lecture — jamais vrai pour un avoir ou une rectificative.'
@@ -1414,7 +1415,7 @@ export const zCompanyDto = z.object({
         description: 'Ville de l\'entreprise'
     }),
     country: z.string().register(z.globalRegistry, {
-        description: 'Pays de l\'entreprise (toujours la France : l\'entreprise n\'a pas de pays en base)'
+        description: 'Pays de l\'entreprise : toujours la France.'
     }),
     countryCode: z.string().register(z.globalRegistry, {
         description: 'Code pays ISO 3166-1 alpha-2 de l\'entreprise (toujours FR)'
@@ -1606,7 +1607,7 @@ export const zPdpMandateStatus = z.enum([
 });
 
 /**
- * Pourquoi « Faire d'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n'est pas détenue ailleurs ou si la lecture est indisponible.
+ * Motif qui empêche l'entreprise de choisir Abby comme plateforme agréée, même après la signature d'un nouveau mandat. `null` : aucun motif. Absent si l'entreprise n'a pas accès à ce choix, si `heldByOtherPlatform` vaut `false` ou si l'information est indisponible.
  */
 export const zPaArrivalIneligibilityReason = z.enum([
     'NO_SIGNED_ABBY_MANDATE',
@@ -1617,7 +1618,7 @@ export const zPaArrivalIneligibilityReason = z.enum([
     'ARRIVAL_ALREADY_ANSWERED',
     'OTHER_PLATFORM_MANDATE_NOT_OLDER'
 ]).register(z.globalRegistry, {
-    description: 'Pourquoi « Faire d\'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n\'est pas détenue ailleurs ou si la lecture est indisponible.'
+    description: 'Motif qui empêche l\'entreprise de choisir Abby comme plateforme agréée, même après la signature d\'un nouveau mandat. `null` : aucun motif. Absent si l\'entreprise n\'a pas accès à ce choix, si `heldByOtherPlatform` vaut `false` ou si l\'information est indisponible.'
 });
 
 export const zParentBillingDto = z.object({
@@ -1954,7 +1955,7 @@ export const zPersonalServiceActivity = z.enum([
 export const zPlatformChoice = z.enum(['ABBY', 'OTHER']);
 
 /**
- * Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.
+ * État du transfert : `REQUESTED` (demandé ou en cours), `ACCEPTED` (accepté par l'ancienne plateforme, ou terminé), `REFUSED` (refusé, contesté, annulé ou en échec), `CLOSED` (dossier clos).
  */
 export const zPlatformTransferStatus = z.enum([
     'REQUESTED',
@@ -1962,7 +1963,7 @@ export const zPlatformTransferStatus = z.enum([
     'REFUSED',
     'CLOSED'
 ]).register(z.globalRegistry, {
-    description: 'Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.'
+    description: 'État du transfert : `REQUESTED` (demandé ou en cours), `ACCEPTED` (accepté par l\'ancienne plateforme, ou terminé), `REFUSED` (refusé, contesté, annulé ou en échec), `CLOSED` (dossier clos).'
 });
 
 /**
@@ -2047,7 +2048,8 @@ export const zPublicWebhookEvent = z.enum([
     'task.updated',
     'task.deleted',
     'invoice.paid',
-    'advance.paid'
+    'advance.paid',
+    'estimate.signed'
 ]);
 
 export const zCreateWebhookV2Dto = z.object({
@@ -2263,16 +2265,16 @@ export const zReadArticleImageDto = z.object({
 
 export const zReadArticleImageUploadUrlDto = z.object({
     fileId: z.string().register(z.globalRegistry, {
-        description: 'ID of the file row to confirm after the upload'
+        description: 'ID of the image file to confirm after the upload'
     }),
     signedUrl: z.string().register(z.globalRegistry, {
         description: 'S3 URL of the signed POST policy, valid 5 minutes: send a multipart POST with `uploadFields` first and the file last'
     }),
     uploadFields: z.record(z.string(), z.string()).register(z.globalRegistry, {
-        description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty on mock S3'
+        description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty when `isMockS3` is true'
     }),
     isMockS3: z.boolean().register(z.globalRegistry, {
-        description: 'True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT'
+        description: 'How to send the file to `signedUrl`. False: a multipart POST with `uploadFields`. True: a multipart PUT with the file only. Always false in production'
     })
 });
 
@@ -2802,11 +2804,11 @@ export const zReadMarginsDto = z.object({
 
 export const zReadMePlatformTransferDto = z.object({
     externalRef: z.string().register(z.globalRegistry, {
-        description: 'request_id PA Hub du dossier de portabilité sortant (le client rejoint Abby).'
+        description: 'Référence du transfert vers Abby.'
     }),
     status: zPlatformTransferStatus,
     previousPlatformAccepted: z.boolean().register(z.globalRegistry, {
-        description: 'True lorsque l\'ancienne plateforme a accepté (status ACCEPTED ou CLOSED) — pilote l\'étape 2 de la timeline de transfert côté front.'
+        description: 'Vrai si l\'ancienne plateforme a accepté le transfert (`status` vaut `ACCEPTED` ou `CLOSED`).'
     }),
     previousPlatformName: z.string().nullable(),
     requestedEffectiveDate: z.string().nullable()
@@ -3283,7 +3285,7 @@ export const zReadWebhookDto = z.object({
 
 export const zReceivedFlowStatusCountersDto = z.object({
     received: z.number().register(z.globalRegistry, {
-        description: 'Nombre de documents de la famille Reçue — exposé par la rangée des avoirs reçus'
+        description: 'Nombre de documents au statut « Reçue », avoirs compris sauf si `documentType` les exclut'
     }),
     toPay: z.number().register(z.globalRegistry, {
         description: 'Nombre de factures à payer (reçues, reste à payer > 0, non annulées)'
@@ -3347,10 +3349,10 @@ export const zRegisteredType = z.union([
 ]);
 
 /**
- * Cause technique d'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n'est jamais exposé.
+ * Cause du dernier échec de l'inscription à l'annuaire. `TECHNICAL` : cet échec est sans lien avec les données de l'entreprise. Le profil actuel peut quand même être incomplet : `missingFields` donne les champs à compléter. `null` : l'inscription n'est pas en échec (`registrationStatus` différent de `FAILED`), cause non technique ou inconnue, ou information indisponible.
  */
 export const zRegistrationFailureKind = z.enum(['TECHNICAL']).register(z.globalRegistry, {
-    description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.'
+    description: 'Cause du dernier échec de l\'inscription à l\'annuaire. `TECHNICAL` : cet échec est sans lien avec les données de l\'entreprise. Le profil actuel peut quand même être incomplet : `missingFields` donne les champs à compléter. `null` : l\'inscription n\'est pas en échec (`registrationStatus` différent de `FAILED`), cause non technique ou inconnue, ou information indisponible.'
 });
 
 export const zRegistrationStatus = z.enum([
@@ -3370,25 +3372,25 @@ export const zReadMeEInvoicingDto = z.object({
     mandatStatus: zPdpMandateStatus.nullable(),
     addressingIdentifier: z.string().nullable(),
     isLegacyMandate: z.boolean().register(z.globalRegistry, {
-        description: 'True quand le mandat PDP courant est un mandat legacy (version 1, antérieur à la vérification d\'identité) — le grandfathering d\'affichage v1 (D-9396) branche dessus. Fail-safe : false quand le mandat est absent ou la lecture indisponible. Dérivé de la version du mandat uniquement, jamais de identityVerificationRequired (qui couvre aussi les bypass admin v2).'
+        description: 'Vrai si le mandat de facturation électronique est de la première version, qui se signe sans vérification d\'identité. Faux dans les autres cas, y compris sans mandat ou si l\'information est indisponible.'
     }),
     platformTransfer: zReadMePlatformTransferDto.nullable(),
     missingFields: z.array(zCompanyProfileField).register(z.globalRegistry, {
-        description: 'Champs du profil entreprise manquants pour l\'inscription annuaire (name, siren, siret, legalStatus, address, zipCode, city — `legalStatus` couvre aussi une forme juridique inconnue de Docoon), calculés **live** à chaque lecture. Tableau vide si le profil est complet ou si la lecture est indisponible (dégradé, cf. la description du bloc `eInvoicing`) — jamais `null`.'
+        description: 'Champs du profil de l\'entreprise à compléter pour l\'inscription à l\'annuaire. `legalStatus` y figure aussi quand la forme juridique n\'est pas reconnue. Tableau vide si le profil est complet ou si l\'information est indisponible.'
     }),
     hasDirectoryLine: z.boolean().register(z.globalRegistry, {
-        description: 'Indique si une ligne d\'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s\'il n\'y a pas de row, si la lecture est dégradée, ou si la saga n\'a pas encore créé la ligne. L\'UUID Docoon n\'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).'
+        description: 'Vrai si la ligne d\'annuaire de l\'entreprise a été créée, quel que soit son état (`directoryLineStatus`). Faux si elle ne l\'est pas encore, y compris après un échec de l\'inscription (`registrationStatus`), ou si l\'information est indisponible.'
     }),
     failureKind: zRegistrationFailureKind.nullable(),
     paArrivalConfirmationPending: z.boolean().register(z.globalRegistry, {
-        description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
+        description: 'Vrai si une demande de transfert vers Abby attend la réponse de l\'entreprise. Faux sans demande en attente ou si l\'information est indisponible.'
     }).optional(),
     paArrivalAgreementLive: z.boolean().register(z.globalRegistry, {
-        description: 'Vrai tant qu\'un accord d\'arrivée chez Abby est en cours : encore valable (48 h), pris par les ops, ou dont le transfert est lancé ou fait (D-15663). Faux sans accord, accord expiré ou transfert échoué. Absent si la lecture est indisponible.'
+        description: 'Vrai si l\'accord de transfert vers Abby est en cours : donné depuis moins de 48 h, pris en charge par Abby, ou suivi d\'un transfert lancé ou terminé. Faux sans accord, si l\'accord a expiré ou si le transfert a échoué. Absent si l\'information est indisponible.'
     }).optional(),
     paArrivalMakeAbbyIneligibilityReason: zPaArrivalIneligibilityReason.nullish(),
     heldByOtherPlatform: z.boolean().register(z.globalRegistry, {
-        description: 'Vrai quand la dernière observation de l\'annuaire montre la ligne de l\'entreprise chez une autre plateforme, quel que soit le statut de l\'inscription (D-15663). Faux si le flag `e-invoicing-held-elsewhere-choice` est éteint pour l\'entreprise ou si la lecture est indisponible.'
+        description: 'Vrai si l\'annuaire rattachait l\'entreprise à une autre plateforme lors de sa dernière observation disponible, quel que soit l\'état de l\'inscription chez Abby. Un changement plus récent peut ne pas encore apparaître. Faux aussi sans observation disponible, si l\'entreprise n\'a pas accès au choix de plateforme ou si l\'information est indisponible.'
     }).optional(),
     currentPlatformName: z.string().nullish(),
     platformChoice: zPlatformChoice.nullish(),
@@ -3615,7 +3617,7 @@ export const zReadUploadThemeAssetDto = z.object({
         description: 'Signed URL for direct S3 upload'
     }),
     isMockS3: z.boolean().register(z.globalRegistry, {
-        description: 'True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT'
+        description: 'True only on a test environment, where `signedUrl` requires a multipart PUT. Always false in production'
     })
 });
 
@@ -3815,7 +3817,7 @@ export const zReadBillingThemeDto = z.object({
         description: 'True when this theme is assigned to every billing document type for the company (single default theme).'
     }),
     lockedPaths: z.array(z.string()).register(z.globalRegistry, {
-        description: 'Dot-paths constrained by the current template, e.g. ["margins.top"]. Front uses this to disable matching controls.'
+        description: 'Dot-paths of the settings that the current template constrains, e.g. ["margins.top"]: disable the matching controls in your interface. Empty when it constrains none.'
     })
 });
 
@@ -4479,7 +4481,7 @@ export const zReadBillingCollectionItemDto = z.object({
     remainingReconciliateAmount: z.number().optional(),
     hasAssociatedTransaction: z.boolean().optional(),
     numberingBlocked: z.boolean().register(z.globalRegistry, {
-        description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+        description: 'Present and `true` only on a recurring draft invoice whose automatic finalization was refused because of a numbering problem. Absent otherwise'
     }).optional(),
     compatibilityVersion: zBillingCompatibilityVersion,
     createdAt: z.number(),
@@ -4521,7 +4523,7 @@ export const zUserDto = z.object({
         description: 'Nom complet de l\'utilisateur'
     }),
     firebaseToken: z.string().register(z.globalRegistry, {
-        description: 'Token Firebase de l\'utilisateur'
+        description: 'Identifiant d\'authentification de l\'utilisateur. Ce n\'est pas un jeton d\'accès. `null` ou chaîne vide : aucun identifiant d\'authentification n\'est associé au compte. La chaîne vide est la valeur laissée par la suppression du compte.'
     }),
     address: z.string().nullish()
 });
@@ -6020,7 +6022,7 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
     onlyOnlineSignature: z.boolean().optional(),
     onlyOnlinePayment: z.boolean().optional(),
     onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
-        description: 'Only the recurring drafts whose auto-finalization the numbering refused (T-8395)'
+        description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics`'
     }).optional()
 });
 
@@ -6044,7 +6046,7 @@ export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
     onlyOnlineSignature: z.boolean().optional(),
     onlyOnlinePayment: z.boolean().optional(),
     onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
-        description: 'Only the recurring drafts whose auto-finalization the numbering refused (T-8395)'
+        description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics`'
     }).optional()
 });
 

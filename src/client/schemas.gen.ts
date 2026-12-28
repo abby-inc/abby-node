@@ -892,7 +892,7 @@ export const CompanyDtoSchema = {
         },
         country: {
             type: 'string',
-            description: 'Pays de l\'entreprise (toujours la France : l\'entreprise n\'a pas de pays en base)',
+            description: 'Pays de l\'entreprise : toujours la France.',
             example: 'France'
         },
         countryCode: {
@@ -932,7 +932,7 @@ export const CompanyProfileFieldSchema = {
         'zipCode',
         'city'
     ],
-    description: 'Champs du profil entreprise manquants pour l\'inscription annuaire (name, siren, siret, legalStatus, address, zipCode, city — `legalStatus` couvre aussi une forme juridique inconnue de Docoon), calculés **live** à chaque lecture. Tableau vide si le profil est complet ou si la lecture est indisponible (dégradé, cf. la description du bloc `eInvoicing`) — jamais `null`.'
+    description: 'Champs du profil de l\'entreprise à compléter pour l\'inscription à l\'annuaire. `legalStatus` y figure aussi quand la forme juridique n\'est pas reconnue. Tableau vide si le profil est complet ou si l\'information est indisponible.'
 } as const;
 
 export const ContactListOrganizationDtoSchema = {
@@ -1959,7 +1959,7 @@ export const CreateProductDtoSchema = {
             type: 'string',
             nullable: true,
             format: 'uuid',
-            description: 'ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm), behind the billing-article-images flag. Omitted: keeps the image on update. Null: removes it.'
+            description: 'ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm). Refused (403) when article images are not enabled for the company, or when neither its plan nor an additional right granted to it includes them. Omitted or null: the product has no image.'
         }
     },
     required: [
@@ -2508,6 +2508,9 @@ export const DismissPreferencesDtoSchema = {
         },
         LEGAL_ASSISTANCE_PROMO: {
             $ref: '#/components/schemas/DismissStateDto'
+        },
+        PRO_ACCOUNT_SIDEBAR_PROMO: {
+            $ref: '#/components/schemas/DismissStateDto'
         }
     }
 } as const;
@@ -3015,7 +3018,7 @@ export const FinalizeBillingDtoSchema = {
     properties: {
         rank: {
             type: 'number',
-            description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Ignored when the numbering-2027 flag is off, for a test document, an already numbered document, or a reserved rank resumed.',
+            description: 'Free rank to issue, taken from `nextFreeRank` of a 409 `billing.numbering.number_already_issued`. Accepted from the next counter rank up to the next free rank. Omitted: the API tries the next counter rank, and refuses it when its number is already issued. Ignored when the company does not have access to this choice, for a test document, an already numbered document, or a reserved rank resumed.',
             example: 31,
             minimum: 1,
             maximum: 2147483647
@@ -3095,7 +3098,7 @@ export const FlowItemDtoSchema = {
         },
         flowId: {
             type: 'string',
-            description: 'Identifiant du flux Docoon'
+            description: 'Identifiant du flux de facturation électronique qui a transmis la facture'
         },
         flowType: {
             description: 'Nature commerciale du flux (vente/achat)',
@@ -3135,15 +3138,15 @@ export const FlowItemDtoSchema = {
         },
         invoiceDate: {
             type: 'string',
-            description: 'Date de facture (format DATEONLY `YYYY-MM-DD`)'
+            description: 'Date de facture, au format `YYYY-MM-DD`'
         },
         dueDate: {
             type: 'string',
-            description: 'Date d\'échéance (format DATEONLY `YYYY-MM-DD`)'
+            description: 'Date d\'échéance, au format `YYYY-MM-DD`. Absente si la facture n\'en donne pas ou si la date donnée est illisible'
         },
         paymentDate: {
             type: 'string',
-            description: 'Date de paiement (format DATEONLY `YYYY-MM-DD`), si la facture est payée'
+            description: 'Date du premier événement de paiement de la facture (`flowStatus` 211, paiement transmis, ou 212, encaissée), au format `YYYY-MM-DD`. Si la date de cet événement est inexploitable, le champ garde la date enregistrée auparavant. Absente sans événement de paiement, ou si aucune date exploitable n\'a été enregistrée : la facture peut alors avoir un statut payé sans date'
         },
         currency: {
             type: 'string',
@@ -3163,7 +3166,7 @@ export const FlowItemDtoSchema = {
         },
         flowStatus: {
             type: 'number',
-            description: 'Code AFNOR de cycle de vie (ex. 204), si Docoon l\'a transmis'
+            description: 'Code AFNOR du statut de cycle de vie (ex. 204). Absent si aucun statut n\'est connu'
         },
         flowStatusLabel: {
             type: 'string',
@@ -3171,7 +3174,7 @@ export const FlowItemDtoSchema = {
         },
         submittedAt: {
             type: 'number',
-            description: 'Date de réception (soumission Docoon, timestamp Unix en secondes)'
+            description: 'Date de réception de la facture, en secondes Unix. Si cette date manque ou est illisible, le champ contient la fin de la période de collecte qui a récupéré la facture'
         },
         isCancelled: {
             type: 'boolean',
@@ -3934,7 +3937,7 @@ export const ListFlowsResponseDtoSchema = {
             }
         },
         counters: {
-            description: 'Compteurs globaux par famille de statut d\'affichage (D-10589), indépendants des filtres actifs',
+            description: 'Compteurs par famille de statut d\'affichage, sur tous les documents reçus des types demandés par `documentType` (tous les types sans ce filtre). `dateFrom`, `dateTo`, `search` et `status` ne les changent pas',
             allOf: [
                 {
                     $ref: '#/components/schemas/ReceivedFlowStatusCountersDto'
@@ -4245,7 +4248,7 @@ export const PaArrivalIneligibilityReasonSchema = {
         'ARRIVAL_ALREADY_ANSWERED',
         'OTHER_PLATFORM_MANDATE_NOT_OLDER'
     ],
-    description: 'Pourquoi « Faire d\'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n\'est pas détenue ailleurs ou si la lecture est indisponible.'
+    description: 'Motif qui empêche l\'entreprise de choisir Abby comme plateforme agréée, même après la signature d\'un nouveau mandat. `null` : aucun motif. Absent si l\'entreprise n\'a pas accès à ce choix, si `heldByOtherPlatform` vaut `false` ou si l\'information est indisponible.'
 } as const;
 
 export const ParentBillingDtoSchema = {
@@ -4637,7 +4640,7 @@ export const PlatformTransferStatusSchema = {
         'REFUSED',
         'CLOSED'
     ],
-    description: 'Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.'
+    description: 'État du transfert : `REQUESTED` (demandé ou en cours), `ACCEPTED` (accepté par l\'ancienne plateforme, ou terminé), `REFUSED` (refusé, contesté, annulé ou en échec), `CLOSED` (dossier clos).'
 } as const;
 
 export const PreferencesDtoSchema = {
@@ -4743,7 +4746,8 @@ export const PublicWebhookEventSchema = {
         'task.updated',
         'task.deleted',
         'invoice.paid',
-        'advance.paid'
+        'advance.paid',
+        'estimate.signed'
     ]
 } as const;
 
@@ -6067,7 +6071,7 @@ export const ReadAdvanceDtoSchema = {
             type: 'number',
             nullable: true,
             example: 2,
-            description: 'Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)'
+            description: 'Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or when the order of the situations cannot be determined. The response of the finalization can still hold null: read the advance again to get its rank'
         }
     },
     required: [
@@ -6224,7 +6228,7 @@ export const ReadArticleImageUploadUrlDtoSchema = {
     properties: {
         fileId: {
             type: 'string',
-            description: 'ID of the file row to confirm after the upload'
+            description: 'ID of the image file to confirm after the upload'
         },
         signedUrl: {
             type: 'string',
@@ -6235,11 +6239,11 @@ export const ReadArticleImageUploadUrlDtoSchema = {
             additionalProperties: {
                 type: 'string'
             },
-            description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty on mock S3'
+            description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty when `isMockS3` is true'
         },
         isMockS3: {
             type: 'boolean',
-            description: 'True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT'
+            description: 'How to send the file to `signedUrl`. False: a multipart POST with `uploadFields`. True: a multipart PUT with the file only. Always false in production'
         }
     },
     required: [
@@ -6863,7 +6867,7 @@ export const ReadBillingCollectionItemDtoSchema = {
         },
         numberingBlocked: {
             type: 'boolean',
-            description: 'Present and true only on a recurring draft whose auto-finalization the numbering refused (T-8395)'
+            description: 'Present and `true` only on a recurring draft invoice whose automatic finalization was refused because of a numbering problem. Absent otherwise'
         },
         compatibilityVersion: {
             allOf: [
@@ -6896,7 +6900,7 @@ export const ReadBillingCollectionItemDtoSchema = {
         nature: {
             nullable: true,
             example: 'PROGRESS',
-            description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »), draft included; null for a document that is not an advance (T-9851)',
+            description: 'ADVANCE for a classic advance, PROGRESS for a progress invoice (« situation »), draft included; null for a document that is not an advance',
             allOf: [
                 {
                     $ref: '#/components/schemas/AdvanceNature'
@@ -6907,7 +6911,7 @@ export const ReadBillingCollectionItemDtoSchema = {
             type: 'number',
             nullable: true,
             example: 2,
-            description: 'Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft or an order that cannot be settled (T-9848)'
+            description: 'Rank of a progress invoice (« situation ») among the finalized situations of its estimate, 1 for the first; null for a classic advance, a draft, a document that is not an advance or when the order of the situations cannot be determined'
         }
     },
     required: [
@@ -7692,7 +7696,7 @@ export const ReadBillingThemeDtoSchema = {
             description: 'True when this theme is assigned to every billing document type for the company (single default theme).'
         },
         lockedPaths: {
-            description: 'Dot-paths constrained by the current template, e.g. ["margins.top"]. Front uses this to disable matching controls.',
+            description: 'Dot-paths of the settings that the current template constrains, e.g. ["margins.top"]: disable the matching controls in your interface. Empty when it constrains none.',
             type: 'array',
             items: {
                 type: 'string'
@@ -10663,7 +10667,7 @@ export const ReadMeDtoSchema = {
             ]
         },
         eInvoicing: {
-            description: 'État e-invoicing de l\'entreprise (ligne d\'annuaire + mandat PDP), lecture base seule. Chaque champ null couvre à la fois "absent" (aucune inscription/mandat) et "indisponible" (échec de lecture ponctuel, dégradé sans faire échouer /me) — ce bloc n\'est pas autoritaire en cas d\'erreur transitoire côté base. `registrationStatus` est le cycle de vie de la saga ; quand il vaut `AWAITING_SIE`, `directoryLineStatus` est `null` (pas de PENDING synthétique).',
+            description: 'État de la facturation électronique de l\'entreprise : inscription à l\'annuaire et mandat. Un champ `null` signifie que l\'information n\'existe pas, qu\'elle n\'est pas communiquée ou qu\'elle est momentanément indisponible. `registrationStatus` donne l\'avancement de l\'inscription, échec compris. Tant que la ligne d\'annuaire d\'une inscription n\'est pas créée, `directoryLineStatus` vaut `PENDING`, même si l\'inscription a échoué. Il vaut `null` sans inscription, ou quand `registrationStatus` vaut `AWAITING_SIE`. `heldByOtherPlatform` et `currentPlatformName` reflètent la dernière observation disponible de l\'annuaire, pas son état en direct.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ReadMeEInvoicingDto'
@@ -10702,13 +10706,13 @@ export const ReadMeEInvoicingDtoSchema = {
             format: 'date-time',
             type: 'string',
             nullable: true,
-            description: 'Date de demande de révocation de la ligne d\'annuaire. C\'est ce champ qui distingue un statut "revoked" d\'un statut "inactive" ordinaire côté front.'
+            description: 'Date de révocation de la ligne d\'annuaire. C\'est d\'abord la date de la demande. Quand la ligne devient inactive, la date communiquée par l\'annuaire la remplace ; sans date communiquée, la date de la demande reste. `null` sans demande de révocation, si la ligne redevient active, est relancée ou est remplacée, ou si l\'information est indisponible.'
         },
         dateFrom: {
             type: 'string',
             nullable: true,
             example: '2026-09-01',
-            description: 'Miroir en base de la date d\'effet de la ligne d\'annuaire chez Docoon, au format `YYYY-MM-DD` (Docoon impose J+1 minimum). Date nue et non un timestamp, pour qu\'aucune heure ne réintroduise un décalage de fuseau. **Pas une date d\'origine** : la relance d\'une ligne en erreur la recalcule à J+1 et la repersiste, donc elle avance dans le temps. Pour une date de demande stable, c\'est `directoryLineCreatedAt` — exposé par `GET /v2/e-invoicing/directory-line/status`, mais cet endpoint interroge Docoon en direct (à ne pas appeler au boot) et le champ est absent sur un `PENDING` synthétique. `null` signifie « aucune date d\'effet lisible ici » — soit aucune en base, soit lecture indisponible (cf. la description du bloc `eInvoicing`). Ce n\'est pas un indicateur de progression, et selon l\'état de l\'inscription le champ peut se remplir seul, ne se remplir qu\'après une action admin, ou ne jamais se remplir. Pour l\'avancement, lire `directoryLineStatus` ici et `GET /v2/e-invoicing/registration` pour l\'état de la saga — ne pas construire d\'état d\'attente sur ce `null`.'
+            description: 'Date d\'effet de la ligne d\'annuaire, au format `YYYY-MM-DD`. Elle peut avancer après une relance de l\'inscription. `null` si elle est inconnue ou indisponible. Pour connaître l\'avancement ou l\'échec de l\'inscription, suivez `registrationStatus`. `directoryLineStatus` donne l\'état de la ligne une fois créée (`hasDirectoryLine`).'
         },
         dateTo: {
             type: 'string',
@@ -10726,15 +10730,15 @@ export const ReadMeEInvoicingDtoSchema = {
         addressingIdentifier: {
             type: 'string',
             nullable: true,
-            description: 'Identifiant d\'adressage dans l\'annuaire, à communiquer à ses fournisseurs pour recevoir leurs factures électroniques. Renvoyé même quand la ligne est révoquée : l\'affichage est une décision front. `null` si aucune valeur n\'est persistée.'
+            description: 'Identifiant d\'adressage dans l\'annuaire, à donner aux fournisseurs pour recevoir leurs factures électroniques. Il reste renvoyé après une révocation. `null` s\'il est inconnu ou indisponible.'
         },
         isLegacyMandate: {
             type: 'boolean',
-            description: 'True quand le mandat PDP courant est un mandat legacy (version 1, antérieur à la vérification d\'identité) — le grandfathering d\'affichage v1 (D-9396) branche dessus. Fail-safe : false quand le mandat est absent ou la lecture indisponible. Dérivé de la version du mandat uniquement, jamais de identityVerificationRequired (qui couvre aussi les bypass admin v2).'
+            description: 'Vrai si le mandat de facturation électronique est de la première version, qui se signe sans vérification d\'identité. Faux dans les autres cas, y compris sans mandat ou si l\'information est indisponible.'
         },
         platformTransfer: {
             nullable: true,
-            description: 'Transfert de portabilité sortant en cours (le client rejoint Abby). Source prioritaire : l\'état du transfert d\'une arrivée écrit par l\'outil de portabilité (`IN_PROGRESS` → `REQUESTED`, `DONE` → `ACCEPTED`, `FAILED` → `REFUSED`) ; `externalRef` porte alors l\'identifiant de la demande, `previousPlatformName` et `requestedEffectiveDate` valent `null`. Sinon, non-null uniquement si la ligne d\'annuaire est `SUSPENDED`, le dossier PA Hub est `OUTBOUND` et un `request_id` est persisté. `null` dans tous les autres cas (pas de dossier, dossier entrant, ligne non suspendue, lecture indisponible) — jamais une erreur HTTP.',
+            description: 'Transfert de la facturation électronique d\'une autre plateforme vers Abby ; `status` en donne l\'état. `null` sans transfert à signaler ou si l\'information est indisponible.',
             type: 'object',
             allOf: [
                 {
@@ -10744,18 +10748,18 @@ export const ReadMeEInvoicingDtoSchema = {
         },
         missingFields: {
             type: 'array',
-            description: 'Champs du profil entreprise manquants pour l\'inscription annuaire (name, siren, siret, legalStatus, address, zipCode, city — `legalStatus` couvre aussi une forme juridique inconnue de Docoon), calculés **live** à chaque lecture. Tableau vide si le profil est complet ou si la lecture est indisponible (dégradé, cf. la description du bloc `eInvoicing`) — jamais `null`.',
+            description: 'Champs du profil de l\'entreprise à compléter pour l\'inscription à l\'annuaire. `legalStatus` y figure aussi quand la forme juridique n\'est pas reconnue. Tableau vide si le profil est complet ou si l\'information est indisponible.',
             items: {
                 $ref: '#/components/schemas/CompanyProfileField'
             }
         },
         hasDirectoryLine: {
             type: 'boolean',
-            description: 'Indique si une ligne d\'annuaire existe déjà chez Docoon (`docoonDirectoryLineId` persisté). Toujours un booléen, jamais omis : `false` s\'il n\'y a pas de row, si la lecture est dégradée, ou si la saga n\'a pas encore créé la ligne. L\'UUID Docoon n\'est pas exposé. Sert à borner la card « Inscription en pause » aux inscriptions sans ligne (D-12315).'
+            description: 'Vrai si la ligne d\'annuaire de l\'entreprise a été créée, quel que soit son état (`directoryLineStatus`). Faux si elle ne l\'est pas encore, y compris après un échec de l\'inscription (`registrationStatus`), ou si l\'information est indisponible.'
         },
         failureKind: {
             nullable: true,
-            description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.',
+            description: 'Cause du dernier échec de l\'inscription à l\'annuaire. `TECHNICAL` : cet échec est sans lien avec les données de l\'entreprise. Le profil actuel peut quand même être incomplet : `missingFields` donne les champs à compléter. `null` : l\'inscription n\'est pas en échec (`registrationStatus` différent de `FAILED`), cause non technique ou inconnue, ou information indisponible.',
             allOf: [
                 {
                     $ref: '#/components/schemas/RegistrationFailureKind'
@@ -10764,15 +10768,15 @@ export const ReadMeEInvoicingDtoSchema = {
         },
         paArrivalConfirmationPending: {
             type: 'boolean',
-            description: 'Vrai quand une demande d\'arrivée chez Abby attend la réponse du client (état « Action requise », D-15481). Faux sans demande en attente ou si la lecture est indisponible.'
+            description: 'Vrai si une demande de transfert vers Abby attend la réponse de l\'entreprise. Faux sans demande en attente ou si l\'information est indisponible.'
         },
         paArrivalAgreementLive: {
             type: 'boolean',
-            description: 'Vrai tant qu\'un accord d\'arrivée chez Abby est en cours : encore valable (48 h), pris par les ops, ou dont le transfert est lancé ou fait (D-15663). Faux sans accord, accord expiré ou transfert échoué. Absent si la lecture est indisponible.'
+            description: 'Vrai si l\'accord de transfert vers Abby est en cours : donné depuis moins de 48 h, pris en charge par Abby, ou suivi d\'un transfert lancé ou terminé. Faux sans accord, si l\'accord a expiré ou si le transfert a échoué. Absent si l\'information est indisponible.'
         },
         paArrivalMakeAbbyIneligibilityReason: {
             nullable: true,
-            description: 'Pourquoi « Faire d\'Abby ma plateforme agréée » serait refusé une fois le nouveau mandat signé (D-15663), même règle que la route. `null` : accepté. Absent si le flag `e-invoicing-held-elsewhere-choice` est éteint, si la ligne n\'est pas détenue ailleurs ou si la lecture est indisponible.',
+            description: 'Motif qui empêche l\'entreprise de choisir Abby comme plateforme agréée, même après la signature d\'un nouveau mandat. `null` : aucun motif. Absent si l\'entreprise n\'a pas accès à ce choix, si `heldByOtherPlatform` vaut `false` ou si l\'information est indisponible.',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaArrivalIneligibilityReason'
@@ -10781,13 +10785,13 @@ export const ReadMeEInvoicingDtoSchema = {
         },
         heldByOtherPlatform: {
             type: 'boolean',
-            description: 'Vrai quand la dernière observation de l\'annuaire montre la ligne de l\'entreprise chez une autre plateforme, quel que soit le statut de l\'inscription (D-15663). Faux si le flag `e-invoicing-held-elsewhere-choice` est éteint pour l\'entreprise ou si la lecture est indisponible.'
+            description: 'Vrai si l\'annuaire rattachait l\'entreprise à une autre plateforme lors de sa dernière observation disponible, quel que soit l\'état de l\'inscription chez Abby. Un changement plus récent peut ne pas encore apparaître. Faux aussi sans observation disponible, si l\'entreprise n\'a pas accès au choix de plateforme ou si l\'information est indisponible.'
         },
         currentPlatformName: {
             type: 'string',
             nullable: true,
             example: 'Qonto',
-            description: 'Nom de la plateforme qui détient la ligne, d\'après l\'annuaire. `null` s\'il est inconnu, si la ligne n\'est pas détenue ailleurs ou si le flag est éteint.'
+            description: 'Nom de la plateforme à laquelle l\'annuaire rattachait l\'entreprise lors de sa dernière observation disponible, la même que pour `heldByOtherPlatform`. `null` s\'il est inconnu, ou quand `heldByOtherPlatform` vaut `false`.'
         },
         platformChoice: {
             nullable: true,
@@ -10801,13 +10805,13 @@ export const ReadMeEInvoicingDtoSchema = {
             format: 'date-time',
             type: 'string',
             nullable: true,
-            description: 'Date du choix de plateforme du client (`platformChoice`). `null` sans choix ou si le flag est éteint.'
+            description: 'Date du choix de plateforme de l\'entreprise (`platformChoice`). `null` sans choix, si l\'entreprise n\'a pas accès à ce choix ou si l\'information est indisponible.'
         },
         heldElsewhereJourneyStartedAt: {
             format: 'date-time',
             type: 'string',
             nullable: true,
-            description: 'Clic « Faire d\'Abby ma plateforme agréée », enregistré par l\'API (T-11178) : la page du mandat n\'enregistre le choix qu\'après une signature postérieure, dans les 48 h. `null` sans clic ou si le flag est éteint.'
+            description: 'Date du clic sur « Faire d\'Abby ma plateforme agréée ». `null` sans clic, si l\'entreprise n\'a pas accès à ce choix ou si l\'information est indisponible.'
         }
     },
     required: [
@@ -10831,10 +10835,10 @@ export const ReadMePlatformTransferDtoSchema = {
         externalRef: {
             type: 'string',
             example: '010700000000020260827000042',
-            description: 'request_id PA Hub du dossier de portabilité sortant (le client rejoint Abby).'
+            description: 'Référence du transfert vers Abby.'
         },
         status: {
-            description: 'Agrégat du CaseStatus PA Hub : REQUESTED (demande envoyée / en attente), ACCEPTED (ancienne plateforme a accepté), REFUSED, CLOSED.',
+            description: 'État du transfert : `REQUESTED` (demandé ou en cours), `ACCEPTED` (accepté par l\'ancienne plateforme, ou terminé), `REFUSED` (refusé, contesté, annulé ou en échec), `CLOSED` (dossier clos).',
             allOf: [
                 {
                     $ref: '#/components/schemas/PlatformTransferStatus'
@@ -10843,19 +10847,19 @@ export const ReadMePlatformTransferDtoSchema = {
         },
         previousPlatformAccepted: {
             type: 'boolean',
-            description: 'True lorsque l\'ancienne plateforme a accepté (status ACCEPTED ou CLOSED) — pilote l\'étape 2 de la timeline de transfert côté front.'
+            description: 'Vrai si l\'ancienne plateforme a accepté le transfert (`status` vaut `ACCEPTED` ou `CLOSED`).'
         },
         previousPlatformName: {
             type: 'string',
             nullable: true,
-            example: 'Docoon',
-            description: 'Libellé pdpRegistry de la plateforme de départ (matricule de contrepartie). `null` si le matricule est absent ou inconnu du référentiel.'
+            example: 'Qonto',
+            description: 'Nom de la plateforme que l\'entreprise quitte. `null` s\'il est inconnu. Certains transferts ne le communiquent jamais.'
         },
         requestedEffectiveDate: {
             type: 'string',
             nullable: true,
             example: '2026-09-05',
-            description: 'Date d\'effet demandée du dossier PA Hub, au format `YYYY-MM-DD`. `null` si le dossier n\'en porte pas.'
+            description: 'Date d\'effet demandée pour le transfert, au format `YYYY-MM-DD`. `null` si elle est inconnue. Certains transferts ne la communiquent jamais.'
         }
     },
     required: [
@@ -12854,7 +12858,7 @@ export const ReadUploadThemeAssetDtoSchema = {
         },
         isMockS3: {
             type: 'boolean',
-            description: 'True when the signed URL points to the API mock-S3 endpoint (dev/preview envs) and requires a multipart PUT'
+            description: 'True only on a test environment, where `signedUrl` requires a multipart PUT. Always false in production'
         }
     },
     required: [
@@ -12993,7 +12997,7 @@ export const ReceivedFlowStatusCountersDtoSchema = {
     properties: {
         received: {
             type: 'number',
-            description: 'Nombre de documents de la famille Reçue — exposé par la rangée des avoirs reçus'
+            description: 'Nombre de documents au statut « Reçue », avoirs compris sauf si `documentType` les exclut'
         },
         toPay: {
             type: 'number',
@@ -13086,7 +13090,7 @@ export const RegistrationFailureKindSchema = {
     enum: [
         'TECHNICAL'
     ],
-    description: 'Cause technique d\'une inscription en échec : `TECHNICAL` quand la saga est `FAILED` pour une indisponibilité Docoon (5xx, timeout) ou un doublon « existe déjà ». `null` = pas une panne technique connue : cause de données ou inconnue, saga non échouée, pas d\'inscription, lecture dégradée. Le front le croise avec `missingFields`. Le motif brut n\'est jamais exposé.'
+    description: 'Cause du dernier échec de l\'inscription à l\'annuaire. `TECHNICAL` : cet échec est sans lien avec les données de l\'entreprise. Le profil actuel peut quand même être incomplet : `missingFields` donne les champs à compléter. `null` : l\'inscription n\'est pas en échec (`registrationStatus` différent de `FAILED`), cause non technique ou inconnue, ou information indisponible.'
 } as const;
 
 export const RegistrationStatusSchema = {
@@ -14077,7 +14081,7 @@ export const UpdateBillingLinesDtoSchema = {
             }
         },
         sections: {
-            description: 'Ordered sections of the document. Sent, they replace the document sections in the same write as the lines: a section left out is deleted, a section without id is created. Lines follow the order of their sections. Creating a section requires the Premium plan (billing_document_sections plan feature) and the feature being enabled for the company, otherwise 403. Omitted or null, the document sections are kept: each sent line is matched to a stored line (by id, generatedId, then productId and designation) and keeps its section and its id (an id or generatedId repeated on stored lines is not copied). A line without productId and with an empty designation has no content match (only its id, its generatedId or its position). Between two matched lines, unmatched lines in equal number on both sides are paired by position and keep the section of the stored line, and its id unless another sent line sends back that id or generatedId; any other unmatched line takes the section of the line above it. A matched line that would break the section order is unmatched. A line cannot then carry a sectionId (400). On a document with sections, a request without sections that matches no stored line is refused (409). Send `sections: []` to remove the structure. At most 100 sections.',
+            description: 'Ordered sections of the document. Sent, they replace the document sections in the same write as the lines: a section left out is deleted, a section without id is created. Lines follow the order of their sections. Creating a section requires the Premium plan or an additional right granted to the company, and the feature being enabled for the company, otherwise 403. Omitted or null, the document sections are kept: each sent line is matched to a stored line (by id, generatedId, then productId and designation) and keeps its section and its id (an id or generatedId repeated on stored lines is not copied). A line without productId and with an empty designation has no content match (only its id, its generatedId or its position). Between two matched lines, unmatched lines in equal number on both sides are paired by position and keep the section of the stored line, and its id unless another sent line sends back that id or generatedId; any other unmatched line takes the section of the line above it. A matched line that would break the section order is unmatched. A line cannot then carry a sectionId (400). On a document with sections, a request without sections that matches no stored line is refused (409). Send `sections: []` to remove the structure. At most 100 sections.',
             nullable: true,
             maxItems: 100,
             example: [
@@ -14963,7 +14967,7 @@ export const UpdateLineDtoSchema = {
         imageFileId: {
             type: 'string',
             example: '0196a1b2-7c3d-7e4f-8a9b-0c1d2e3f4a5b',
-            description: 'Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Requires the billing-article-images feature, otherwise 403; a file that is not a confirmed image of the company is refused (400). Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): on a line `null` does not remove it, use `removeImage: true` (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image).',
+            description: 'Image of the line: the `fileId` of an article image confirmed for the company (POST /v2/billing/article-images/{fileId}/confirm). Sending back the image the line already has keeps it, without any check. Adding an image requires article images to be enabled for the company, otherwise 403. When no saved line of the document has this image yet, it also requires a plan, or an additional right granted to the company, that includes them, otherwise 403. A file of another company is refused (400), and so is a file that is not a confirmed image, unless it is the image of a catalog product. The image of a catalog product is copied: the line then has its own `imageFileId`. When that copy is impossible (image no longer confirmed, or without thumbnail), the line is saved without image, with no error. Omitted or null, the image of the line is kept (the line is recognised by its `id`, otherwise matched like for sections): on a line `null` does not remove it, use `removeImage: true` (unlike PUT /v2/catalog/product, where `imageFileId: null` removes the article image).',
             nullable: true
         },
         showImage: {
@@ -15170,7 +15174,7 @@ export const UpdateProductDtoSchema = {
             type: 'string',
             nullable: true,
             format: 'uuid',
-            description: 'ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm), behind the billing-article-images flag. Omitted: keeps the image on update. Null: removes it.'
+            description: 'ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm). Refused (403) when article images are not enabled for the company; a new image also requires a plan, or an additional right granted to the company, that includes them, otherwise 403. Omitted: keeps the image. Null: removes it.'
         }
     },
     required: [
@@ -15510,8 +15514,8 @@ export const UserDtoSchema = {
         },
         firebaseToken: {
             type: 'string',
-            description: 'Token Firebase de l\'utilisateur',
-            example: 'firebase_token_example'
+            description: 'Identifiant d\'authentification de l\'utilisateur. Ce n\'est pas un jeton d\'accès. `null` ou chaîne vide : aucun identifiant d\'authentification n\'est associé au compte. La chaîne vide est la valeur laissée par la suppression du compte.',
+            example: 'user_auth_id_example'
         },
         address: {
             type: 'string',
