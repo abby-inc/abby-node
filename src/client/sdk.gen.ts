@@ -1173,7 +1173,8 @@ export class Invoice {
      * Erreurs à prévoir :
      *
      * - `400` : l’avoir ne peut pas être finalisé (`billing.document.asset.not_finalizable`), par exemple quand un avoir finalisé crédite déjà la facture ;
-     * - `403` : la facture a des sections et votre offre ne les inclut pas (`invoice.sections_plan_required`). Envoyez `withoutSections: true`.
+     * - `403` : la facture a des sections et votre offre ne les inclut pas (`invoice.sections_plan_required`). Envoyez `withoutSections: true` ;
+     * - `422` : le numéro de l’avoir est refusé, et la facture n’est pas annulée. Avec `billing.numbering.not_confirmed` ou `billing.numbering.format_not_compliant` dans `data.code`, faites vérifier la numérotation dans l’application, dans Réglages > Facturation > Numérotation, puis relancez. Avec `billing.numbering.number_too_long`, raccourcissez d’abord le format des avoirs au même endroit. Avec `billing.numbering.rank_out_of_bounds`, changez-y d’abord ce format.
      */
     public static cancelInvoiceV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerCancelInvoiceV2Data, ThrowOnError>): RequestResult<InvoiceControllerCancelInvoiceV2Responses, InvoiceControllerCancelInvoiceV2Errors, ThrowOnError> {
         return (options.client ?? client).post<InvoiceControllerCancelInvoiceV2Responses, InvoiceControllerCancelInvoiceV2Errors, ThrowOnError>({
@@ -1585,7 +1586,7 @@ export class Advance {
     /**
      * Cancel an advance
      *
-     * Creates a finalized asset to cancel the advance. Optionally archives both documents.
+     * Creates a finalized asset to cancel the advance. Optionally archives both documents. When the numbering refuses the asset, the advance is not cancelled.
      */
     public static cancelAdvanceV2<ThrowOnError extends boolean = true>(options: Options<AdvanceControllerCancelAdvanceV2Data, ThrowOnError>): RequestResult<AdvanceControllerCancelAdvanceV2Responses, AdvanceControllerCancelAdvanceV2Errors, ThrowOnError> {
         return (options.client ?? client).post<AdvanceControllerCancelAdvanceV2Responses, AdvanceControllerCancelAdvanceV2Errors, ThrowOnError>({
@@ -2395,7 +2396,7 @@ export class EInvoicing {
     /**
      * Lister les factures fournisseurs reçues (paginé)
      *
-     * Liste paginée des factures reçues via Docoon (flux In / Flow) pour l'entreprise connectée, triées par date de réception décroissante. Alimentée par le cron de poll.
+     * Liste paginée des factures électroniques reçues par l'entreprise connectée, triées par date de facture décroissante. À date égale, la dernière enregistrée chez Abby vient en premier, puis l'identifiant (`id`) décroissant départage. Une nouvelle facture peut y apparaître avec un délai.
      */
     public static getIncomeFLowsV2<ThrowOnError extends boolean = true>(options?: Options<EInvoicingControllerGetIncomeFLowsV2Data, ThrowOnError>): RequestResult<EInvoicingControllerGetIncomeFLowsV2Responses, EInvoicingControllerGetIncomeFLowsV2Errors, ThrowOnError> {
         return (options?.client ?? client).get<EInvoicingControllerGetIncomeFLowsV2Responses, EInvoicingControllerGetIncomeFLowsV2Errors, ThrowOnError>({
@@ -2409,7 +2410,7 @@ export class EInvoicing {
     /**
      * Télécharger le PDF d'une facture reçue
      *
-     * Renvoie le binaire PDF (Factur-X original ou vue lisible générée) rattaché à la facture reçue, pour affichage/téléchargement front. 404 si la facture n'existe pas, appartient à une autre entreprise, ou si aucun fichier n'a encore été téléchargé.
+     * Renvoie le PDF de la facture reçue : le Factur-X original, ou une vue lisible générée. 404 si la facture n'existe pas, appartient à une autre entreprise, ou si aucun fichier n'est encore disponible.
      */
     public static getFlowPfFileV2<ThrowOnError extends boolean = true>(options: Options<EInvoicingControllerGetFlowPfFileV2Data, ThrowOnError>): RequestResult<EInvoicingControllerGetFlowPfFileV2Responses, EInvoicingControllerGetFlowPfFileV2Errors, ThrowOnError> {
         return (options.client ?? client).get<EInvoicingControllerGetFlowPfFileV2Responses, EInvoicingControllerGetFlowPfFileV2Errors, ThrowOnError>({
@@ -2423,7 +2424,7 @@ export class EInvoicing {
     /**
      * Télécharger le XML d'une facture reçue
      *
-     * Renvoie le binaire XML natif (UBL/CII) rattaché à la facture reçue, pour affichage/téléchargement front. 400 si la facture est au format Factur-X (le XML est embarqué dans le PDF, à télécharger via `/pdf`). 404 si la facture n'existe pas, appartient à une autre entreprise, ou si aucun fichier n'a encore été téléchargé.
+     * Renvoie le XML d'origine (UBL/CII) de la facture reçue. 400 si la facture est au format Factur-X (le XML est embarqué dans le PDF, à télécharger via `/pdf`). 404 si la facture n'existe pas, appartient à une autre entreprise, ou si aucun fichier n'est encore disponible.
      */
     public static getFlowXmlFileV2<ThrowOnError extends boolean = true>(options: Options<EInvoicingControllerGetFlowXmlFileV2Data, ThrowOnError>): RequestResult<EInvoicingControllerGetFlowXmlFileV2Responses, EInvoicingControllerGetFlowXmlFileV2Errors, ThrowOnError> {
         return (options.client ?? client).get<EInvoicingControllerGetFlowXmlFileV2Responses, EInvoicingControllerGetFlowXmlFileV2Errors, ThrowOnError>({
