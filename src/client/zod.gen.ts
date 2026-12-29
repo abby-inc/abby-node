@@ -1162,7 +1162,7 @@ export const zFlowItemDto = z.object({
         description: 'Facture annulée par une facture rectificative vivante (statut ≠ 210/213) du même fournisseur la référençant via son BT-25. Dérivé à la lecture — jamais vrai pour un avoir ou une rectificative.'
     }).optional(),
     remainingAmount: z.number().register(z.globalRegistry, {
-        description: 'Reste à payer TTC en centimes (entier) : TTC de la facture − somme des TTC des avoirs liés (même fournisseur, BT-25 = n° de la facture), plancher 0. Pour un avoir : son propre TTC.'
+        description: 'Reste à payer TTC en centimes (entier) : TTC de la facture − somme des TTC des avoirs liés (même fournisseur, BT-25 = n° de la facture), plancher 0. Un avoir lié refusé (statut 210) ou rejeté (statut 213) n\'est pas déduit. Les paiements ne sont jamais déduits. Pour un avoir : son propre TTC.'
     }).optional(),
     lastEvent: zFlowLastEventDto.optional()
 });
@@ -3332,22 +3332,22 @@ export const zReadWebhookDto = z.object({
 
 export const zReceivedFlowStatusCountersDto = z.object({
     received: z.number().register(z.globalRegistry, {
-        description: 'Nombre de documents au statut « Reçue », avoirs compris sauf si `documentType` les exclut'
+        description: 'Nombre de documents au statut « Reçue », y compris les documents rejetés (statut 213). Avoirs compris, sauf si `documentType` les exclut'
     }),
     toPay: z.number().register(z.globalRegistry, {
-        description: 'Nombre de factures à payer (reçues, reste à payer > 0, non annulées)'
+        description: 'Nombre de factures à payer : statut « Reçue » et `remainingAmount` supérieur à 0. Les avoirs et les factures rejetées (statut 213) ne sont pas comptés'
     }),
     late: z.number().register(z.globalRegistry, {
         description: 'Sous-ensemble de `toPay` dont l\'échéance est dépassée'
     }),
     paid: z.number().register(z.globalRegistry, {
-        description: 'Nombre de factures payées (211/212, solde couvert)'
+        description: 'Nombre de factures et d\'avoirs au statut 211 ou 212, sans condition sur `remainingAmount`'
     }),
     refused: z.number().register(z.globalRegistry, {
-        description: 'Nombre de factures refusées (code 210)'
+        description: 'Nombre de factures et d\'avoirs refusés (statut 210)'
     }),
     disputed: z.number().register(z.globalRegistry, {
-        description: 'Nombre de factures en litige (codes 206-208)'
+        description: 'Nombre de factures et d\'avoirs en litige (statut 206, 207 ou 208)'
     })
 });
 
