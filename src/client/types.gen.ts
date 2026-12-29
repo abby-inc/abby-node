@@ -3026,7 +3026,7 @@ export type ReadBillingStatisticsDto = {
      */
     amountWithoutFilterWithoutTax: number;
     /**
-     * Total tax amount without filters (in cents)
+     * Total amount with tax without filters (in cents)
      */
     amountWithoutFilterTotalTax: number;
     /**
@@ -3034,7 +3034,7 @@ export type ReadBillingStatisticsDto = {
      */
     amountDraftWithoutTax: number;
     /**
-     * Total tax amount for draft billings (in cents)
+     * Total amount with tax for draft billings (in cents)
      */
     amountDraftTotalTax: number;
     /**
@@ -3042,7 +3042,7 @@ export type ReadBillingStatisticsDto = {
      */
     amountPaidWithoutTax: number;
     /**
-     * Total tax amount for paid billings (in cents)
+     * Total amount with tax for paid billings (in cents)
      */
     amountPaidTotalTax: number;
     /**
@@ -3066,7 +3066,7 @@ export type ReadBillingStatisticsDto = {
      */
     amountSignedWithoutTax: number;
     /**
-     * Total tax amount for signed billings (in cents)
+     * Total amount with tax for signed billings (in cents)
      */
     amountSignedTotalTax: number;
     /**
@@ -3074,7 +3074,7 @@ export type ReadBillingStatisticsDto = {
      */
     amountRefusedWithoutTax: number;
     /**
-     * Total tax amount for refused billings (in cents)
+     * Total amount with tax for refused billings (in cents)
      */
     amountRefusedTotalTax: number;
 };
@@ -7862,6 +7862,10 @@ export type InvoiceControllerFinalizeInvoiceV2Errors = {
      */
     401: unknown;
     /**
+     * data.code SUBSCRIPTION_REQUIRED: the invoice or the advance carries VAT and the plan of the company does not include it. The document stays a draft, without a number. data: feature (missing feature), plan (lowest plan that includes it)
+     */
+    402: unknown;
+    /**
      * Invoice not found
      */
     404: unknown;
@@ -8944,6 +8948,10 @@ export type BillingControllerFinalizeV2Errors = {
      * Unauthorized
      */
     401: unknown;
+    /**
+     * data.code SUBSCRIPTION_REQUIRED: the invoice or the advance carries VAT and the plan of the company does not include it. The document stays a draft, without a number. data: feature (missing feature), plan (lowest plan that includes it)
+     */
+    402: unknown;
     /**
      * Invoice not found
      */
