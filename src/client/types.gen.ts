@@ -152,6 +152,8 @@ export type BillingDiscountAdvancePaymentDto = {
     otherValue?: string;
 };
 
+export type BillingDueBucket = 'overdue' | 'within_7_days' | 'within_30_days' | 'later';
+
 export type BillingEmailType = 'invoice_simple' | 'invoice_reminder' | 'invoice_recurring' | 'estimate_simple';
 
 export type BillingLatePenaltyDto = {
@@ -195,6 +197,8 @@ export type BillingLegalsDto = {
      */
     otherPaymentMethod?: string;
 };
+
+export type BillingListOrderBy = 'dueDate';
 
 /**
  * Langue du document.
@@ -596,7 +600,7 @@ export type CreateIncomeBookItemDto = {
     client: string;
     priceWithoutTax: number;
     priceTotalTax: number;
-    reference?: string;
+    reference: string | null;
     productType: LegacyProductType;
     isSap?: boolean;
     isTaxIncluded?: boolean;
@@ -789,15 +793,13 @@ export type CreatePurchaseRegisterDto = {
 
 export type CreateTaskDto = {
     name: string;
-    description: {
-        [key: string]: unknown;
-    };
+    description: string | null;
     afterRank?: string;
     rankMode?: RankTaskMode;
-    customerId?: string;
-    opportunityId?: string;
-    priority?: number;
-    dueDate?: Date;
+    customerId?: string | null;
+    opportunityId?: string | null;
+    priority?: number | null;
+    dueDate?: Date | null;
 };
 
 export type CreateThirdPartyDto = {
@@ -1429,7 +1431,6 @@ export type LegacyReadOpportunityDto = {
     customer: LegacyReadCustomerDto;
     amount: number;
     description?: string;
-    category: ReadCompanyOpportunityCategoryDto;
     dueDate?: Date;
     createdAt: {
         [key: string]: unknown;
@@ -1878,21 +1879,11 @@ export type ReadAccountDto = {
         [key: string]: unknown;
     };
     isSynchronized: boolean;
-    synchronizedAt: {
-        [key: string]: unknown;
-    };
-    desynchronizedAt: {
-        [key: string]: unknown;
-    };
-    startSynchronizedAt: {
-        [key: string]: unknown;
-    };
-    firstSynchronizedAt: {
-        [key: string]: unknown;
-    };
-    lastSyncAt: {
-        [key: string]: unknown;
-    };
+    synchronizedAt: Date | null;
+    desynchronizedAt: Date | null;
+    startSynchronizedAt: Date | null;
+    firstSynchronizedAt: Date | null;
+    lastSyncAt: number | null;
     companyId: string;
     accountBalance?: Array<string>;
     bridgeUpdatedAt: Date;
@@ -3314,31 +3305,6 @@ export type ReadCompanyDto = {
     firstVatReportingDate?: Date;
 };
 
-export type ReadCompanyOpportunityCategoryDto = {
-    id: string;
-    name: string;
-    rank: string;
-    color: {
-        [key: string]: unknown;
-    };
-    showAmount: boolean;
-    showDueDate: boolean;
-    isLost: boolean;
-    isDone: boolean;
-    showCustomer: boolean;
-    companyId: string;
-    company: ReadCompanyDto;
-    createdAt: {
-        [key: string]: unknown;
-    };
-    deletedAt: {
-        [key: string]: unknown;
-    };
-    updatedAt: {
-        [key: string]: unknown;
-    };
-};
-
 export type ReadCompanyStripeProductDto = {
     id: string;
     companyId: string;
@@ -3712,18 +3678,12 @@ export type ReadEntryDto = {
     credit: number;
     amount: number;
     parent: boolean;
-    vatRate: {
-        [key: string]: unknown;
-    };
+    vatRate: number | null;
     vatAmount: number;
     vatId: number;
-    transactionId: string;
-    lockedAt: {
-        [key: string]: unknown;
-    };
-    lockedBy: {
-        [key: string]: unknown;
-    };
+    transactionId: string | null;
+    lockedAt: Date | null;
+    lockedBy: string | null;
     transaction?: ReadTransactionDto;
     isPersonal: boolean;
     companyId: string;
@@ -3732,12 +3692,8 @@ export type ReadEntryDto = {
     accountingAccount?: ReadAccountingAccountDto;
     hasBeenUpdatedByUser: boolean;
     isAnnotatedWithRules: boolean;
-    updatedAt: {
-        [key: string]: unknown;
-    };
-    createdAt: {
-        [key: string]: unknown;
-    };
+    updatedAt: Date | null;
+    createdAt: Date | null;
 };
 
 export type ReadEstimateAdvanceLinesDto = {
@@ -4971,9 +4927,7 @@ export type ReadStripeProductDto = {
     productId: string;
     multiple: boolean;
     recurring: boolean;
-    trial: {
-        [key: string]: unknown;
-    };
+    trial: number | null;
     requireCreditCard: boolean;
 };
 
@@ -5005,32 +4959,40 @@ export type ReadTaskCollectionDto = {
     data: Array<ReadTaskListItemDto>;
 };
 
+export type ReadTaskCustomerDto = {
+    _id: string;
+    tiersPrestationIsActivatedForThisCustomer?: boolean;
+    locale?: string;
+    customerCompany?: ReadCustomerCompanyDto;
+    tiersPrestation?: {
+        [key: string]: unknown;
+    };
+    client?: Array<ReadTaskListClientDto>;
+    location: ReadTaskListLocationDto;
+    deliveryLocation?: ReadTaskListLocationDto;
+    deliveryLocationIsSame?: boolean | null;
+    note?: string | null;
+    currency?: Currency | null;
+};
+
 export type ReadTaskDto = {
     id: string;
     companyId: string;
     name: string;
-    description: {
-        [key: string]: unknown;
-    };
-    customerId?: string;
-    customer?: {
-        [key: string]: unknown;
-    };
-    dueDate?: string;
-    opportunityId?: string;
-    opportunity?: {
-        [key: string]: unknown;
-    };
-    priority: {
-        [key: string]: unknown;
-    };
-    doneAt?: Date;
+    description: string | null;
+    customerId?: string | null;
+    customer?: ReadTaskCustomerDto | null;
+    dueDate?: string | null;
+    opportunityId?: string | null;
+    opportunity?: ReadTaskListOpportunityDto | null;
+    priority: number | null;
+    doneAt?: Date | null;
     rank: string;
-    opportunityRank: string;
-    dateRank: string;
+    opportunityRank: string | null;
+    dateRank: string | null;
     createdAt: Date;
     updatedAt: Date;
-    deletedAt?: Date;
+    deletedAt?: Date | null;
 };
 
 export type ReadTaskListClientDto = {
@@ -6164,11 +6126,11 @@ export type UpdateOpportunityDto = {
     /**
      * The description of the opportunity (null to remove)
      */
-    description?: string;
+    description?: string | null;
     /**
      * The due date as ISO date string YYYY-MM-DD (null to remove)
      */
-    dueDate?: string;
+    dueDate?: string | null;
     /**
      * The amount in cents
      */
@@ -6256,14 +6218,14 @@ export type UpdatePurchaseRegisterDto = {
 
 export type UpdateTaskDto = {
     name?: string;
-    description?: string;
+    description?: string | null;
     afterRank?: string;
-    customerId?: string;
+    customerId?: string | null;
     rankMode?: RankTaskMode;
-    opportunityId?: string;
-    priority?: number;
-    dueDate?: Date;
-    doneAt?: Date;
+    opportunityId?: string | null;
+    priority?: number | null;
+    dueDate?: Date | null;
+    doneAt?: Date | null;
 };
 
 export type UpdateThirdPartyDto = {
@@ -8388,9 +8350,17 @@ export type BillingsControllerGetBillingsV2Data = {
         onlyOnlineSignature?: boolean;
         onlyOnlinePayment?: boolean;
         /**
-         * `true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics`
+         * `true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`
          */
         onlyNumberingBlocked?: boolean;
+        /**
+         * Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.
+         */
+        dueBucket?: Array<BillingDueBucket>;
+        /**
+         * `dueDate`: oldest due date first, documents without a due date last. Omitted: unchanged order.
+         */
+        orderBy?: BillingListOrderBy;
     };
     url: '/v2/billings';
 };
@@ -8441,9 +8411,13 @@ export type BillingsControllerGetBillingStatisticsV2Data = {
         onlyOnlineSignature?: boolean;
         onlyOnlinePayment?: boolean;
         /**
-         * `true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics`
+         * `true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`
          */
         onlyNumberingBlocked?: boolean;
+        /**
+         * Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.
+         */
+        dueBucket?: Array<BillingDueBucket>;
     };
     url: '/v2/billings/statistics';
 };
@@ -9450,7 +9424,7 @@ export type AdvanceControllerCreateAssetV2Data = {
     body?: never;
     path: {
         /**
-         * ID of the invoice to create asset from
+         * Identifiant de l’acompte à l’origine de l’avoir.
          */
         advanceId: string;
     };
@@ -12050,7 +12024,7 @@ export type PurchaseRegisterControllerPaginateV3Data = {
          */
         orderBy?: PurchaseRegisterOrderBy;
         /**
-         * Sort direction (true for descending)
+         * Sort direction: `ASC` for ascending, `DESC` for descending
          */
         orderDirection?: OrderDirection;
     };

@@ -17,6 +17,97 @@ export const incomeBookControllerGetIncomeBookResponseTransformer = async (data:
     return data;
 };
 
+const legacyReadOpportunityDtoSchemaResponseTransformer = (data: any) => {
+    if (data.dueDate) {
+        data.dueDate = new Date(data.dueDate);
+    }
+    return data;
+};
+
+export const opportunityControllerCreateOpportunityResponseTransformer = async (data: any): Promise<OpportunityControllerCreateOpportunityResponse> => {
+    data = legacyReadOpportunityDtoSchemaResponseTransformer(data);
+    return data;
+};
+
+export const opportunityControllerGetOpportunityResponseTransformer = async (data: any): Promise<OpportunityControllerGetOpportunityResponse> => {
+    data = legacyReadOpportunityDtoSchemaResponseTransformer(data);
+    return data;
+};
+
+export const opportunityControllerUpdateOpportunityResponseTransformer = async (data: any): Promise<OpportunityControllerUpdateOpportunityResponse> => {
+    data = legacyReadOpportunityDtoSchemaResponseTransformer(data);
+    return data;
+};
+
+const readThirdPartyDtoSchemaResponseTransformer = (data: any) => {
+    if (data.createdAt) {
+        data.createdAt = new Date(data.createdAt);
+    }
+    if (data.deletedAt) {
+        data.deletedAt = new Date(data.deletedAt);
+    }
+    if (data.updatedAt) {
+        data.updatedAt = new Date(data.updatedAt);
+    }
+    return data;
+};
+
+export const providerControllerCreateProviderResponseTransformer = async (data: any): Promise<ProviderControllerCreateProviderResponse> => {
+    data = readThirdPartyDtoSchemaResponseTransformer(data);
+    return data;
+};
+
+export const providerControllerUpdateProviderResponseTransformer = async (data: any): Promise<ProviderControllerUpdateProviderResponse> => {
+    data = readThirdPartyDtoSchemaResponseTransformer(data);
+    return data;
+};
+
+export const providersControllerGetProvidersResponseTransformer = async (data: any): Promise<ProvidersControllerGetProvidersResponse> => {
+    data = data.map((item: any) => readThirdPartyDtoSchemaResponseTransformer(item));
+    return data;
+};
+
+const readAccountDtoSchemaResponseTransformer = (data: any) => {
+    if (data.synchronizedAt) {
+        data.synchronizedAt = new Date(data.synchronizedAt);
+    }
+    if (data.desynchronizedAt) {
+        data.desynchronizedAt = new Date(data.desynchronizedAt);
+    }
+    if (data.startSynchronizedAt) {
+        data.startSynchronizedAt = new Date(data.startSynchronizedAt);
+    }
+    if (data.firstSynchronizedAt) {
+        data.firstSynchronizedAt = new Date(data.firstSynchronizedAt);
+    }
+    data.bridgeUpdatedAt = new Date(data.bridgeUpdatedAt);
+    if (data.createdAt) {
+        data.createdAt = new Date(data.createdAt);
+    }
+    if (data.updatedAt) {
+        data.updatedAt = new Date(data.updatedAt);
+    }
+    return data;
+};
+
+const readTransactionDtoSchemaResponseTransformer = (data: any) => {
+    data.account = readAccountDtoSchemaResponseTransformer(data.account);
+    data.entries = data.entries.map((item: any) => readEntryDtoSchemaResponseTransformer(item));
+    if (data.thirdParty) {
+        data.thirdParty = readThirdPartyDtoSchemaResponseTransformer(data.thirdParty);
+    }
+    if (data.lockedAt) {
+        data.lockedAt = new Date(data.lockedAt);
+    }
+    data.createdAt = new Date(data.createdAt);
+    data.updatedAt = new Date(data.updatedAt);
+    data.bridgeUpdatedAt = new Date(data.bridgeUpdatedAt);
+    if (data.valueDate) {
+        data.valueDate = new Date(data.valueDate);
+    }
+    return data;
+};
+
 const readCompanyStripeProductDtoSchemaResponseTransformer = (data: any) => {
     if (data.company) {
         data.company = readCompanyDtoSchemaResponseTransformer(data.company);
@@ -138,91 +229,6 @@ const readCompanyDtoSchemaResponseTransformer = (data: any) => {
     return data;
 };
 
-const readCompanyOpportunityCategoryDtoSchemaResponseTransformer = (data: any) => {
-    data.company = readCompanyDtoSchemaResponseTransformer(data.company);
-    return data;
-};
-
-const legacyReadOpportunityDtoSchemaResponseTransformer = (data: any) => {
-    data.category = readCompanyOpportunityCategoryDtoSchemaResponseTransformer(data.category);
-    if (data.dueDate) {
-        data.dueDate = new Date(data.dueDate);
-    }
-    return data;
-};
-
-export const opportunityControllerCreateOpportunityResponseTransformer = async (data: any): Promise<OpportunityControllerCreateOpportunityResponse> => {
-    data = legacyReadOpportunityDtoSchemaResponseTransformer(data);
-    return data;
-};
-
-export const opportunityControllerGetOpportunityResponseTransformer = async (data: any): Promise<OpportunityControllerGetOpportunityResponse> => {
-    data = legacyReadOpportunityDtoSchemaResponseTransformer(data);
-    return data;
-};
-
-export const opportunityControllerUpdateOpportunityResponseTransformer = async (data: any): Promise<OpportunityControllerUpdateOpportunityResponse> => {
-    data = legacyReadOpportunityDtoSchemaResponseTransformer(data);
-    return data;
-};
-
-const readThirdPartyDtoSchemaResponseTransformer = (data: any) => {
-    if (data.createdAt) {
-        data.createdAt = new Date(data.createdAt);
-    }
-    if (data.deletedAt) {
-        data.deletedAt = new Date(data.deletedAt);
-    }
-    if (data.updatedAt) {
-        data.updatedAt = new Date(data.updatedAt);
-    }
-    return data;
-};
-
-export const providerControllerCreateProviderResponseTransformer = async (data: any): Promise<ProviderControllerCreateProviderResponse> => {
-    data = readThirdPartyDtoSchemaResponseTransformer(data);
-    return data;
-};
-
-export const providerControllerUpdateProviderResponseTransformer = async (data: any): Promise<ProviderControllerUpdateProviderResponse> => {
-    data = readThirdPartyDtoSchemaResponseTransformer(data);
-    return data;
-};
-
-export const providersControllerGetProvidersResponseTransformer = async (data: any): Promise<ProvidersControllerGetProvidersResponse> => {
-    data = data.map((item: any) => readThirdPartyDtoSchemaResponseTransformer(item));
-    return data;
-};
-
-const readAccountDtoSchemaResponseTransformer = (data: any) => {
-    data.bridgeUpdatedAt = new Date(data.bridgeUpdatedAt);
-    if (data.createdAt) {
-        data.createdAt = new Date(data.createdAt);
-    }
-    if (data.updatedAt) {
-        data.updatedAt = new Date(data.updatedAt);
-    }
-    return data;
-};
-
-const readTransactionDtoSchemaResponseTransformer = (data: any) => {
-    data.account = readAccountDtoSchemaResponseTransformer(data.account);
-    data.entries = data.entries.map((item: any) => readEntryDtoSchemaResponseTransformer(item));
-    if (data.thirdParty) {
-        data.thirdParty = readThirdPartyDtoSchemaResponseTransformer(data.thirdParty);
-    }
-    if (data.lockedAt) {
-        data.lockedAt = new Date(data.lockedAt);
-    }
-    data.createdAt = new Date(data.createdAt);
-    data.updatedAt = new Date(data.updatedAt);
-    data.bridgeUpdatedAt = new Date(data.bridgeUpdatedAt);
-    if (data.valueDate) {
-        data.valueDate = new Date(data.valueDate);
-    }
-    return data;
-};
-
 const readAccountingAccountDtoSchemaResponseTransformer = (data: any) => {
     if (data.parent) {
         data.parent = readAccountingAccountDtoSchemaResponseTransformer(data.parent);
@@ -237,6 +243,9 @@ const readAccountingAccountDtoSchemaResponseTransformer = (data: any) => {
 };
 
 const readEntryDtoSchemaResponseTransformer = (data: any) => {
+    if (data.lockedAt) {
+        data.lockedAt = new Date(data.lockedAt);
+    }
     if (data.transaction) {
         data.transaction = readTransactionDtoSchemaResponseTransformer(data.transaction);
     }
@@ -245,6 +254,12 @@ const readEntryDtoSchemaResponseTransformer = (data: any) => {
     }
     if (data.accountingAccount) {
         data.accountingAccount = readAccountingAccountDtoSchemaResponseTransformer(data.accountingAccount);
+    }
+    if (data.updatedAt) {
+        data.updatedAt = new Date(data.updatedAt);
+    }
+    if (data.createdAt) {
+        data.createdAt = new Date(data.createdAt);
     }
     return data;
 };

@@ -177,12 +177,21 @@ export const zBillingCompatibilityVersion = z.enum([
     description: 'Version du format du document, gérée par Abby.'
 });
 
+export const zBillingDueBucket = z.enum([
+    'overdue',
+    'within_7_days',
+    'within_30_days',
+    'later'
+]);
+
 export const zBillingEmailType = z.enum([
     'invoice_simple',
     'invoice_reminder',
     'invoice_recurring',
     'estimate_simple'
 ]);
+
+export const zBillingListOrderBy = z.enum(['dueDate']);
 
 /**
  * Langue du document.
@@ -1441,7 +1450,7 @@ export const zCreateIncomeBookItemDto = z.object({
     client: z.string(),
     priceWithoutTax: z.number(),
     priceTotalTax: z.number(),
-    reference: z.string().optional(),
+    reference: z.string().nullable(),
     productType: zLegacyProductType,
     isSap: z.boolean().optional(),
     isTaxIncluded: z.boolean().optional(),
@@ -2104,13 +2113,13 @@ export const zRankTaskMode = z.enum([
 
 export const zCreateTaskDto = z.object({
     name: z.string(),
-    description: z.record(z.string(), z.unknown()),
+    description: z.string().nullable(),
     afterRank: z.string().optional(),
     rankMode: zRankTaskMode.optional(),
-    customerId: z.string().optional(),
-    opportunityId: z.string().optional(),
-    priority: z.number().optional(),
-    dueDate: z.iso.datetime({ offset: true }).optional()
+    customerId: z.string().nullish(),
+    opportunityId: z.string().nullish(),
+    priority: z.number().nullish(),
+    dueDate: z.iso.datetime({ offset: true }).nullish()
 });
 
 export const zRateLimitErrorDto = z.object({
@@ -2142,11 +2151,11 @@ export const zReadAccountDto = z.object({
     bankListId: z.number(),
     bankList: z.record(z.string(), z.unknown()).optional(),
     isSynchronized: z.boolean(),
-    synchronizedAt: z.record(z.string(), z.unknown()),
-    desynchronizedAt: z.record(z.string(), z.unknown()),
-    startSynchronizedAt: z.record(z.string(), z.unknown()),
-    firstSynchronizedAt: z.record(z.string(), z.unknown()),
-    lastSyncAt: z.record(z.string(), z.unknown()),
+    synchronizedAt: z.iso.datetime({ offset: true }).nullable(),
+    desynchronizedAt: z.iso.datetime({ offset: true }).nullable(),
+    startSynchronizedAt: z.iso.datetime({ offset: true }).nullable(),
+    firstSynchronizedAt: z.iso.datetime({ offset: true }).nullable(),
+    lastSyncAt: z.number().nullable(),
     companyId: z.string(),
     accountBalance: z.array(z.string()).optional(),
     bridgeUpdatedAt: z.iso.datetime({ offset: true }),
@@ -2788,6 +2797,21 @@ export const zLegacyReadCustomerDto = z.object({
     currency: zCurrency.optional()
 });
 
+export const zLegacyReadOpportunityDto = z.object({
+    id: z.string(),
+    name: z.string(),
+    rank: z.string(),
+    categoryId: z.string(),
+    customerId: z.string(),
+    customer: zLegacyReadCustomerDto,
+    amount: z.number(),
+    description: z.string().optional(),
+    dueDate: z.iso.datetime({ offset: true }).optional(),
+    createdAt: z.record(z.string(), z.unknown()),
+    deletedAt: z.record(z.string(), z.unknown()),
+    updatedAt: z.record(z.string(), z.unknown())
+});
+
 export const zReadLogoDto = z.object({
     id: z.string().optional(),
     presetId: z.string().optional(),
@@ -2975,26 +2999,6 @@ export const zReadSuggestedAccountingAccountDto = z.object({
     abbyPersonalAccountingAccountNumber: z.number().optional()
 });
 
-export const zReadTaskDto = z.object({
-    id: z.string(),
-    companyId: z.string(),
-    name: z.string(),
-    description: z.record(z.string(), z.unknown()),
-    customerId: z.string().optional(),
-    customer: z.record(z.string(), z.unknown()).optional(),
-    dueDate: z.string().optional(),
-    opportunityId: z.string().optional(),
-    opportunity: z.record(z.string(), z.unknown()).optional(),
-    priority: z.record(z.string(), z.unknown()),
-    doneAt: z.iso.datetime({ offset: true }).optional(),
-    rank: z.string(),
-    opportunityRank: z.string(),
-    dateRank: z.string(),
-    createdAt: z.iso.datetime({ offset: true }),
-    updatedAt: z.iso.datetime({ offset: true }),
-    deletedAt: z.iso.datetime({ offset: true }).optional()
-});
-
 export const zReadTaskListClientDto = z.object({
     email: z.string().optional(),
     keywords: z.string().optional(),
@@ -3013,6 +3017,23 @@ export const zReadTaskListLocationDto = z.object({
     zipCode: z.string(),
     additionalAddress: z.string().optional(),
     country: z.string().nullish()
+});
+
+export const zReadTaskCustomerDto = z.object({
+    _id: z.string(),
+    tiersPrestationIsActivatedForThisCustomer: z.boolean().optional(),
+    locale: z.string().optional(),
+    customerCompany: zReadCustomerCompanyDto.optional(),
+    tiersPrestation: z.record(z.string(), z.unknown()).optional(),
+    client: z.array(zReadTaskListClientDto).optional(),
+    location: zReadTaskListLocationDto,
+    deliveryLocation: zReadTaskListLocationDto.optional(),
+    deliveryLocationIsSame: z.boolean().nullish(),
+    note: z.string().nullish(),
+    currency: z.union([
+        zCurrency,
+        z.unknown()
+    ]).nullish()
 });
 
 export const zReadTaskListCustomerDto = z.object({
@@ -3041,6 +3062,32 @@ export const zReadTaskListOpportunityDto = z.object({
     createdAt: z.iso.datetime({ offset: true }).nullable(),
     updatedAt: z.iso.datetime({ offset: true }).nullable(),
     deletedAt: z.iso.datetime({ offset: true }).nullable()
+});
+
+export const zReadTaskDto = z.object({
+    id: z.string(),
+    companyId: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    customerId: z.string().nullish(),
+    customer: z.union([
+        zReadTaskCustomerDto,
+        z.unknown()
+    ]).nullish(),
+    dueDate: z.string().nullish(),
+    opportunityId: z.string().nullish(),
+    opportunity: z.union([
+        zReadTaskListOpportunityDto,
+        z.unknown()
+    ]).nullish(),
+    priority: z.number().nullable(),
+    doneAt: z.iso.datetime({ offset: true }).nullish(),
+    rank: z.string(),
+    opportunityRank: z.string().nullable(),
+    dateRank: z.string().nullable(),
+    createdAt: z.iso.datetime({ offset: true }),
+    updatedAt: z.iso.datetime({ offset: true }),
+    deletedAt: z.iso.datetime({ offset: true }).nullish()
 });
 
 export const zReadTaskListItemDto = z.object({
@@ -3531,7 +3578,7 @@ export const zReadStripeProductDto = z.object({
     productId: z.string(),
     multiple: z.boolean(),
     recurring: z.boolean(),
-    trial: z.record(z.string(), z.unknown()),
+    trial: z.number().nullable(),
     requireCreditCard: z.boolean()
 });
 
@@ -4281,12 +4328,8 @@ export const zUpdateOpportunityDto = z.object({
     name: z.string().register(z.globalRegistry, {
         description: 'The name of the opportunity'
     }).optional(),
-    description: z.string().register(z.globalRegistry, {
-        description: 'The description of the opportunity (null to remove)'
-    }).optional(),
-    dueDate: z.string().register(z.globalRegistry, {
-        description: 'The due date as ISO date string YYYY-MM-DD (null to remove)'
-    }).optional(),
+    description: z.string().nullish(),
+    dueDate: z.string().nullish(),
     amount: z.number().register(z.globalRegistry, {
         description: 'The amount in cents'
     }).optional(),
@@ -4338,14 +4381,14 @@ export const zUpdatePurchaseRegisterDto = z.object({
 
 export const zUpdateTaskDto = z.object({
     name: z.string().optional(),
-    description: z.string().optional(),
+    description: z.string().nullish(),
     afterRank: z.string().optional(),
-    customerId: z.string().optional(),
+    customerId: z.string().nullish(),
     rankMode: zRankTaskMode.optional(),
-    opportunityId: z.string().optional(),
-    priority: z.number().optional(),
-    dueDate: z.iso.datetime({ offset: true }).optional(),
-    doneAt: z.iso.datetime({ offset: true }).optional()
+    opportunityId: z.string().nullish(),
+    priority: z.number().nullish(),
+    dueDate: z.iso.datetime({ offset: true }).nullish(),
+    doneAt: z.iso.datetime({ offset: true }).nullish()
 });
 
 export const zUpdateThirdPartyDto = z.object({
@@ -5132,22 +5175,6 @@ export const zWebhookV2Dto = z.object({
     })
 });
 
-export const zLegacyReadOpportunityDto = z.object({
-    id: z.string(),
-    name: z.string(),
-    rank: z.string(),
-    categoryId: z.string(),
-    customerId: z.string(),
-    customer: zLegacyReadCustomerDto,
-    amount: z.number(),
-    description: z.string().optional(),
-    category: z.lazy((): any => zReadCompanyOpportunityCategoryDto),
-    dueDate: z.iso.datetime({ offset: true }).optional(),
-    createdAt: z.record(z.string(), z.unknown()),
-    deletedAt: z.record(z.string(), z.unknown()),
-    updatedAt: z.record(z.string(), z.unknown())
-});
-
 export const zReadAccountingAccountDto = z.object({
     id: z.string(),
     category: z.number(),
@@ -5471,23 +5498,6 @@ export const zReadCompanyDto = z.object({
     firstVatReportingDate: z.iso.datetime({ offset: true }).optional()
 });
 
-export const zReadCompanyOpportunityCategoryDto = z.object({
-    id: z.string(),
-    name: z.string(),
-    rank: z.string(),
-    color: z.record(z.string(), z.unknown()),
-    showAmount: z.boolean(),
-    showDueDate: z.boolean(),
-    isLost: z.boolean(),
-    isDone: z.boolean(),
-    showCustomer: z.boolean(),
-    companyId: z.string(),
-    company: zReadCompanyDto,
-    createdAt: z.record(z.string(), z.unknown()),
-    deletedAt: z.record(z.string(), z.unknown()),
-    updatedAt: z.record(z.string(), z.unknown())
-});
-
 export const zReadCompanyStripeProductDto = z.object({
     id: z.string(),
     companyId: z.string(),
@@ -5521,12 +5531,12 @@ export const zReadEntryDto = z.object({
     credit: z.number(),
     amount: z.number(),
     parent: z.boolean(),
-    vatRate: z.record(z.string(), z.unknown()),
+    vatRate: z.number().nullable(),
     vatAmount: z.number(),
     vatId: z.number(),
-    transactionId: z.string(),
-    lockedAt: z.record(z.string(), z.unknown()),
-    lockedBy: z.record(z.string(), z.unknown()),
+    transactionId: z.string().nullable(),
+    lockedAt: z.iso.datetime({ offset: true }).nullable(),
+    lockedBy: z.string().nullable(),
     transaction: z.lazy((): any => zReadTransactionDto).optional(),
     isPersonal: z.boolean(),
     companyId: z.string(),
@@ -5535,8 +5545,8 @@ export const zReadEntryDto = z.object({
     accountingAccount: zReadAccountingAccountDto.optional(),
     hasBeenUpdatedByUser: z.boolean(),
     isAnnotatedWithRules: z.boolean(),
-    updatedAt: z.record(z.string(), z.unknown()),
-    createdAt: z.record(z.string(), z.unknown())
+    updatedAt: z.iso.datetime({ offset: true }).nullable(),
+    createdAt: z.iso.datetime({ offset: true }).nullable()
 });
 
 export const zReadEstimateDto = z.object({
@@ -5931,7 +5941,19 @@ export const zIncomeBookControllerDeletePurchaseIncomeBookItemPath = z.object({
     id: z.string()
 });
 
+export const zOpportunityControllerCreateOpportunityBody = zLegacyCreateOpportunityDto;
+
 export const zOpportunityControllerDeleteOpportunityPath = z.object({
+    id: z.string()
+});
+
+export const zOpportunityControllerGetOpportunityPath = z.object({
+    id: z.string()
+});
+
+export const zOpportunityControllerUpdateOpportunityBody = zLegacyUpdateOpportunityDto;
+
+export const zOpportunityControllerUpdateOpportunityPath = z.object({
     id: z.string()
 });
 
@@ -6022,8 +6044,12 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
     onlyOnlineSignature: z.boolean().optional(),
     onlyOnlinePayment: z.boolean().optional(),
     onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
-        description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics`'
-    }).optional()
+        description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`'
+    }).optional(),
+    dueBucket: z.array(zBillingDueBucket).register(z.globalRegistry, {
+        description: 'Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
+    }).optional(),
+    orderBy: zBillingListOrderBy.optional()
 });
 
 export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
@@ -6046,7 +6072,10 @@ export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
     onlyOnlineSignature: z.boolean().optional(),
     onlyOnlinePayment: z.boolean().optional(),
     onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
-        description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics`'
+        description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`'
+    }).optional(),
+    dueBucket: z.array(zBillingDueBucket).register(z.globalRegistry, {
+        description: 'Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
     }).optional()
 });
 
@@ -6556,18 +6585,6 @@ export const zWebhookV2ControllerTestV2Path = z.object({
     id: z.string()
 });
 
-export const zOpportunityControllerCreateOpportunityBody = zLegacyCreateOpportunityDto;
-
-export const zOpportunityControllerGetOpportunityPath = z.object({
-    id: z.string()
-});
-
-export const zOpportunityControllerUpdateOpportunityBody = zLegacyUpdateOpportunityDto;
-
-export const zOpportunityControllerUpdateOpportunityPath = z.object({
-    id: z.string()
-});
-
 export const zPurchaseRegisterControllerCreatePurchaseRegisterItemV2Body = zCreateAccountingBookDto;
 
 export const zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Body = zCreateEstimateByCustomerIdDto;
@@ -6941,7 +6958,7 @@ export const zAdvanceControllerUpdateAmountV2Path = z.object({
 
 export const zAdvanceControllerCreateAssetV2Path = z.object({
     advanceId: z.string().register(z.globalRegistry, {
-        description: 'ID of the invoice to create asset from'
+        description: 'Identifiant de l’acompte à l’origine de l’avoir.'
     })
 });
 
