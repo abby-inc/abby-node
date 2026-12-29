@@ -429,6 +429,16 @@ export const BillingDiscountAdvancePaymentDtoSchema = {
     ]
 } as const;
 
+export const BillingDueBucketSchema = {
+    type: 'string',
+    enum: [
+        'overdue',
+        'within_7_days',
+        'within_30_days',
+        'later'
+    ]
+} as const;
+
 export const BillingEmailTypeSchema = {
     type: 'string',
     enum: [
@@ -514,6 +524,13 @@ export const BillingLegalsDtoSchema = {
     required: [
         'vatMention',
         'paymentMethods'
+    ]
+} as const;
+
+export const BillingListOrderBySchema = {
+    type: 'string',
+    enum: [
+        'dueDate'
     ]
 } as const;
 
@@ -1641,7 +1658,8 @@ export const CreateIncomeBookItemDtoSchema = {
             type: 'number'
         },
         reference: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         productType: {
             allOf: [
@@ -1665,6 +1683,7 @@ export const CreateIncomeBookItemDtoSchema = {
         'client',
         'priceWithoutTax',
         'priceTotalTax',
+        'reference',
         'productType'
     ]
 } as const;
@@ -2028,7 +2047,8 @@ export const CreateTaskDtoSchema = {
             type: 'string'
         },
         description: {
-            type: 'object'
+            type: 'string',
+            nullable: true
         },
         afterRank: {
             type: 'string'
@@ -2041,17 +2061,21 @@ export const CreateTaskDtoSchema = {
             ]
         },
         customerId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         opportunityId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         priority: {
-            type: 'number'
+            type: 'number',
+            nullable: true
         },
         dueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            nullable: true
         }
     },
     required: [
@@ -3759,9 +3783,6 @@ export const LegacyReadOpportunityDtoSchema = {
         description: {
             type: 'string'
         },
-        category: {
-            $ref: '#/components/schemas/ReadCompanyOpportunityCategoryDto'
-        },
         dueDate: {
             format: 'date-time',
             type: 'string'
@@ -3784,7 +3805,6 @@ export const LegacyReadOpportunityDtoSchema = {
         'customerId',
         'customer',
         'amount',
-        'category',
         'createdAt',
         'deletedAt',
         'updatedAt'
@@ -4999,19 +5019,28 @@ export const ReadAccountDtoSchema = {
             type: 'boolean'
         },
         synchronizedAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         },
         desynchronizedAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         },
         startSynchronizedAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         },
         firstSynchronizedAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         },
         lastSyncAt: {
-            type: 'object'
+            type: 'number',
+            nullable: true
         },
         companyId: {
             type: 'string'
@@ -8295,70 +8324,6 @@ export const ReadCompanyDtoSchema = {
     ]
 } as const;
 
-export const ReadCompanyOpportunityCategoryDtoSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string'
-        },
-        name: {
-            type: 'string'
-        },
-        rank: {
-            type: 'string'
-        },
-        color: {
-            type: 'object'
-        },
-        showAmount: {
-            type: 'boolean'
-        },
-        showDueDate: {
-            type: 'boolean'
-        },
-        isLost: {
-            type: 'boolean'
-        },
-        isDone: {
-            type: 'boolean'
-        },
-        showCustomer: {
-            type: 'boolean'
-        },
-        companyId: {
-            type: 'string'
-        },
-        company: {
-            $ref: '#/components/schemas/ReadCompanyDto'
-        },
-        createdAt: {
-            type: 'object'
-        },
-        deletedAt: {
-            type: 'object'
-        },
-        updatedAt: {
-            type: 'object'
-        }
-    },
-    required: [
-        'id',
-        'name',
-        'rank',
-        'color',
-        'showAmount',
-        'showDueDate',
-        'isLost',
-        'isDone',
-        'showCustomer',
-        'companyId',
-        'company',
-        'createdAt',
-        'deletedAt',
-        'updatedAt'
-    ]
-} as const;
-
 export const ReadCompanyStripeProductDtoSchema = {
     type: 'object',
     properties: {
@@ -9113,7 +9078,8 @@ export const ReadEntryDtoSchema = {
             type: 'boolean'
         },
         vatRate: {
-            type: 'object'
+            type: 'number',
+            nullable: true
         },
         vatAmount: {
             type: 'number'
@@ -9122,13 +9088,17 @@ export const ReadEntryDtoSchema = {
             type: 'number'
         },
         transactionId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         lockedAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         },
         lockedBy: {
-            type: 'object'
+            type: 'string',
+            nullable: true
         },
         transaction: {
             $ref: '#/components/schemas/ReadTransactionDto'
@@ -9155,10 +9125,14 @@ export const ReadEntryDtoSchema = {
             type: 'boolean'
         },
         updatedAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         },
         createdAt: {
-            type: 'object'
+            format: 'date-time',
+            type: 'string',
+            nullable: true
         }
     },
     required: [
@@ -11861,7 +11835,8 @@ export const ReadStripeProductDtoSchema = {
             type: 'boolean'
         },
         trial: {
-            type: 'object'
+            type: 'number',
+            nullable: true
         },
         requireCreditCard: {
             type: 'boolean'
@@ -11986,6 +11961,65 @@ export const ReadTaskCollectionDtoSchema = {
     ]
 } as const;
 
+export const ReadTaskCustomerDtoSchema = {
+    type: 'object',
+    properties: {
+        _id: {
+            type: 'string'
+        },
+        tiersPrestationIsActivatedForThisCustomer: {
+            type: 'boolean'
+        },
+        locale: {
+            type: 'string'
+        },
+        customerCompany: {
+            $ref: '#/components/schemas/ReadCustomerCompanyDto'
+        },
+        tiersPrestation: {
+            type: 'object'
+        },
+        client: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ReadTaskListClientDto'
+            }
+        },
+        location: {
+            $ref: '#/components/schemas/ReadTaskListLocationDto'
+        },
+        deliveryLocation: {
+            $ref: '#/components/schemas/ReadTaskListLocationDto'
+        },
+        deliveryLocationIsSame: {
+            type: 'boolean',
+            nullable: true
+        },
+        note: {
+            type: 'string',
+            nullable: true
+        },
+        currency: {
+            oneOf: [
+                {
+                    $ref: '#/components/schemas/Currency'
+                },
+                {
+                    type: 'object',
+                    nullable: true,
+                    enum: [
+                        null
+                    ]
+                }
+            ]
+        }
+    },
+    required: [
+        '_id',
+        'location'
+    ]
+} as const;
+
 export const ReadTaskDtoSchema = {
     type: 'object',
     properties: {
@@ -11999,38 +12033,68 @@ export const ReadTaskDtoSchema = {
             type: 'string'
         },
         description: {
-            type: 'object'
+            type: 'string',
+            nullable: true
         },
         customerId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         customer: {
-            type: 'object'
+            oneOf: [
+                {
+                    $ref: '#/components/schemas/ReadTaskCustomerDto'
+                },
+                {
+                    type: 'object',
+                    nullable: true,
+                    enum: [
+                        null
+                    ]
+                }
+            ]
         },
         dueDate: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         opportunityId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         opportunity: {
-            type: 'object'
+            oneOf: [
+                {
+                    $ref: '#/components/schemas/ReadTaskListOpportunityDto'
+                },
+                {
+                    type: 'object',
+                    nullable: true,
+                    enum: [
+                        null
+                    ]
+                }
+            ]
         },
         priority: {
-            type: 'object'
+            type: 'number',
+            nullable: true
         },
         doneAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         rank: {
             type: 'string'
         },
         opportunityRank: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         dateRank: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         createdAt: {
             format: 'date-time',
@@ -12042,7 +12106,8 @@ export const ReadTaskDtoSchema = {
         },
         deletedAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            nullable: true
         }
     },
     required: [
@@ -15001,12 +15066,14 @@ export const UpdateOpportunityDtoSchema = {
         description: {
             type: 'string',
             description: 'The description of the opportunity (null to remove)',
-            example: 'Updated description'
+            example: 'Updated description',
+            nullable: true
         },
         dueDate: {
             type: 'string',
             description: 'The due date as ISO date string YYYY-MM-DD (null to remove)',
-            example: '2025-11-26'
+            example: '2025-11-26',
+            nullable: true
         },
         amount: {
             type: 'number',
@@ -15244,13 +15311,15 @@ export const UpdateTaskDtoSchema = {
             type: 'string'
         },
         description: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         afterRank: {
             type: 'string'
         },
         customerId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         rankMode: {
             allOf: [
@@ -15260,18 +15329,22 @@ export const UpdateTaskDtoSchema = {
             ]
         },
         opportunityId: {
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         priority: {
-            type: 'number'
+            type: 'number',
+            nullable: true
         },
         dueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            nullable: true
         },
         doneAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            nullable: true
         }
     }
 } as const;
