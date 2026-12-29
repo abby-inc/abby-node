@@ -7532,8 +7532,8 @@ export const ReadBillingStatisticsDtoSchema = {
         },
         amountWithoutFilterTotalTax: {
             type: 'number',
-            description: 'Total tax amount without filters (in cents)',
-            example: 200000
+            description: 'Total amount with tax without filters (in cents)',
+            example: 1200000
         },
         amountDraftWithoutTax: {
             type: 'number',
@@ -7542,8 +7542,8 @@ export const ReadBillingStatisticsDtoSchema = {
         },
         amountDraftTotalTax: {
             type: 'number',
-            description: 'Total tax amount for draft billings (in cents)',
-            example: 10000
+            description: 'Total amount with tax for draft billings (in cents)',
+            example: 60000
         },
         amountPaidWithoutTax: {
             type: 'number',
@@ -7552,8 +7552,8 @@ export const ReadBillingStatisticsDtoSchema = {
         },
         amountPaidTotalTax: {
             type: 'number',
-            description: 'Total tax amount for paid billings (in cents)',
-            example: 100000
+            description: 'Total amount with tax for paid billings (in cents)',
+            example: 600000
         },
         amountOverdueWithoutTax: {
             type: 'number',
@@ -7563,7 +7563,7 @@ export const ReadBillingStatisticsDtoSchema = {
         amountOverdueTotalTax: {
             type: 'number',
             description: 'Total amount with tax left to collect for overdue billings (in cents). Partial payments are deducted',
-            example: 20000
+            example: 120000
         },
         amountWaitingWithoutTax: {
             type: 'number',
@@ -7573,7 +7573,7 @@ export const ReadBillingStatisticsDtoSchema = {
         amountWaitingTotalTax: {
             type: 'number',
             description: 'Total amount with tax left to collect for waiting billings (in cents). Partial payments are deducted',
-            example: 30000
+            example: 180000
         },
         amountSignedWithoutTax: {
             type: 'number',
@@ -7582,8 +7582,8 @@ export const ReadBillingStatisticsDtoSchema = {
         },
         amountSignedTotalTax: {
             type: 'number',
-            description: 'Total tax amount for signed billings (in cents)',
-            example: 16000
+            description: 'Total amount with tax for signed billings (in cents)',
+            example: 96000
         },
         amountRefusedWithoutTax: {
             type: 'number',
@@ -7592,8 +7592,8 @@ export const ReadBillingStatisticsDtoSchema = {
         },
         amountRefusedTotalTax: {
             type: 'number',
-            description: 'Total tax amount for refused billings (in cents)',
-            example: 4000
+            description: 'Total amount with tax for refused billings (in cents)',
+            example: 24000
         }
     },
     required: [

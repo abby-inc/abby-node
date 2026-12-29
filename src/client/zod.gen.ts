@@ -2466,19 +2466,19 @@ export const zReadBillingStatisticsDto = z.object({
         description: 'Total amount without tax without filters (in cents)'
     }),
     amountWithoutFilterTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount without filters (in cents)'
+        description: 'Total amount with tax without filters (in cents)'
     }),
     amountDraftWithoutTax: z.number().register(z.globalRegistry, {
         description: 'Total amount without tax for draft billings (in cents)'
     }),
     amountDraftTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount for draft billings (in cents)'
+        description: 'Total amount with tax for draft billings (in cents)'
     }),
     amountPaidWithoutTax: z.number().register(z.globalRegistry, {
         description: 'Total amount without tax for paid billings (in cents)'
     }),
     amountPaidTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount for paid billings (in cents)'
+        description: 'Total amount with tax for paid billings (in cents)'
     }),
     amountOverdueWithoutTax: z.number().register(z.globalRegistry, {
         description: 'Total amount without tax for overdue billings (in cents). A partial payment lowers it in the same proportion as the amount with tax'
@@ -2496,13 +2496,13 @@ export const zReadBillingStatisticsDto = z.object({
         description: 'Total amount without tax for signed billings (in cents)'
     }),
     amountSignedTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount for signed billings (in cents)'
+        description: 'Total amount with tax for signed billings (in cents)'
     }),
     amountRefusedWithoutTax: z.number().register(z.globalRegistry, {
         description: 'Total amount without tax for refused billings (in cents)'
     }),
     amountRefusedTotalTax: z.number().register(z.globalRegistry, {
-        description: 'Total tax amount for refused billings (in cents)'
+        description: 'Total amount with tax for refused billings (in cents)'
     })
 });
 
