@@ -629,6 +629,14 @@ export const BillingReminderDtoSchema = {
     ]
 } as const;
 
+export const BillingStaleBucketSchema = {
+    type: 'string',
+    enum: [
+        'old_draft',
+        'unanswered_estimate'
+    ]
+} as const;
+
 export const BillingStateSchema = {
     type: 'string',
     enum: [
@@ -921,6 +929,11 @@ export const CompanyDtoSchema = {
             type: 'boolean',
             description: 'Indique si l\'entreprise est en mode test',
             example: false
+        },
+        isSandbox: {
+            type: 'boolean',
+            description: 'Indique si l\'entreprise est une sandbox : elle se comporte comme en production, sauf pour les fonctions qui font appel à un tiers.',
+            example: false
         }
     },
     required: [
@@ -934,7 +947,8 @@ export const CompanyDtoSchema = {
         'city',
         'country',
         'countryCode',
-        'isInTestMode'
+        'isInTestMode',
+        'isSandbox'
     ]
 } as const;
 
@@ -11779,6 +11793,14 @@ export const ReadPurchaseRegisterLineDtoSchema = {
             type: 'number',
             description: 'The vat rate of the purchase register line'
         },
+        isPersonal: {
+            type: 'boolean',
+            description: 'Whether the purchase register line is a personal expense: it was flagged as personal, or its accounting account number starts with 9'
+        },
+        hasVatRate: {
+            type: 'boolean',
+            description: 'Whether the purchase register line was recorded with a VAT rate, "Hors Taxe" (FR_00HT) included. When false, `vatCode` is FR_00HT by default'
+        },
         accountingAccount: {
             description: 'The accounting account of the purchase register line',
             allOf: [
@@ -11795,6 +11817,8 @@ export const ReadPurchaseRegisterLineDtoSchema = {
         'vatAmount',
         'vatCode',
         'vatRate',
+        'isPersonal',
+        'hasVatRate',
         'accountingAccount'
     ]
 } as const;
