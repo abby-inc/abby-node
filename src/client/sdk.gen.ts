@@ -921,6 +921,8 @@ export class Invoice {
      * - vos identifiants URSSAF manquent ou sont refusés ;
      * - le client n’est pas inscrit à l’URSSAF, ou la période commence avant son inscription ;
      * - la période finit avant de commencer, ou s’étend sur deux mois.
+     *
+     * Erreur `403` : une sandbox Abby ne peut pas renseigner de demande de paiement. `data.code` vaut alors `SANDBOX_FEATURE_UNAVAILABLE`. Retirer une demande reste possible.
      */
     public static updateInvoicePaymentRequestV2<ThrowOnError extends boolean = true>(options: Options<InvoiceControllerUpdateInvoicePaymentRequestV2Data, ThrowOnError>): RequestResult<InvoiceControllerUpdateInvoicePaymentRequestV2Responses, InvoiceControllerUpdateInvoicePaymentRequestV2Errors, ThrowOnError> {
         return (options.client ?? client).patch<InvoiceControllerUpdateInvoicePaymentRequestV2Responses, InvoiceControllerUpdateInvoicePaymentRequestV2Errors, ThrowOnError>({
