@@ -67,7 +67,7 @@ export type AddressType = 4 | 1 | 3 | 2;
 
 export type AdvanceItemDto = {
     /**
-     * The value of the advance (amount or percentage)
+     * Valeur de l’acompte. En mode `AMOUNT`, un montant hors taxes en centimes. En mode `PERCENTAGE`, un pourcentage : `30` vaut 30 %. `0` est refusé.
      */
     value: number;
     /**
@@ -95,9 +95,21 @@ export type AdvanceMode = 'AMOUNT' | 'PERCENTAGE';
 export type AdvanceNature = 'ADVANCE' | 'PROGRESS';
 
 export type AnnotateEntryDto = {
+    /**
+     * TVA de la ligne : `1` = 20 %, `2` = 10 %, `3` = 5,5 %, `4` = 2,1 %, `5` = hors taxe, `6` = 8,5 %, `7` = Union européenne, `8` = hors Union européenne. Abby calcule la TVA à partir du montant TTC de la ligne ; avec `5`, `7` et `8`, la TVA comptée dans l’achat est de 0. Absent, ou si le compte comptable commence par 9 : aucune TVA.
+     */
     vatId?: number;
+    /**
+     * Numéro du compte comptable de la ligne, par exemple `606300`. Abby utilise un compte dont le numéro commence par cette valeur, d’abord parmi les comptes propres à l’entreprise ; la requête échoue si aucun ne correspond. `0` ou absent : compte d’attente `471000`.
+     */
     accountingAccountNumber?: number;
+    /**
+     * `true` : la ligne est une dépense personnelle, et sa TVA n’est pas comptée dans la TVA de l’achat. Ce champ ne change pas le compte comptable de la ligne.
+     */
     isPersonal: boolean;
+    /**
+     * Montant TTC de la ligne, en centimes. Dans un achat, la somme des lignes doit être égale au montant de l’achat ; les montants sont négatifs pour un remboursement.
+     */
     amount: number;
 };
 
@@ -490,14 +502,41 @@ export type ConvertedAmountsLineDto = {
 export type CountryCode = 'AF' | 'AX' | 'AL' | 'DZ' | 'AS' | 'AD' | 'AO' | 'AI' | 'AQ' | 'AG' | 'AN' | 'AR' | 'AM' | 'AW' | 'AU' | 'AT' | 'AZ' | 'BS' | 'BH' | 'BD' | 'BB' | 'BY' | 'BE' | 'BZ' | 'BJ' | 'BM' | 'BT' | 'BO' | 'BQ' | 'BA' | 'BW' | 'BV' | 'BR' | 'IO' | 'BN' | 'BG' | 'BF' | 'BI' | 'KH' | 'CM' | 'CA' | 'CV' | 'KY' | 'CF' | 'TD' | 'CL' | 'CN' | 'CX' | 'CC' | 'CO' | 'KM' | 'CG' | 'CD' | 'CK' | 'CR' | 'CI' | 'HR' | 'CU' | 'CW' | 'CY' | 'CZ' | 'DK' | 'DJ' | 'DM' | 'DO' | 'EC' | 'EG' | 'SV' | 'GQ' | 'ER' | 'EE' | 'ET' | 'FK' | 'FO' | 'FJ' | 'FI' | 'FR' | 'GF' | 'PF' | 'TF' | 'GA' | 'GM' | 'GE' | 'DE' | 'GH' | 'GI' | 'GR' | 'GL' | 'GD' | 'GP' | 'GU' | 'GT' | 'GG' | 'GN' | 'GW' | 'GY' | 'HT' | 'HM' | 'VA' | 'HN' | 'HK' | 'HU' | 'IS' | 'IN' | 'ID' | 'IR' | 'IQ' | 'IE' | 'IM' | 'IL' | 'IT' | 'JM' | 'JP' | 'JE' | 'JO' | 'KZ' | 'KE' | 'KI' | 'KR' | 'XK' | 'KP' | 'KW' | 'KG' | 'LA' | 'LV' | 'LB' | 'LS' | 'LR' | 'LY' | 'LI' | 'LT' | 'LU' | 'MO' | 'MK' | 'MG' | 'MW' | 'MY' | 'MV' | 'ML' | 'MT' | 'MH' | 'MQ' | 'MR' | 'MU' | 'YT' | 'MX' | 'FM' | 'MD' | 'MC' | 'MN' | 'ME' | 'MS' | 'MA' | 'MZ' | 'MM' | 'NA' | 'NR' | 'NP' | 'NL' | 'NC' | 'NZ' | 'NI' | 'NE' | 'NG' | 'NU' | 'NF' | 'MP' | 'NO' | 'OM' | 'PK' | 'PW' | 'PS' | 'PA' | 'PG' | 'PY' | 'PE' | 'PH' | 'PN' | 'PL' | 'PT' | 'PR' | 'QA' | 'RE' | 'RO' | 'RU' | 'RW' | 'BL' | 'SH' | 'KN' | 'LC' | 'MF' | 'PM' | 'VC' | 'WS' | 'SM' | 'ST' | 'SA' | 'SN' | 'RS' | 'SC' | 'SL' | 'SG' | 'SX' | 'SK' | 'SI' | 'SB' | 'SO' | 'ZA' | 'GS' | 'SS' | 'ES' | 'LK' | 'SD' | 'SR' | 'SJ' | 'SZ' | 'SE' | 'CH' | 'SY' | 'TW' | 'TJ' | 'TZ' | 'TH' | 'TL' | 'TG' | 'TK' | 'TO' | 'TT' | 'TN' | 'TR' | 'TM' | 'TC' | 'TV' | 'UG' | 'UA' | 'AE' | 'GB' | 'US' | 'UM' | 'UY' | 'UZ' | 'VU' | 'VE' | 'VN' | 'VG' | 'VI' | 'WF' | 'EH' | 'YE' | 'ZM' | 'ZW';
 
 export type CreateAccountingBookDto = {
+    /**
+     * Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.
+     */
     valueDate: Date;
+    /**
+     * Mode de paiement de l’achat : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe.
+     */
     paymentMethodUsed: PaymentMethodLegacy;
+    /**
+     * Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom.
+     */
     otherPaymentMethodUsed?: string;
+    /**
+     * Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.
+     */
     amount: number;
+    /**
+     * Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.
+     */
     thirdPartyId: string;
+    /**
+     * Libellé de l’achat. À la création, il est repris sur les écritures comptables de l’achat.
+     */
     label: string;
+    /**
+     * Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence.
+     */
     reference?: string;
+    /**
+     * Fichiers à joindre à l’achat. Chaque élément est un objet `{ "id": "<identifiant du fichier>" }`, et non une chaîne. Un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. Un cachet électronique est demandé en arrière-plan pour les fichiers, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.
+     */
     files?: Array<string>;
+    /**
+     * Lignes qui répartissent le montant de l’achat, au moins une.
+     */
     entries: Array<AnnotateEntryDto>;
 };
 
@@ -597,19 +636,55 @@ export type CreateEstimateByCustomerIdDto = {
 };
 
 export type CreateIncomeBookItemDto = {
+    /**
+     * Date d’encaissement de la recette, au format ISO 8601.
+     */
     paidAt: Date;
+    /**
+     * Mode de paiement, sous la forme `{ "value": 1, "other": null }`. `value` : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe. `other` : nom du mode de paiement, prévu pour `8`. Absent : aucun mode de paiement n’est enregistré ; la valeur par défaut de ce schéma n’est pas appliquée.
+     */
     paymentMethodUsed?: {
         [key: string]: unknown;
     };
+    /**
+     * Montant de la TVA, en centimes. `POST /incomeBook` l’enregistre tel quel, sans le comparer aux montants HT et TTC. Absent : aucun montant de TVA n’est enregistré, même avec `vatId`.
+     */
     vatAmount?: number;
+    /**
+     * Taux de TVA : `1` = 20 %, `2` = 10 %, `3` = 5,5 %, `4` = 2,1 %, `5` = hors taxe, `6` = 8,5 %, `7` = Union européenne, `8` = hors Union européenne. `POST /incomeBook` n’en déduit aucun montant. Absent : aucun taux n’est enregistré.
+     */
     vatId?: number;
+    /**
+     * Nom du client, en texte libre. Il ne crée pas de client et n’est lié à aucun client existant.
+     */
     client: string;
+    /**
+     * Montant HT de la recette, en centimes. `null` est accepté : aucun montant HT n’est alors enregistré.
+     */
     priceWithoutTax: number;
+    /**
+     * Montant TTC de la recette, en centimes. `null` est accepté : aucun montant TTC n’est alors enregistré.
+     */
     priceTotalTax: number;
+    /**
+     * Référence libre de la recette, par exemple un numéro de facture. `null` : aucune référence.
+     */
     reference: string | null;
+    /**
+     * Catégorie de la recette : `1` vente de marchandises, `2` prestation de services, `3` prestation commerciale ou artisanale, `4` vente de biens fabriqués, `5` débours. `null` est accepté : la recette n’a alors aucune catégorie.
+     */
     productType: LegacyProductType;
+    /**
+     * `true` : la recette est marquée comme service à la personne. `false` ou absent : elle n’est pas marquée.
+     */
     isSap?: boolean;
+    /**
+     * Indique si les montants ont été saisis TTC. `POST /incomeBook` enregistre cette valeur sans recalculer les montants. Absent : `false`.
+     */
     isTaxIncluded?: boolean;
+    /**
+     * Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif.
+     */
     file?: {
         [key: string]: unknown;
     };
@@ -660,9 +735,9 @@ export type CreateOpportunityDto = {
      */
     dueDate?: string;
     /**
-     * The amount in cents
+     * The amount in cents, 0 when absent
      */
-    amount: number;
+    amount?: number;
     /**
      * The legacy customer ID
      */
@@ -786,14 +861,41 @@ export type CreateProductDto = {
 };
 
 export type CreatePurchaseRegisterDto = {
+    /**
+     * Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.
+     */
     valueDate: Date;
+    /**
+     * Mode de paiement de l’achat : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe.
+     */
     paymentMethodUsed: PaymentMethodLegacy;
+    /**
+     * Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom ; `PUT /v3/purchaseRegister/{id}` efface alors le nom enregistré.
+     */
     otherPaymentMethodUsed?: string;
+    /**
+     * Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.
+     */
     amount: number;
+    /**
+     * Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.
+     */
     thirdPartyId: string;
+    /**
+     * Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.
+     */
     label: string;
+    /**
+     * Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.
+     */
     reference?: string;
+    /**
+     * Fichiers à joindre à l’achat avec `POST /v3/purchaseRegister` ; un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. `PUT /v3/purchaseRegister/{id}` n’ajoute et ne retire aucune pièce jointe. Les deux routes demandent en arrière-plan un cachet électronique pour les fichiers cités, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.
+     */
     files?: Array<FileInputDto>;
+    /**
+     * Lignes qui répartissent le montant de l’achat, au moins une. `PUT /v3/purchaseRegister/{id}` remplace toutes les lignes enregistrées.
+     */
     entries: Array<AnnotateEntryDto>;
 };
 
@@ -1119,6 +1221,9 @@ export type EstimateTotalDto = {
 export type EstimateType = 'estimate' | 'purchase_order';
 
 export type FileInputDto = {
+    /**
+     * Identifiant d’un fichier déjà envoyé à Abby.
+     */
     id: string;
 };
 
@@ -4516,6 +4621,10 @@ export type ReadOpportunityDto = {
      * The customer of the opportunity
      */
     customer: ReadCustomerDto;
+    /**
+     * Whether the customer of the opportunity is deleted
+     */
+    isCustomerDeleted: boolean;
 };
 
 export type ReadOpportunityListDto = {
@@ -4544,6 +4653,10 @@ export type ReadOpportunityListItemDto = {
     amount: number;
     dueDate: number;
     customer: ReadCustomerDto;
+    /**
+     * Whether the customer of the opportunity is deleted
+     */
+    isCustomerDeleted: boolean;
     category: OpportunityCategoryDto;
 };
 
@@ -6219,14 +6332,41 @@ export type UpdateProductDto = {
 };
 
 export type UpdatePurchaseRegisterDto = {
+    /**
+     * Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.
+     */
     valueDate: Date;
+    /**
+     * Mode de paiement de l’achat : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe.
+     */
     paymentMethodUsed: PaymentMethodLegacy;
+    /**
+     * Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom ; `PUT /v3/purchaseRegister/{id}` efface alors le nom enregistré.
+     */
     otherPaymentMethodUsed?: string;
+    /**
+     * Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.
+     */
     amount: number;
+    /**
+     * Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.
+     */
     thirdPartyId: string;
+    /**
+     * Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.
+     */
     label: string;
+    /**
+     * Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.
+     */
     reference?: string;
+    /**
+     * Fichiers à joindre à l’achat avec `POST /v3/purchaseRegister` ; un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. `PUT /v3/purchaseRegister/{id}` n’ajoute et ne retire aucune pièce jointe. Les deux routes demandent en arrière-plan un cachet électronique pour les fichiers cités, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.
+     */
     files?: Array<FileInputDto>;
+    /**
+     * Lignes qui répartissent le montant de l’achat, au moins une. `PUT /v3/purchaseRegister/{id}` remplace toutes les lignes enregistrées.
+     */
     entries: Array<AnnotateEntryDto>;
 };
 
@@ -6431,11 +6571,29 @@ export type IncomeBookControllerGetIncomeBookData = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page, à partir de 1. Après la dernière page, la liste est vide.
+         */
         page: number;
+        /**
+         * Nombre de recettes par page, de 1 à 200.
+         */
         limit: number;
+        /**
+         * `true` : la réponse contient aussi `countWithoutFilters`, le nombre de recettes de l’entreprise, sans tenir compte des autres filtres. Les recettes liées à un document de test ne sont pas comptées, sauf si ce calcul échoue : le calcul de secours peut les compter. `false` ou absent : ce nombre n’est pas calculé.
+         */
         countWithoutFilters?: boolean;
+        /**
+         * Période d’encaissement `[début, fin]` : répéter le paramètre deux fois, au format `YYYY-MM-DD`. Les deux jours sont inclus, à l’heure de Paris. Une seule borne vide ne limite pas la période de ce côté. Avec deux bornes vides, la liste est vide : pour obtenir toutes les dates, ne pas envoyer `range`.
+         */
         range?: Array<string>;
+        /**
+         * Texte recherché dans le client et la référence de la recette, et dans le numéro et le nom du client de la facture liée. Les majuscules sont ignorées. Sauf dans le numéro de facture, une voyelle sans accent trouve aussi la même voyelle avec un accent aigu, un accent grave ou un tréma, et `a` trouve `â`. Les autres accents, comme `ê` ou `ô`, ne sont pas trouvés. Une voyelle accentuée ne trouve pas la voyelle sans accent. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * `true` : seulement les recettes de services à la personne. `false` : seulement les autres recettes. Absent : toutes les recettes.
+         */
         sapActivity?: boolean;
     };
     url: '/incomeBook/items';
@@ -6493,6 +6651,9 @@ export type IncomeBookControllerPostIncomeBookItemResponse = IncomeBookControlle
 export type IncomeBookControllerDeletePurchaseIncomeBookItemData = {
     body?: never;
     path: {
+        /**
+         * Identifiant de la recette à supprimer (24 caractères hexadécimaux). Un identifiant mal formé renvoie une erreur 404 ; un identifiant inconnu renvoie `true` sans rien supprimer.
+         */
         id: string;
     };
     query?: never;
@@ -6858,6 +7019,9 @@ export type PurchaseRegisterControllerCreatePurchaseRegisterItemV2Response = Pur
 export type PurchaseRegisterControllerDeletePurchaseRegisterItemV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant de l’achat à supprimer, le même que sur `/v3/purchaseRegister`. Un achat inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -6884,6 +7048,9 @@ export type PurchaseRegisterControllerDeletePurchaseRegisterItemV2Responses = {
 export type PurchaseRegisterLegacyControllerDeletePurchaseRegisterItemData = {
     body?: never;
     path: {
+        /**
+         * Identifiant de l’achat dans l’ancien livre des achats (24 caractères hexadécimaux). Les achats de `/v3/purchaseRegister` n’en font pas partie. Un identifiant mal formé renvoie une erreur 404 ; un identifiant inconnu renvoie `true` sans rien supprimer.
+         */
         id: string;
     };
     query?: never;
@@ -7838,6 +8005,10 @@ export type InvoiceControllerUpdateInvoicePaymentRequestV2Errors = {
      */
     401: unknown;
     /**
+     * Not available in an Abby sandbox (SANDBOX_FEATURE_UNAVAILABLE)
+     */
+    403: unknown;
+    /**
      * Invoice not found
      */
     404: unknown;
@@ -8322,6 +8493,10 @@ export type InvoiceControllerCancelInvoiceV2Errors = {
      */
     404: unknown;
     /**
+     * `billing.numbering.number_already_issued` : l’annulation n’a pas eu lieu, car la série des avoirs utilise déjà le rang du prochain avoir. Avant de relancer, changez les lettres du format des avoirs dans l’application, dans Réglages > Facturation > Numérotation. Pour un acompte, un brouillon d’avoir créé par l’appel refusé peut rester et bloquer l’appel suivant avec une erreur `400`. Vérifiez dans l’application qu’il vient de cet appel, puis supprimez-le. `billing.already_numbered` : un autre appel a numéroté l’avoir pendant l’annulation. Votre appel n’a rien archivé et ne confirme pas l’annulation. Ne relancez pas : relisez le document. Il est annulé si `canceledAt` a une valeur. Sinon, vérifiez l’avoir associé dans l’application.
+     */
+    409: unknown;
+    /**
      * data.code billing.numbering.not_confirmed: numbering not verified yet, credit note format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, credit note format not compliant. data.code billing.numbering.number_too_long. data: number, max (maximum number of characters), counter. data.code billing.numbering.rank_out_of_bounds: the next number is already issued and the next free rank exceeds the limit. data: rank (next free rank), min (next counter rank), max (highest rank accepted)
      */
     422: unknown;
@@ -8346,33 +8521,84 @@ export type BillingsControllerGetBillingsV2Data = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page, à partir de 1. Après la dernière page, la réponse répète la dernière page, ou ne contient aucun document avec `orderBy`.
+         */
         page: number;
+        /**
+         * Nombre de documents par page. Sans `orderBy`, aucun maximum n’est appliqué, et `0` ne limite pas la page, alors que les champs de pagination sont calculés pour 15 documents par page. Avec `orderBy`, la valeur doit être un entier compris entre -9007199254740991 et 9007199254740991, et `(page - 1) × limit` doit rester dans ces bornes, sinon la requête est refusée ; `0` donne 15 documents par page, et une valeur négative est lue sans son signe.
+         */
         limit: number;
+        /**
+         * Texte recherché dans le titre, le numéro du document, le nom et le prénom du client, le nom et le nom commercial de l’organisation. Chaque mot doit être présent dans un de ces champs ; seuls les 8 premiers mots différents comptent. Les majuscules sont ignorées. Une lettre sans accent trouve aussi ses formes accentuées parmi `à`, `â`, `ç`, `é`, `è`, `ê`, `ë`, `î`, `ï`, `ô`, `ù`, `û` et `ü`, mais pas les autres. Une lettre accentuée ne trouve pas la lettre sans accent. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * États des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les états. Ce filtre est ignoré quand le filtre `late` est appliqué.
+         */
         state?: Array<BillingState>;
+        /**
+         * `true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         late?: boolean;
+        /**
+         * Types des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les types.
+         */
         type?: Array<BillingType>;
+        /**
+         * Sans effet : la valeur est acceptée mais ne filtre pas les documents.
+         */
         tiersPrestationIsActivatedForThisBilling?: boolean;
+        /**
+         * Identifiant du client de facturation (`customer.id` d’un document). Seuls ses documents sont gardés ; un identifiant inconnu ne donne aucun document. Avec `organizationId`, le filtre porte sur tous les clients de l’organisation. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         customerId?: string;
+        /**
+         * Identifiant de l’organisation. Seuls les documents de tous les clients rattachés à cette organisation sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         organizationId?: string;
+        /**
+         * Identifiant de l’opportunité. Seuls les documents liés à cette opportunité sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         opportunityId?: string;
+        /**
+         * Sans effet : la valeur est acceptée mais ne change pas la réponse. `GET /v2/billings` renvoie toujours `countWithoutFilters`.
+         */
         countWithoutFilters?: boolean;
+        /**
+         * `true` : seulement les documents créés en mode test. `false` : seulement les documents réels.
+         */
         test: boolean;
+        /**
+         * `true` : seulement les documents archivés. `false` ou absent : seulement les documents non archivés.
+         */
         archived?: boolean;
         /**
          * Inclusive date window `[from, to]` applied to the field named by `rangeType`; use the calendar-day form `YYYY-MM-DD`, each bound being interpreted as a whole day in the API timezone (`Europe/Paris`). A full ISO instant is also accepted transitionally, for older clients, and is snapped to the Paris day it falls on, which can widen the window (a UTC end-of-day instant lands on the next Paris day).
          */
         range?: Array<string>;
+        /**
+         * Date à laquelle `range` s’applique : `emittedAt` émission, `paidAt` paiement, `signedAt` signature, `expiredAt` fin de validité, `dueAt` échéance, `refusedAt` refus. `range` et `rangeType` n’ont d’effet qu’ensemble : si l’un des deux est absent, aucune période n’est appliquée.
+         */
         rangeType?: BillingRangeType;
+        /**
+         * `true` : seulement les documents dont les relances sont actives. `false` ou absent : pas de filtre.
+         */
         onlyReminderActive?: boolean;
+        /**
+         * `true` : seulement les documents avec la signature en ligne activée. `false` ou absent : pas de filtre.
+         */
         onlyOnlineSignature?: boolean;
+        /**
+         * `true` : seulement les documents avec le paiement en ligne activé. `false` ou absent : pas de filtre.
+         */
         onlyOnlinePayment?: boolean;
         /**
          * `true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`
          */
         onlyNumberingBlocked?: boolean;
         /**
-         * Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.
+         * Only the finalized, unpaid invoices and advances, not canceled, archived or test, whose stored amount due is not 0 (a document without a stored amount is kept) and whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.
          */
         dueBucket?: Array<BillingDueBucket>;
         /**
@@ -8413,31 +8639,76 @@ export type BillingsControllerGetBillingStatisticsV2Data = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Texte recherché dans le titre, le numéro du document, le nom et le prénom du client, le nom et le nom commercial de l’organisation. Chaque mot doit être présent dans un de ces champs ; seuls les 8 premiers mots différents comptent. Les majuscules sont ignorées. Une lettre sans accent trouve aussi ses formes accentuées parmi `à`, `â`, `ç`, `é`, `è`, `ê`, `ë`, `î`, `ï`, `ô`, `ù`, `û` et `ü`, mais pas les autres. Une lettre accentuée ne trouve pas la lettre sans accent. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * États des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les états. Ce filtre est ignoré quand le filtre `late` est appliqué.
+         */
         state?: Array<BillingState>;
+        /**
+         * `true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         late?: boolean;
+        /**
+         * Types des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les types.
+         */
         type?: Array<BillingType>;
+        /**
+         * Sans effet : la valeur est acceptée mais ne filtre pas les documents.
+         */
         tiersPrestationIsActivatedForThisBilling?: boolean;
+        /**
+         * Identifiant du client de facturation (`customer.id` d’un document). Seuls ses documents sont gardés ; un identifiant inconnu ne donne aucun document. Avec `organizationId`, le filtre porte sur tous les clients de l’organisation. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         customerId?: string;
+        /**
+         * Identifiant de l’organisation. Seuls les documents de tous les clients rattachés à cette organisation sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         organizationId?: string;
+        /**
+         * Identifiant de l’opportunité. Seuls les documents liés à cette opportunité sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         */
         opportunityId?: string;
+        /**
+         * Sans effet : la valeur est acceptée mais ne change pas la réponse. `GET /v2/billings` renvoie toujours `countWithoutFilters`.
+         */
         countWithoutFilters?: boolean;
+        /**
+         * `true` : seulement les documents créés en mode test. `false` : seulement les documents réels.
+         */
         test: boolean;
+        /**
+         * `true` : seulement les documents archivés. `false` ou absent : seulement les documents non archivés.
+         */
         archived?: boolean;
         /**
          * Inclusive date window `[from, to]` applied to the field named by `rangeType`; use the calendar-day form `YYYY-MM-DD`, each bound being interpreted as a whole day in the API timezone (`Europe/Paris`). A full ISO instant is also accepted transitionally, for older clients, and is snapped to the Paris day it falls on, which can widen the window (a UTC end-of-day instant lands on the next Paris day).
          */
         range?: Array<string>;
+        /**
+         * Date à laquelle `range` s’applique : `emittedAt` émission, `paidAt` paiement, `signedAt` signature, `expiredAt` fin de validité, `dueAt` échéance, `refusedAt` refus. `range` et `rangeType` n’ont d’effet qu’ensemble : si l’un des deux est absent, aucune période n’est appliquée.
+         */
         rangeType?: BillingRangeType;
+        /**
+         * `true` : seulement les documents dont les relances sont actives. `false` ou absent : pas de filtre.
+         */
         onlyReminderActive?: boolean;
+        /**
+         * `true` : seulement les documents avec la signature en ligne activée. `false` ou absent : pas de filtre.
+         */
         onlyOnlineSignature?: boolean;
+        /**
+         * `true` : seulement les documents avec le paiement en ligne activé. `false` ou absent : pas de filtre.
+         */
         onlyOnlinePayment?: boolean;
         /**
          * `true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`
          */
         onlyNumberingBlocked?: boolean;
         /**
-         * Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.
+         * Only the finalized, unpaid invoices and advances, not canceled, archived or test, whose stored amount due is not 0 (a document without a stored amount is kept) and whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.
          */
         dueBucket?: Array<BillingDueBucket>;
     };
@@ -9506,6 +9777,10 @@ export type AdvanceControllerCancelAdvanceV2Errors = {
      */
     404: unknown;
     /**
+     * `billing.numbering.number_already_issued` : l’annulation n’a pas eu lieu, car la série des avoirs utilise déjà le rang du prochain avoir. Avant de relancer, changez les lettres du format des avoirs dans l’application, dans Réglages > Facturation > Numérotation. Pour un acompte, un brouillon d’avoir créé par l’appel refusé peut rester et bloquer l’appel suivant avec une erreur `400`. Vérifiez dans l’application qu’il vient de cet appel, puis supprimez-le. `billing.already_numbered` : un autre appel a numéroté l’avoir pendant l’annulation. Votre appel n’a rien archivé et ne confirme pas l’annulation. Ne relancez pas : relisez le document. Il est annulé si `canceledAt` a une valeur. Sinon, vérifiez l’avoir associé dans l’application.
+     */
+    409: unknown;
+    /**
      * data.code billing.numbering.not_confirmed: numbering not verified yet, credit note format compliant. data.code billing.numbering.format_not_compliant: numbering not verified yet, credit note format not compliant. data.code billing.numbering.number_too_long. data: number, max (maximum number of characters), counter. data.code billing.numbering.rank_out_of_bounds: the next number is already issued and the next free rank exceeds the limit. data: rank (next free rank), min (next counter rank), max (highest rank accepted)
      */
     422: unknown;
@@ -9530,7 +9805,13 @@ export type CustomersControllerPaginateV2Data = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page demandée. La première page est la page 1.
+         */
         page: number;
+        /**
+         * Nombre maximal d’éléments par page, 100 au plus.
+         */
         limit: number;
         search?: string;
         organizationId?: string;
@@ -10997,6 +11278,10 @@ export type CatalogControllerRemoveV2Errors = {
      */
     401: unknown;
     /**
+     * `product.not_found` : aucun produit de votre catalogue n’a cet identifiant, ou il est déjà supprimé. Vérifiez l’identifiant du produit.
+     */
+    404: unknown;
+    /**
      * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
      */
     429: RateLimitErrorDto;
@@ -11272,7 +11557,13 @@ export type ContactsControllerRetrieveContactsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Numéro de la page demandée. La première page est la page 1.
+         */
         page?: number;
+        /**
+         * Nombre maximal d’éléments par page, 100 au plus.
+         */
         limit?: number;
         search?: string;
         orderBy?: ContactOrderBy;
@@ -11525,7 +11816,13 @@ export type OrganizationsControllerRetrieveOrganizationsData = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page demandée. La première page est la page 1.
+         */
         page: number;
+        /**
+         * Nombre maximal d’éléments par page, 100 au plus.
+         */
         limit: number;
         search?: string;
         orderBy?: OrganizationOrderBy;
@@ -12019,7 +12316,13 @@ export type PurchaseRegisterControllerPaginateV3Data = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page demandée. La première page est la page 1.
+         */
         page: number;
+        /**
+         * Nombre maximal d’éléments par page, 100 au plus.
+         */
         limit: number;
         /**
          * Search term
@@ -12225,6 +12528,9 @@ export type IncomeBookV2ControllerListEntriesV2Response = IncomeBookV2Controller
 export type IncomeBookV2ControllerRetrieveEntryV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant de la recette (24 caractères hexadécimaux). Un identifiant mal formé, inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -12258,7 +12564,13 @@ export type OpportunitiesControllerRetrieveOpportunitiesV2Data = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page demandée. La première page est la page 1.
+         */
         page: number;
+        /**
+         * Nombre maximal d’éléments par page, 100 au plus.
+         */
         limit: number;
         search?: string;
         /**

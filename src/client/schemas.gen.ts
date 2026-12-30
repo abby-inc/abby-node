@@ -175,7 +175,7 @@ export const AdvanceItemDtoSchema = {
     properties: {
         value: {
             type: 'number',
-            description: 'The value of the advance (amount or percentage)',
+            description: 'Valeur de l’acompte. En mode `AMOUNT`, un montant hors taxes en centimes. En mode `PERCENTAGE`, un pourcentage : `30` vaut 30 %. `0` est refusé.',
             example: 100
         },
         mode: {
@@ -231,16 +231,20 @@ export const AnnotateEntryDtoSchema = {
     type: 'object',
     properties: {
         vatId: {
-            type: 'number'
+            type: 'number',
+            description: 'TVA de la ligne : `1` = 20 %, `2` = 10 %, `3` = 5,5 %, `4` = 2,1 %, `5` = hors taxe, `6` = 8,5 %, `7` = Union européenne, `8` = hors Union européenne. Abby calcule la TVA à partir du montant TTC de la ligne ; avec `5`, `7` et `8`, la TVA comptée dans l’achat est de 0. Absent, ou si le compte comptable commence par 9 : aucune TVA.'
         },
         accountingAccountNumber: {
-            type: 'number'
+            type: 'number',
+            description: 'Numéro du compte comptable de la ligne, par exemple `606300`. Abby utilise un compte dont le numéro commence par cette valeur, d’abord parmi les comptes propres à l’entreprise ; la requête échoue si aucun ne correspond. `0` ou absent : compte d’attente `471000`.'
         },
         isPersonal: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` : la ligne est une dépense personnelle, et sa TVA n’est pas comptée dans la TVA de l’achat. Ce champ ne change pas le compte comptable de la ligne.'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant TTC de la ligne, en centimes. Dans un achat, la somme des lignes doit être égale au montant de l’achat ; les montants sont négatifs pour un remboursement.'
         }
     },
     required: [
@@ -1416,9 +1420,11 @@ export const CreateAccountingBookDtoSchema = {
     properties: {
         valueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            description: 'Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.'
         },
         paymentMethodUsed: {
+            description: 'Mode de paiement de l’achat : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe.',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -1426,27 +1432,34 @@ export const CreateAccountingBookDtoSchema = {
             ]
         },
         otherPaymentMethodUsed: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom.'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.'
         },
         thirdPartyId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
         },
         label: {
-            type: 'string'
+            type: 'string',
+            description: 'Libellé de l’achat. À la création, il est repris sur les écritures comptables de l’achat.'
         },
         reference: {
-            type: 'string'
+            type: 'string',
+            description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence.'
         },
         files: {
+            description: 'Fichiers à joindre à l’achat. Chaque élément est un objet `{ "id": "<identifiant du fichier>" }`, et non une chaîne. Un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. Un cachet électronique est demandé en arrière-plan pour les fichiers, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.',
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         entries: {
+            description: 'Lignes qui répartissent le montant de l’achat, au moins une.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/AnnotateEntryDto'
@@ -1648,34 +1661,43 @@ export const CreateIncomeBookItemDtoSchema = {
     properties: {
         paidAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            description: 'Date d’encaissement de la recette, au format ISO 8601.'
         },
         paymentMethodUsed: {
             type: 'object',
             default: {
                 value: 1
-            }
+            },
+            description: 'Mode de paiement, sous la forme `{ "value": 1, "other": null }`. `value` : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe. `other` : nom du mode de paiement, prévu pour `8`. Absent : aucun mode de paiement n’est enregistré ; la valeur par défaut de ce schéma n’est pas appliquée.'
         },
         vatAmount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de la TVA, en centimes. `POST /incomeBook` l’enregistre tel quel, sans le comparer aux montants HT et TTC. Absent : aucun montant de TVA n’est enregistré, même avec `vatId`.'
         },
         vatId: {
-            type: 'number'
+            type: 'number',
+            description: 'Taux de TVA : `1` = 20 %, `2` = 10 %, `3` = 5,5 %, `4` = 2,1 %, `5` = hors taxe, `6` = 8,5 %, `7` = Union européenne, `8` = hors Union européenne. `POST /incomeBook` n’en déduit aucun montant. Absent : aucun taux n’est enregistré.'
         },
         client: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom du client, en texte libre. Il ne crée pas de client et n’est lié à aucun client existant.'
         },
         priceWithoutTax: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant HT de la recette, en centimes. `null` est accepté : aucun montant HT n’est alors enregistré.'
         },
         priceTotalTax: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant TTC de la recette, en centimes. `null` est accepté : aucun montant TTC n’est alors enregistré.'
         },
         reference: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Référence libre de la recette, par exemple un numéro de facture. `null` : aucune référence.'
         },
         productType: {
+            description: 'Catégorie de la recette : `1` vente de marchandises, `2` prestation de services, `3` prestation commerciale ou artisanale, `4` vente de biens fabriqués, `5` débours. `null` est accepté : la recette n’a alors aucune catégorie.',
             allOf: [
                 {
                     $ref: '#/components/schemas/LegacyProductType'
@@ -1683,13 +1705,16 @@ export const CreateIncomeBookItemDtoSchema = {
             ]
         },
         isSap: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` : la recette est marquée comme service à la personne. `false` ou absent : elle n’est pas marquée.'
         },
         isTaxIncluded: {
-            type: 'boolean'
+            type: 'boolean',
+            description: 'Indique si les montants ont été saisis TTC. `POST /incomeBook` enregistre cette valeur sans recalculer les montants. Absent : `false`.'
         },
         file: {
-            type: 'object'
+            type: 'object',
+            description: 'Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif.'
         }
     },
     required: [
@@ -1776,8 +1801,9 @@ export const CreateOpportunityDtoSchema = {
         },
         amount: {
             type: 'number',
-            description: 'The amount in cents',
-            example: 100000
+            description: 'The amount in cents, 0 when absent',
+            example: 100000,
+            default: 0
         },
         customerId: {
             type: 'string',
@@ -1797,7 +1823,6 @@ export const CreateOpportunityDtoSchema = {
     },
     required: [
         'name',
-        'amount',
         'customerId',
         'categoryId'
     ]
@@ -2007,9 +2032,11 @@ export const CreatePurchaseRegisterDtoSchema = {
     properties: {
         valueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            description: 'Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.'
         },
         paymentMethodUsed: {
+            description: 'Mode de paiement de l’achat : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe.',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -2017,27 +2044,34 @@ export const CreatePurchaseRegisterDtoSchema = {
             ]
         },
         otherPaymentMethodUsed: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom ; `PUT /v3/purchaseRegister/{id}` efface alors le nom enregistré.'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.'
         },
         thirdPartyId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
         },
         label: {
-            type: 'string'
+            type: 'string',
+            description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
         },
         reference: {
-            type: 'string'
+            type: 'string',
+            description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.'
         },
         files: {
+            description: 'Fichiers à joindre à l’achat avec `POST /v3/purchaseRegister` ; un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. `PUT /v3/purchaseRegister/{id}` n’ajoute et ne retire aucune pièce jointe. Les deux routes demandent en arrière-plan un cachet électronique pour les fichiers cités, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/FileInputDto'
             }
         },
         entries: {
+            description: 'Lignes qui répartissent le montant de l’achat, au moins une. `PUT /v3/purchaseRegister/{id}` remplace toutes les lignes enregistrées.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/AnnotateEntryDto'
@@ -3043,7 +3077,8 @@ export const FileInputDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant d’un fichier déjà envoyé à Abby.'
         }
     },
     required: [
@@ -10952,6 +10987,11 @@ export const ReadOpportunityDtoSchema = {
                     $ref: '#/components/schemas/ReadCustomerDto'
                 }
             ]
+        },
+        isCustomerDeleted: {
+            type: 'boolean',
+            description: 'Whether the customer of the opportunity is deleted',
+            example: false
         }
     },
     required: [
@@ -10963,7 +11003,8 @@ export const ReadOpportunityDtoSchema = {
         'customerId',
         'categoryId',
         'category',
-        'customer'
+        'customer',
+        'isCustomerDeleted'
     ]
 } as const;
 
@@ -11043,6 +11084,11 @@ export const ReadOpportunityListItemDtoSchema = {
         customer: {
             $ref: '#/components/schemas/ReadCustomerDto'
         },
+        isCustomerDeleted: {
+            type: 'boolean',
+            description: 'Whether the customer of the opportunity is deleted',
+            example: false
+        },
         category: {
             $ref: '#/components/schemas/OpportunityCategoryDto'
         }
@@ -11053,6 +11099,7 @@ export const ReadOpportunityListItemDtoSchema = {
         'amount',
         'dueDate',
         'customer',
+        'isCustomerDeleted',
         'category'
     ]
 } as const;
@@ -15281,9 +15328,11 @@ export const UpdatePurchaseRegisterDtoSchema = {
     properties: {
         valueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            description: 'Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.'
         },
         paymentMethodUsed: {
+            description: 'Mode de paiement de l’achat : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe.',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -15291,27 +15340,34 @@ export const UpdatePurchaseRegisterDtoSchema = {
             ]
         },
         otherPaymentMethodUsed: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom ; `PUT /v3/purchaseRegister/{id}` efface alors le nom enregistré.'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.'
         },
         thirdPartyId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
         },
         label: {
-            type: 'string'
+            type: 'string',
+            description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
         },
         reference: {
-            type: 'string'
+            type: 'string',
+            description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.'
         },
         files: {
+            description: 'Fichiers à joindre à l’achat avec `POST /v3/purchaseRegister` ; un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. `PUT /v3/purchaseRegister/{id}` n’ajoute et ne retire aucune pièce jointe. Les deux routes demandent en arrière-plan un cachet électronique pour les fichiers cités, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/FileInputDto'
             }
         },
         entries: {
+            description: 'Lignes qui répartissent le montant de l’achat, au moins une. `PUT /v3/purchaseRegister/{id}` remplace toutes les lignes enregistrées.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/AnnotateEntryDto'

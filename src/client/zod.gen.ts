@@ -76,10 +76,18 @@ export const zAdvanceNature = z.enum(['ADVANCE', 'PROGRESS']).register(z.globalR
 });
 
 export const zAnnotateEntryDto = z.object({
-    vatId: z.number().optional(),
-    accountingAccountNumber: z.number().optional(),
-    isPersonal: z.boolean(),
-    amount: z.number()
+    vatId: z.number().register(z.globalRegistry, {
+        description: 'TVA de la ligne : `1` = 20 %, `2` = 10 %, `3` = 5,5 %, `4` = 2,1 %, `5` = hors taxe, `6` = 8,5 %, `7` = Union européenne, `8` = hors Union européenne. Abby calcule la TVA à partir du montant TTC de la ligne ; avec `5`, `7` et `8`, la TVA comptée dans l’achat est de 0. Absent, ou si le compte comptable commence par 9 : aucune TVA.'
+    }).optional(),
+    accountingAccountNumber: z.number().register(z.globalRegistry, {
+        description: 'Numéro du compte comptable de la ligne, par exemple `606300`. Abby utilise un compte dont le numéro commence par cette valeur, d’abord parmi les comptes propres à l’entreprise ; la requête échoue si aucun ne correspond. `0` ou absent : compte d’attente `471000`.'
+    }).optional(),
+    isPersonal: z.boolean().register(z.globalRegistry, {
+        description: '`true` : la ligne est une dépense personnelle, et sa TVA n’est pas comptée dans la TVA de l’achat. Ce champ ne change pas le compte comptable de la ligne.'
+    }),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC de la ligne, en centimes. Dans un achat, la somme des lignes doit être égale au montant de l’achat ; les montants sont négatifs pour un remboursement.'
+    })
 });
 
 export const zAnyVatMention = z.enum([
@@ -695,8 +703,8 @@ export const zCreateOpportunityDto = z.object({
         description: 'The due date as ISO date string YYYY-MM-DD'
     }).optional(),
     amount: z.number().register(z.globalRegistry, {
-        description: 'The amount in cents'
-    }),
+        description: 'The amount in cents, 0 when absent'
+    }).optional().default(0),
     customerId: z.string().register(z.globalRegistry, {
         description: 'The legacy customer ID'
     }),
@@ -1037,7 +1045,9 @@ export const zCreateEstimateByCustomerIdDto = z.object({
 });
 
 export const zFileInputDto = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant d’un fichier déjà envoyé à Abby.'
+    })
 });
 
 export const zFinalizeBillingDto = z.object({
@@ -1448,18 +1458,38 @@ export const zLegacyProductType = z.union([
 ]);
 
 export const zCreateIncomeBookItemDto = z.object({
-    paidAt: z.iso.datetime({ offset: true }),
-    paymentMethodUsed: z.record(z.string(), z.unknown()).optional().default({ value: 1 }),
-    vatAmount: z.number().optional(),
-    vatId: z.number().optional(),
-    client: z.string(),
-    priceWithoutTax: z.number(),
-    priceTotalTax: z.number(),
+    paidAt: z.iso.datetime({ offset: true }).register(z.globalRegistry, {
+        description: 'Date d’encaissement de la recette, au format ISO 8601.'
+    }),
+    paymentMethodUsed: z.record(z.string(), z.unknown()).register(z.globalRegistry, {
+        description: 'Mode de paiement, sous la forme `{ "value": 1, "other": null }`. `value` : `1` virement, `2` prélèvement, `3` carte bancaire, `4` chèque, `5` chèque emploi service universel (CESU), `6` espèces, `7` PayPal, `8` autre, `9` Stripe. `other` : nom du mode de paiement, prévu pour `8`. Absent : aucun mode de paiement n’est enregistré ; la valeur par défaut de ce schéma n’est pas appliquée.'
+    }).optional().default({ value: 1 }),
+    vatAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant de la TVA, en centimes. `POST /incomeBook` l’enregistre tel quel, sans le comparer aux montants HT et TTC. Absent : aucun montant de TVA n’est enregistré, même avec `vatId`.'
+    }).optional(),
+    vatId: z.number().register(z.globalRegistry, {
+        description: 'Taux de TVA : `1` = 20 %, `2` = 10 %, `3` = 5,5 %, `4` = 2,1 %, `5` = hors taxe, `6` = 8,5 %, `7` = Union européenne, `8` = hors Union européenne. `POST /incomeBook` n’en déduit aucun montant. Absent : aucun taux n’est enregistré.'
+    }).optional(),
+    client: z.string().register(z.globalRegistry, {
+        description: 'Nom du client, en texte libre. Il ne crée pas de client et n’est lié à aucun client existant.'
+    }),
+    priceWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Montant HT de la recette, en centimes. `null` est accepté : aucun montant HT n’est alors enregistré.'
+    }),
+    priceTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC de la recette, en centimes. `null` est accepté : aucun montant TTC n’est alors enregistré.'
+    }),
     reference: z.string().nullable(),
     productType: zLegacyProductType,
-    isSap: z.boolean().optional(),
-    isTaxIncluded: z.boolean().optional(),
-    file: z.record(z.string(), z.unknown()).optional()
+    isSap: z.boolean().register(z.globalRegistry, {
+        description: '`true` : la recette est marquée comme service à la personne. `false` ou absent : elle n’est pas marquée.'
+    }).optional(),
+    isTaxIncluded: z.boolean().register(z.globalRegistry, {
+        description: 'Indique si les montants ont été saisis TTC. `POST /incomeBook` enregistre cette valeur sans recalculer les montants. Absent : `false`.'
+    }).optional(),
+    file: z.record(z.string(), z.unknown()).register(z.globalRegistry, {
+        description: 'Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif.'
+    }).optional()
 });
 
 export const zLegacyReadContactDto = z.object({
@@ -1674,7 +1704,7 @@ export const zPaymentCondition = z.enum([
 
 export const zAdvanceItemDto = z.object({
     value: z.number().register(z.globalRegistry, {
-        description: 'The value of the advance (amount or percentage)'
+        description: 'Valeur de l’acompte. En mode `AMOUNT`, un montant hors taxes en centimes. En mode `PERCENTAGE`, un pourcentage : `30` vaut 30 %. `0` est refusé.'
     }),
     mode: zAdvanceMode,
     paymentCondition: zPaymentCondition.optional(),
@@ -1785,27 +1815,59 @@ export const zPaymentMethodLegacy = z.union([
 ]);
 
 export const zCreateAccountingBookDto = z.object({
-    valueDate: z.iso.datetime({ offset: true }),
+    valueDate: z.iso.datetime({ offset: true }).register(z.globalRegistry, {
+        description: 'Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.'
+    }),
     paymentMethodUsed: zPaymentMethodLegacy,
-    otherPaymentMethodUsed: z.string().optional(),
-    amount: z.number(),
-    thirdPartyId: z.string(),
-    label: z.string(),
-    reference: z.string().optional(),
-    files: z.array(z.string()).optional(),
-    entries: z.array(zAnnotateEntryDto)
+    otherPaymentMethodUsed: z.string().register(z.globalRegistry, {
+        description: 'Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom.'
+    }).optional(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.'
+    }),
+    thirdPartyId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    }),
+    label: z.string().register(z.globalRegistry, {
+        description: 'Libellé de l’achat. À la création, il est repris sur les écritures comptables de l’achat.'
+    }),
+    reference: z.string().register(z.globalRegistry, {
+        description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence.'
+    }).optional(),
+    files: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Fichiers à joindre à l’achat. Chaque élément est un objet `{ "id": "<identifiant du fichier>" }`, et non une chaîne. Un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. Un cachet électronique est demandé en arrière-plan pour les fichiers, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.'
+    }).optional(),
+    entries: z.array(zAnnotateEntryDto).register(z.globalRegistry, {
+        description: 'Lignes qui répartissent le montant de l’achat, au moins une.'
+    })
 });
 
 export const zCreatePurchaseRegisterDto = z.object({
-    valueDate: z.iso.datetime({ offset: true }),
+    valueDate: z.iso.datetime({ offset: true }).register(z.globalRegistry, {
+        description: 'Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.'
+    }),
     paymentMethodUsed: zPaymentMethodLegacy,
-    otherPaymentMethodUsed: z.string().optional(),
-    amount: z.number(),
-    thirdPartyId: z.string(),
-    label: z.string(),
-    reference: z.string().optional(),
-    files: z.array(zFileInputDto).optional(),
-    entries: z.array(zAnnotateEntryDto)
+    otherPaymentMethodUsed: z.string().register(z.globalRegistry, {
+        description: 'Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom ; `PUT /v3/purchaseRegister/{id}` efface alors le nom enregistré.'
+    }).optional(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.'
+    }),
+    thirdPartyId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    }),
+    label: z.string().register(z.globalRegistry, {
+        description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
+    }),
+    reference: z.string().register(z.globalRegistry, {
+        description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.'
+    }).optional(),
+    files: z.array(zFileInputDto).register(z.globalRegistry, {
+        description: 'Fichiers à joindre à l’achat avec `POST /v3/purchaseRegister` ; un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. `PUT /v3/purchaseRegister/{id}` n’ajoute et ne retire aucune pièce jointe. Les deux routes demandent en arrière-plan un cachet électronique pour les fichiers cités, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.'
+    }).optional(),
+    entries: z.array(zAnnotateEntryDto).register(z.globalRegistry, {
+        description: 'Lignes qui répartissent le montant de l’achat, au moins une. `PUT /v3/purchaseRegister/{id}` remplace toutes les lignes enregistrées.'
+    })
 });
 
 /**
@@ -3285,7 +3347,10 @@ export const zReadOpportunityDto = z.object({
         description: 'The category ID'
     }),
     category: zReadCategoryDto,
-    customer: zReadCustomerDto
+    customer: zReadCustomerDto,
+    isCustomerDeleted: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the customer of the opportunity is deleted'
+    })
 });
 
 export const zReadOpportunityListItemDto = z.object({
@@ -3294,6 +3359,9 @@ export const zReadOpportunityListItemDto = z.object({
     amount: z.number(),
     dueDate: z.number(),
     customer: zReadCustomerDto,
+    isCustomerDeleted: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the customer of the opportunity is deleted'
+    }),
     category: zOpportunityCategoryDto
 });
 
@@ -4373,15 +4441,31 @@ export const zUpdateOrganizationDto = z.object({
 });
 
 export const zUpdatePurchaseRegisterDto = z.object({
-    valueDate: z.iso.datetime({ offset: true }),
+    valueDate: z.iso.datetime({ offset: true }).register(z.globalRegistry, {
+        description: 'Date de l’achat, au format ISO 8601. Seul le jour est enregistré, à l’heure de Paris.'
+    }),
     paymentMethodUsed: zPaymentMethodLegacy,
-    otherPaymentMethodUsed: z.string().optional(),
-    amount: z.number(),
-    thirdPartyId: z.string(),
-    label: z.string(),
-    reference: z.string().optional(),
-    files: z.array(zFileInputDto).optional(),
-    entries: z.array(zAnnotateEntryDto)
+    otherPaymentMethodUsed: z.string().register(z.globalRegistry, {
+        description: 'Nom du mode de paiement, prévu pour `paymentMethodUsed` = `8` (autre). La valeur est enregistrée telle quelle, quel que soit le mode de paiement. Absent : aucun nom ; `PUT /v3/purchaseRegister/{id}` efface alors le nom enregistré.'
+    }).optional(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant total TTC de l’achat, en centimes. Un montant négatif enregistre un remboursement. La requête est refusée si ce montant est différent de la somme des `amount` de `entries`.'
+    }),
+    thirdPartyId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    }),
+    label: z.string().register(z.globalRegistry, {
+        description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
+    }),
+    reference: z.string().register(z.globalRegistry, {
+        description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.'
+    }).optional(),
+    files: z.array(zFileInputDto).register(z.globalRegistry, {
+        description: 'Fichiers à joindre à l’achat avec `POST /v3/purchaseRegister` ; un fichier inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : aucune pièce jointe. `PUT /v3/purchaseRegister/{id}` n’ajoute et ne retire aucune pièce jointe. Les deux routes demandent en arrière-plan un cachet électronique pour les fichiers cités, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.'
+    }).optional(),
+    entries: z.array(zAnnotateEntryDto).register(z.globalRegistry, {
+        description: 'Lignes qui répartissent le montant de l’achat, au moins une. `PUT /v3/purchaseRegister/{id}` remplace toutes les lignes enregistrées.'
+    })
 });
 
 export const zUpdateTaskDto = z.object({
@@ -5938,18 +6022,32 @@ export const zReadUserDto = z.object({
 });
 
 export const zIncomeBookControllerGetIncomeBookQuery = z.object({
-    page: z.number().gte(1),
-    limit: z.number().gte(1).lte(200),
-    countWithoutFilters: z.boolean().optional(),
-    range: z.array(z.string()).optional(),
-    search: z.string().optional(),
-    sapActivity: z.boolean().optional()
+    page: z.number().gte(1).register(z.globalRegistry, {
+        description: 'Numéro de la page, à partir de 1. Après la dernière page, la liste est vide.'
+    }),
+    limit: z.number().gte(1).lte(200).register(z.globalRegistry, {
+        description: 'Nombre de recettes par page, de 1 à 200.'
+    }),
+    countWithoutFilters: z.boolean().register(z.globalRegistry, {
+        description: '`true` : la réponse contient aussi `countWithoutFilters`, le nombre de recettes de l’entreprise, sans tenir compte des autres filtres. Les recettes liées à un document de test ne sont pas comptées, sauf si ce calcul échoue : le calcul de secours peut les compter. `false` ou absent : ce nombre n’est pas calculé.'
+    }).optional(),
+    range: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Période d’encaissement `[début, fin]` : répéter le paramètre deux fois, au format `YYYY-MM-DD`. Les deux jours sont inclus, à l’heure de Paris. Une seule borne vide ne limite pas la période de ce côté. Avec deux bornes vides, la liste est vide : pour obtenir toutes les dates, ne pas envoyer `range`.'
+    }).optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le client et la référence de la recette, et dans le numéro et le nom du client de la facture liée. Les majuscules sont ignorées. Sauf dans le numéro de facture, une voyelle sans accent trouve aussi la même voyelle avec un accent aigu, un accent grave ou un tréma, et `a` trouve `â`. Les autres accents, comme `ê` ou `ô`, ne sont pas trouvés. Une voyelle accentuée ne trouve pas la voyelle sans accent. Absent ou vide : pas de filtre.'
+    }).optional(),
+    sapActivity: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les recettes de services à la personne. `false` : seulement les autres recettes. Absent : toutes les recettes.'
+    }).optional()
 });
 
 export const zIncomeBookControllerPostIncomeBookItemBody = zCreateIncomeBookItemDto;
 
 export const zIncomeBookControllerDeletePurchaseIncomeBookItemPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la recette à supprimer (24 caractères hexadécimaux). Un identifiant mal formé renvoie une erreur 404 ; un identifiant inconnu renvoie `true` sans rien supprimer.'
+    })
 });
 
 export const zOpportunityControllerCreateOpportunityBody = zLegacyCreateOpportunityDto;
@@ -5997,11 +6095,15 @@ export const zProvidersControllerGetProvidersQuery = z.object({
 export const zProvidersControllerCreateProvidersBody = z.array(zCreateThirdPartyDto);
 
 export const zPurchaseRegisterControllerDeletePurchaseRegisterItemV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’achat à supprimer, le même que sur `/v3/purchaseRegister`. Un achat inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zPurchaseRegisterLegacyControllerDeletePurchaseRegisterItemPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’achat dans l’ancien livre des achats (24 caractères hexadécimaux). Les achats de `/v3/purchaseRegister` n’en font pas partie. Un identifiant mal formé renvoie une erreur 404 ; un identifiant inconnu renvoie `true` sans rien supprimer.'
+    })
 });
 
 export const zTaskControllerCreateTaskBody = zCreateTaskDto;
@@ -6034,60 +6136,120 @@ export const zWebhookControllerDeleteWebhookCompanyPath = z.object({
 });
 
 export const zBillingsControllerGetBillingsV2Query = z.object({
-    page: z.number(),
-    limit: z.number(),
-    search: z.string().optional(),
-    state: z.array(zBillingState).optional(),
-    late: z.boolean().optional(),
-    type: z.array(zBillingType).optional(),
-    tiersPrestationIsActivatedForThisBilling: z.boolean().optional(),
-    customerId: z.string().optional(),
-    organizationId: z.string().optional(),
-    opportunityId: z.string().optional(),
-    countWithoutFilters: z.boolean().optional(),
-    test: z.boolean(),
-    archived: z.boolean().optional(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page, à partir de 1. Après la dernière page, la réponse répète la dernière page, ou ne contient aucun document avec `orderBy`.'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre de documents par page. Sans `orderBy`, aucun maximum n’est appliqué, et `0` ne limite pas la page, alors que les champs de pagination sont calculés pour 15 documents par page. Avec `orderBy`, la valeur doit être un entier compris entre -9007199254740991 et 9007199254740991, et `(page - 1) × limit` doit rester dans ces bornes, sinon la requête est refusée ; `0` donne 15 documents par page, et une valeur négative est lue sans son signe.'
+    }),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le titre, le numéro du document, le nom et le prénom du client, le nom et le nom commercial de l’organisation. Chaque mot doit être présent dans un de ces champs ; seuls les 8 premiers mots différents comptent. Les majuscules sont ignorées. Une lettre sans accent trouve aussi ses formes accentuées parmi `à`, `â`, `ç`, `é`, `è`, `ê`, `ë`, `î`, `ï`, `ô`, `ù`, `û` et `ü`, mais pas les autres. Une lettre accentuée ne trouve pas la lettre sans accent. Absent ou vide : pas de filtre.'
+    }).optional(),
+    state: z.array(zBillingState).register(z.globalRegistry, {
+        description: 'États des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les états. Ce filtre est ignoré quand le filtre `late` est appliqué.'
+    }).optional(),
+    late: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    type: z.array(zBillingType).register(z.globalRegistry, {
+        description: 'Types des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les types.'
+    }).optional(),
+    tiersPrestationIsActivatedForThisBilling: z.boolean().register(z.globalRegistry, {
+        description: 'Sans effet : la valeur est acceptée mais ne filtre pas les documents.'
+    }).optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du client de facturation (`customer.id` d’un document). Seuls ses documents sont gardés ; un identifiant inconnu ne donne aucun document. Avec `organizationId`, le filtre porte sur tous les clients de l’organisation. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    organizationId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation. Seuls les documents de tous les clients rattachés à cette organisation sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    opportunityId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’opportunité. Seuls les documents liés à cette opportunité sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    countWithoutFilters: z.boolean().register(z.globalRegistry, {
+        description: 'Sans effet : la valeur est acceptée mais ne change pas la réponse. `GET /v2/billings` renvoie toujours `countWithoutFilters`.'
+    }).optional(),
+    test: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents créés en mode test. `false` : seulement les documents réels.'
+    }),
+    archived: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents archivés. `false` ou absent : seulement les documents non archivés.'
+    }).optional(),
     range: z.array(z.string()).register(z.globalRegistry, {
         description: 'Inclusive date window `[from, to]` applied to the field named by `rangeType`; use the calendar-day form `YYYY-MM-DD`, each bound being interpreted as a whole day in the API timezone (`Europe/Paris`). A full ISO instant is also accepted transitionally, for older clients, and is snapped to the Paris day it falls on, which can widen the window (a UTC end-of-day instant lands on the next Paris day).'
     }).optional(),
     rangeType: zBillingRangeType.optional(),
-    onlyReminderActive: z.boolean().optional(),
-    onlyOnlineSignature: z.boolean().optional(),
-    onlyOnlinePayment: z.boolean().optional(),
+    onlyReminderActive: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents dont les relances sont actives. `false` ou absent : pas de filtre.'
+    }).optional(),
+    onlyOnlineSignature: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents avec la signature en ligne activée. `false` ou absent : pas de filtre.'
+    }).optional(),
+    onlyOnlinePayment: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents avec le paiement en ligne activé. `false` ou absent : pas de filtre.'
+    }).optional(),
     onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
         description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`'
     }).optional(),
     dueBucket: z.array(zBillingDueBucket).register(z.globalRegistry, {
-        description: 'Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
+        description: 'Only the finalized, unpaid invoices and advances, not canceled, archived or test, whose stored amount due is not 0 (a document without a stored amount is kept) and whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
     }).optional(),
     orderBy: zBillingListOrderBy.optional(),
     staleBucket: zBillingStaleBucket.optional()
 });
 
 export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
-    search: z.string().optional(),
-    state: z.array(zBillingState).optional(),
-    late: z.boolean().optional(),
-    type: z.array(zBillingType).optional(),
-    tiersPrestationIsActivatedForThisBilling: z.boolean().optional(),
-    customerId: z.string().optional(),
-    organizationId: z.string().optional(),
-    opportunityId: z.string().optional(),
-    countWithoutFilters: z.boolean().optional(),
-    test: z.boolean(),
-    archived: z.boolean().optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le titre, le numéro du document, le nom et le prénom du client, le nom et le nom commercial de l’organisation. Chaque mot doit être présent dans un de ces champs ; seuls les 8 premiers mots différents comptent. Les majuscules sont ignorées. Une lettre sans accent trouve aussi ses formes accentuées parmi `à`, `â`, `ç`, `é`, `è`, `ê`, `ë`, `î`, `ï`, `ô`, `ù`, `û` et `ü`, mais pas les autres. Une lettre accentuée ne trouve pas la lettre sans accent. Absent ou vide : pas de filtre.'
+    }).optional(),
+    state: z.array(zBillingState).register(z.globalRegistry, {
+        description: 'États des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les états. Ce filtre est ignoré quand le filtre `late` est appliqué.'
+    }).optional(),
+    late: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    type: z.array(zBillingType).register(z.globalRegistry, {
+        description: 'Types des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les types.'
+    }).optional(),
+    tiersPrestationIsActivatedForThisBilling: z.boolean().register(z.globalRegistry, {
+        description: 'Sans effet : la valeur est acceptée mais ne filtre pas les documents.'
+    }).optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du client de facturation (`customer.id` d’un document). Seuls ses documents sont gardés ; un identifiant inconnu ne donne aucun document. Avec `organizationId`, le filtre porte sur tous les clients de l’organisation. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    organizationId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation. Seuls les documents de tous les clients rattachés à cette organisation sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    opportunityId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’opportunité. Seuls les documents liés à cette opportunité sont gardés. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+    }).optional(),
+    countWithoutFilters: z.boolean().register(z.globalRegistry, {
+        description: 'Sans effet : la valeur est acceptée mais ne change pas la réponse. `GET /v2/billings` renvoie toujours `countWithoutFilters`.'
+    }).optional(),
+    test: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents créés en mode test. `false` : seulement les documents réels.'
+    }),
+    archived: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents archivés. `false` ou absent : seulement les documents non archivés.'
+    }).optional(),
     range: z.array(z.string()).register(z.globalRegistry, {
         description: 'Inclusive date window `[from, to]` applied to the field named by `rangeType`; use the calendar-day form `YYYY-MM-DD`, each bound being interpreted as a whole day in the API timezone (`Europe/Paris`). A full ISO instant is also accepted transitionally, for older clients, and is snapped to the Paris day it falls on, which can widen the window (a UTC end-of-day instant lands on the next Paris day).'
     }).optional(),
     rangeType: zBillingRangeType.optional(),
-    onlyReminderActive: z.boolean().optional(),
-    onlyOnlineSignature: z.boolean().optional(),
-    onlyOnlinePayment: z.boolean().optional(),
+    onlyReminderActive: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents dont les relances sont actives. `false` ou absent : pas de filtre.'
+    }).optional(),
+    onlyOnlineSignature: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents avec la signature en ligne activée. `false` ou absent : pas de filtre.'
+    }).optional(),
+    onlyOnlinePayment: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les documents avec le paiement en ligne activé. `false` ou absent : pas de filtre.'
+    }).optional(),
     onlyNumberingBlocked: z.boolean().register(z.globalRegistry, {
         description: '`true`: only the recurring draft invoices whose automatic finalization was refused because of a numbering problem. Omitted or `false`: no filter. No effect on `GET /v2/billings/statistics` without `dueBucket`'
     }).optional(),
     dueBucket: z.array(zBillingDueBucket).register(z.globalRegistry, {
-        description: 'Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
+        description: 'Only the finalized, unpaid invoices and advances, not canceled, archived or test, whose stored amount due is not 0 (a document without a stored amount is kept) and whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
     }).optional()
 });
 
@@ -6128,8 +6290,12 @@ export const zBillingControllerSendByEmailV2Path = z.object({
 });
 
 export const zCustomersControllerPaginateV2Query = z.object({
-    page: z.number(),
-    limit: z.number(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page demandée. La première page est la page 1.'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre maximal d’éléments par page, 100 au plus.'
+    }),
     search: z.string().optional(),
     organizationId: z.string().optional(),
     excludeContactOrganization: z.boolean().optional()
@@ -6351,8 +6517,12 @@ export const zContactControllerGetContactByLegacyIdPath = z.object({
 });
 
 export const zContactsControllerRetrieveContactsQuery = z.object({
-    page: z.number().optional(),
-    limit: z.number().optional(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page demandée. La première page est la page 1.'
+    }).optional(),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre maximal d’éléments par page, 100 au plus.'
+    }).optional(),
     search: z.string().optional(),
     orderBy: zContactOrderBy.optional(),
     orderDirection: zOrderDirection.optional(),
@@ -6399,8 +6569,12 @@ export const zOrganizationControllerSetDefaultContactPath = z.object({
 });
 
 export const zOrganizationsControllerRetrieveOrganizationsQuery = z.object({
-    page: z.number(),
-    limit: z.number(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page demandée. La première page est la page 1.'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre maximal d’éléments par page, 100 au plus.'
+    }),
     search: z.string().optional(),
     orderBy: zOrganizationOrderBy.optional(),
     orderDirection: zOrderDirection.optional(),
@@ -6521,12 +6695,18 @@ export const zIncomeBookV2ControllerListEntriesV2Query = z.object({
 });
 
 export const zIncomeBookV2ControllerRetrieveEntryV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la recette (24 caractères hexadécimaux). Un identifiant mal formé, inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOpportunitiesControllerRetrieveOpportunitiesV2Query = z.object({
-    page: z.number(),
-    limit: z.number(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page demandée. La première page est la page 1.'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre maximal d’éléments par page, 100 au plus.'
+    }),
     search: z.string().optional(),
     orderBy: zOpportunityOrderBy.optional(),
     orderDirection: zOrderDirection.optional(),
@@ -7041,8 +7221,12 @@ export const zPurchaseRegisterControllerUpdateV3Path = z.object({
 });
 
 export const zPurchaseRegisterControllerPaginateV3Query = z.object({
-    page: z.number(),
-    limit: z.number(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page demandée. La première page est la page 1.'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre maximal d’éléments par page, 100 au plus.'
+    }),
     search: z.string().register(z.globalRegistry, {
         description: 'Search term'
     }).optional(),
