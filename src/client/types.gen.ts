@@ -241,6 +241,8 @@ export type BillingReminderDto = {
     recipients?: Array<string>;
 };
 
+export type BillingStaleBucket = 'old_draft' | 'unanswered_estimate';
+
 /**
  * État du document.
  */
@@ -394,6 +396,10 @@ export type CompanyDto = {
      * Indique si l'entreprise est en mode test
      */
     isInTestMode: boolean;
+    /**
+     * Indique si l'entreprise est une sandbox : elle se comporte comme en production, sauf pour les fonctions qui font appel à un tiers.
+     */
+    isSandbox: boolean;
 };
 
 /**
@@ -4912,6 +4918,14 @@ export type ReadPurchaseRegisterLineDto = {
      */
     vatRate: number;
     /**
+     * Whether the purchase register line is a personal expense: it was flagged as personal, or its accounting account number starts with 9
+     */
+    isPersonal: boolean;
+    /**
+     * Whether the purchase register line was recorded with a VAT rate, "Hors Taxe" (FR_00HT) included. When false, `vatCode` is FR_00HT by default
+     */
+    hasVatRate: boolean;
+    /**
      * The accounting account of the purchase register line
      */
     accountingAccount: ReadAccountingAccountDto;
@@ -8365,6 +8379,10 @@ export type BillingsControllerGetBillingsV2Data = {
          * `dueDate`: oldest due date first, documents without a due date last. Omitted: unchanged order.
          */
         orderBy?: BillingListOrderBy;
+        /**
+         * Only one selection of documents to act on, not archived or test; a delay counts civil days in `Europe/Paris`. `old_draft`: draft invoices and advances created more than 7 days ago. `unanswered_estimate`: quotes finalized more than 15 days ago, not signed, refused, canceled or expired, and without any linked document (even a draft or canceled one). With `test=true` or `archived=true`, the list is empty.
+         */
+        staleBucket?: BillingStaleBucket;
     };
     url: '/v2/billings';
 };

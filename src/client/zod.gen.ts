@@ -217,6 +217,8 @@ export const zBillingRangeType = z.enum([
     'refusedAt'
 ]);
 
+export const zBillingStaleBucket = z.enum(['old_draft', 'unanswered_estimate']);
+
 /**
  * État du document.
  */
@@ -1431,6 +1433,9 @@ export const zCompanyDto = z.object({
     }),
     isInTestMode: z.boolean().register(z.globalRegistry, {
         description: 'Indique si l\'entreprise est en mode test'
+    }),
+    isSandbox: z.boolean().register(z.globalRegistry, {
+        description: 'Indique si l\'entreprise est une sandbox : elle se comporte comme en production, sauf pour les fonctions qui font appel à un tiers.'
     })
 });
 
@@ -5867,6 +5872,12 @@ export const zReadPurchaseRegisterLineDto = z.object({
     vatRate: z.number().register(z.globalRegistry, {
         description: 'The vat rate of the purchase register line'
     }),
+    isPersonal: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the purchase register line is a personal expense: it was flagged as personal, or its accounting account number starts with 9'
+    }),
+    hasVatRate: z.boolean().register(z.globalRegistry, {
+        description: 'Whether the purchase register line was recorded with a VAT rate, "Hors Taxe" (FR_00HT) included. When false, `vatCode` is FR_00HT by default'
+    }),
     accountingAccount: zReadAccountingAccountDto
 });
 
@@ -6049,7 +6060,8 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
     dueBucket: z.array(zBillingDueBucket).register(z.globalRegistry, {
         description: 'Only the finalized, unpaid invoices and advances with an amount due, not canceled, archived or test, whose due date falls in one of these buckets (civil days, `Europe/Paris`): `overdue` before today, `within_7_days` today to day 6, `within_30_days` day 7 to day 30, `later` day 31 and after, or no due date.'
     }).optional(),
-    orderBy: zBillingListOrderBy.optional()
+    orderBy: zBillingListOrderBy.optional(),
+    staleBucket: zBillingStaleBucket.optional()
 });
 
 export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
