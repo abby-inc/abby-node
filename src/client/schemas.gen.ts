@@ -356,15 +356,18 @@ export const BankInformationDtoSchema = {
     properties: {
         bic: {
             type: 'string',
-            example: '12345678901234567890'
+            example: '12345678901234567890',
+            description: 'Code BIC de la banque, de 8 ou 11 caractères. Une chaîne vide est acceptée : le document n’affiche pas de BIC.'
         },
         iban: {
             type: 'string',
-            example: 'FR76123456789012345678901234567890'
+            example: 'FR76123456789012345678901234567890',
+            description: 'IBAN du compte, avec ou sans espaces. Une chaîne vide est acceptée : le document n’affiche pas d’IBAN. Si cet IBAN est celui du compte professionnel Abby de l’entreprise, Abby essaie ensuite de faire de ce compte (IBAN, BIC et nom de la banque) le compte par défaut des nouveaux documents. Ce changement est asynchrone : il peut avoir lieu après la réponse, ou échouer sans que la réponse le signale. Le brouillon reste modifié dans tous les cas.'
         },
         holder: {
             type: 'string',
-            example: 'John Doe'
+            example: 'John Doe',
+            description: 'Titulaire du compte, en texte libre. Le document l’affiche comme nom de la banque.'
         }
     },
     required: [
@@ -854,6 +857,7 @@ export const ColumnDtoSchema = {
     properties: {
         name: {
             example: 'description',
+            description: 'Colonne du tableau des lignes. Les colonnes s’affichent dans l’ordre de la liste, et chacune n’y figure qu’une fois. `description` et `unit_price_without_tax` sont obligatoires et actives, avec `tva` si l’entreprise facture la TVA, ou `total_without_tax` sinon. Le décompte d’une facture de situation ne suit pas cette liste : ses cinq colonnes gardent un ordre fixe.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeColumn'
@@ -862,7 +866,8 @@ export const ColumnDtoSchema = {
         },
         active: {
             type: 'boolean',
-            example: true
+            example: true,
+            description: '`true` : la colonne est affichée. `false` : elle est masquée. `tva` et `total_with_tax` restent masquées si l’entreprise ne facture pas la TVA. Sans effet sur le décompte d’une facture de situation, qui affiche toujours ses cinq colonnes.'
         }
     },
     required: [
@@ -1647,6 +1652,7 @@ export const CreateEstimateByCustomerIdDtoSchema = {
     properties: {
         estimateType: {
             default: 'estimate',
+            description: 'Type du document créé : `estimate` (devis) ou `purchase_order` (bon de commande). Absent : `estimate`.',
             allOf: [
                 {
                     $ref: '#/components/schemas/EstimateType'
@@ -1832,25 +1838,31 @@ export const CreateOrganizationContactDtoSchema = {
     type: 'object',
     properties: {
         firstname: {
-            type: 'string'
+            type: 'string',
+            description: 'Prénom du contact. Les caractères `<` et `>` sont refusés.'
         },
         lastname: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de famille du contact. Les caractères `<` et `>` sont refusés.'
         },
         phone: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent : aucune valeur.'
         },
         jobTitle: {
-            type: 'string'
+            type: 'string',
+            description: 'Fonction du contact dans l’organisation, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : aucune valeur.'
         },
         emails: {
+            description: 'Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Absent : aucune adresse.',
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Sans effet : la valeur est acceptée mais n’est pas enregistrée. Pour ajouter des notes au contact, utiliser `PUT /contact/{id}`, qui remplace aussi ses autres champs.'
         }
     },
     required: [
@@ -1873,6 +1885,7 @@ export const CreateOrganizationDtoSchema = {
             example: 'Acme Corp'
         },
         emails: {
+            description: 'Adresses e-mail de l’organisation, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Absent : aucune adresse.',
             type: 'array',
             items: {
                 type: 'string'
@@ -2136,58 +2149,75 @@ export const CreateThirdPartyDtoSchema = {
     type: 'object',
     properties: {
         additionalAddress: {
-            type: 'string'
+            type: 'string',
+            description: 'Complément d’adresse du fournisseur, par exemple `Bâtiment B`. Absent : aucune valeur.'
         },
         address: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro et rue du fournisseur, par exemple `12 rue des Exemples`. Absent : aucune valeur.'
         },
         city: {
-            type: 'string'
+            type: 'string',
+            description: 'Ville du fournisseur. Absent : aucune valeur.'
         },
         commercialName: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom commercial du fournisseur. Absent : aucune valeur.'
         },
         contacts: {
+            description: 'Contacts du fournisseur. Seul le premier est pris en compte : Abby l’enregistre autant de fois que la liste contient d’éléments. Envoyer un seul contact. Si `siret` est absent ou vide, le libellé du compte comptable créé pour le fournisseur contient le prénom et le nom de famille de ce contact, et `undefined` pour chacun des deux qui est absent. Absent ou vide : aucun contact.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/LegacyCreateContactDto'
             }
         },
         country: {
-            type: 'string'
+            type: 'string',
+            description: 'Pays du fournisseur, en texte libre : aucun code n’est imposé. Absent : aucune valeur.'
         },
         keywords: {
-            type: 'string'
+            type: 'string',
+            description: 'Mots-clés libres. Ils sont enregistrés, mais `GET /providers` ne les utilise pas dans sa recherche. Absent : aucune valeur.'
         },
         language: {
-            type: 'string'
+            type: 'string',
+            description: 'Langue du fournisseur, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.'
         },
         nafCode: {
-            type: 'string'
+            type: 'string',
+            description: 'Code NAF (activité principale) du fournisseur, par exemple `62.01Z`. Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Raison sociale ou nom du fournisseur. Absent : le fournisseur est créé sans nom et, si `siret` n’est pas vide, le libellé de son compte comptable contient `undefined`.'
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Notes libres sur le fournisseur, 255 caractères au plus. Absent : aucune valeur.'
         },
         phone: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de téléphone du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         siren: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro SIREN du fournisseur (9 chiffres). Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         siret: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro SIRET du fournisseur (14 chiffres). Le format n’est pas contrôlé. Le libellé du compte comptable créé pour le fournisseur contient alors `name` et ce SIRET. Envoyer `name` avec `siret` : sans `name`, ce libellé contient `undefined`. Absent ou vide : le libellé utilise le prénom et le nom de famille du premier contact, avec `undefined` pour chacun des deux qui est absent. Sans contact, il utilise le numéro du compte.'
         },
         vatNumber: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de TVA intracommunautaire du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         website: {
-            type: 'string'
+            type: 'string',
+            description: 'Adresse du site web du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         zipCode: {
-            type: 'string'
+            type: 'string',
+            description: 'Code postal du fournisseur, sous forme de texte. Absent : aucune valeur.'
         }
     }
 } as const;
@@ -2432,6 +2462,7 @@ export const DecorationDtoSchema = {
         },
         position: {
             example: 'middle-center',
+            description: 'Sans effet sur le document : la valeur est enregistrée, mais l’image couvre toujours toute la page.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeDecorationPosition'
@@ -3331,6 +3362,7 @@ export const FontDtoSchema = {
     properties: {
         name: {
             example: 'Roboto',
+            description: 'Police de caractères.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeGoogleFont'
@@ -3339,6 +3371,7 @@ export const FontDtoSchema = {
         },
         size: {
             example: 'standard',
+            description: 'Taille de base du texte : `small` (10 px), `standard` (12 px) ou `large` (14 px). Pour `titleFont` : 22, 32 ou 42 px.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeFontSize'
@@ -3570,6 +3603,14 @@ export const IncomeBookVatMentionSchema = {
     ]
 } as const;
 
+export const IncomeExternalSourceSchema = {
+    type: 'string',
+    enum: [
+        'sumup'
+    ],
+    description: 'Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.'
+} as const;
+
 export const LatePenaltySchema = {
     type: 'string',
     enum: [
@@ -3615,34 +3656,44 @@ export const LegacyCreateContactDtoSchema = {
     type: 'object',
     properties: {
         email: {
-            type: 'string'
+            type: 'string',
+            description: 'Adresse e-mail du contact. Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         firstname: {
-            type: 'string'
+            type: 'string',
+            description: 'Prénom du contact. Absent : aucune valeur. À la création d’un fournisseur sans `siret` (`POST /provider` et `POST /providers`), le libellé de son compte comptable contient alors `undefined` à la place du prénom du premier contact.'
         },
         keywords: {
-            type: 'string'
+            type: 'string',
+            description: 'Mots-clés libres. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.'
         },
         language: {
-            type: 'string'
+            type: 'string',
+            description: 'Langue du contact, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.'
         },
         lastname: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de famille du contact. Absent : aucune valeur. À la création d’un fournisseur sans `siret` (`POST /provider` et `POST /providers`), le libellé de son compte comptable contient alors `undefined` à la place du nom de famille du premier contact.'
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Notes libres sur le contact, 255 caractères au plus. Absent : aucune valeur.'
         },
         phone: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé. Absent : aucune valeur.'
         },
         thirdPartyId: {
-            type: 'string'
+            type: 'string',
+            description: 'Sans effet : le contact est toujours rattaché au fournisseur créé ou modifié par la requête.'
         },
         role: {
-            type: 'string'
+            type: 'string',
+            description: 'Fonction du contact chez le fournisseur, en texte libre. Absent : aucune valeur.'
         },
         website: {
-            type: 'string'
+            type: 'string',
+            description: 'Adresse du site web du contact. Le format n’est pas contrôlé. Absent : aucune valeur.'
         }
     }
 } as const;
@@ -3928,7 +3979,8 @@ export const LinkDtoSchema = {
         },
         url: {
             type: 'string',
-            example: 'https://mon-entreprise.fr'
+            example: 'https://mon-entreprise.fr',
+            description: 'L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension tout en lettres, suivi ou non d’un chemin (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.'
         }
     },
     required: [
@@ -3949,6 +4001,7 @@ export const LinksDtoSchema = {
         },
         alignment: {
             example: 'center',
+            description: 'Alignement des icônes de liens : à gauche, au centre ou à droite. `advanced` et la plupart des modèles de créateur, comme `cubi_1`, imposent leur propre alignement.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeHorizontalAlignment'
@@ -4424,7 +4477,12 @@ export const PaymentDtoSchema = {
             description: 'The transaction id associated to the payment'
         },
         regulations: {
-            $ref: '#/components/schemas/RegulationsDto'
+            description: 'Frais retenus sur le paiement. Ils s’ajoutent à `amount`, le montant reçu, pour calculer le montant réglé par le client. Absents : aucun frais.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/RegulationsDto'
+                }
+            ]
         }
     },
     required: [
@@ -5522,6 +5580,15 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
         },
         isTaxIncluded: {
             type: 'boolean'
+        },
+        externalSource: {
+            nullable: true,
+            description: 'Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/IncomeExternalSource'
+                }
+            ]
         }
     },
     required: [
@@ -5664,6 +5731,15 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         },
         isTaxIncluded: {
             type: 'boolean'
+        },
+        externalSource: {
+            nullable: true,
+            description: 'Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/IncomeExternalSource'
+                }
+            ]
         },
         paymentReceivedAt: {
             type: 'number',
@@ -13182,6 +13258,7 @@ export const ReconciliateInvoiceDtoSchema = {
     type: 'object',
     properties: {
         payments: {
+            description: 'Liste complète des paiements du document : elle remplace les paiements déjà enregistrés. Leur total, frais compris, ne peut pas dépasser le montant TTC à payer.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/PaymentDto'
@@ -13244,10 +13321,12 @@ export const RegulationsDtoSchema = {
     type: 'object',
     properties: {
         commission: {
-            type: 'number'
+            type: 'number',
+            description: 'Commission retenue par la banque ou le service de paiement, en centimes. Absente : aucune commission.'
         },
         lossOfValueChangeRate: {
-            type: 'number'
+            type: 'number',
+            description: 'Perte de change : un montant en centimes, et non un taux. Absente : aucune perte.'
         }
     }
 } as const;
@@ -13387,7 +13466,8 @@ export const SetDefaultContactDtoSchema = {
     type: 'object',
     properties: {
         defaultContactId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du contact de l’organisation à définir par défaut, au format UUID : l’`id` renvoyé par `GET /contacts`. Il remplace le contact par défaut actuel. Dans `GET /v2/billing/customers`, `isDefault` passe toutefois à `false` pour tous les clients de l’organisation, même celui de ce contact. Ne pas envoyer l’`id` d’un client de `GET /v2/billing/customers` : si ce client est un contact de l’organisation, son `isDefault` passe à `true`, mais l’organisation n’a plus de contact par défaut. Tout autre identifiant ne renvoie pas d’erreur : l’organisation n’a alors plus ni contact par défaut ni client avec `isDefault` à `true`.'
         }
     },
     required: [
@@ -13549,7 +13629,8 @@ export const ThemeAssetCategorySchema = {
         'decoration',
         'footer_logo',
         'cover'
-    ]
+    ],
+    description: 'Usage de l’image, le seul pour lequel elle peut être choisie : `logo` (10 images au plus), `decoration` (5), `footer_logo` (10) ou `cover`, la couverture de l’espace client (5).'
 } as const;
 
 export const ThemeAssetSourceSchema = {
@@ -13596,7 +13677,8 @@ export const ThemeColumnSchema = {
         'tva',
         'total_without_tax',
         'total_with_tax'
-    ]
+    ],
+    description: 'Colonne du tableau des lignes. Les colonnes s’affichent dans l’ordre de la liste, et chacune n’y figure qu’une fois. `description` et `unit_price_without_tax` sont obligatoires et actives, avec `tva` si l’entreprise facture la TVA, ou `total_without_tax` sinon. Le décompte d’une facture de situation ne suit pas cette liste : ses cinq colonnes gardent un ordre fixe.'
 } as const;
 
 export const ThemeDecorationPositionSchema = {
@@ -13607,7 +13689,8 @@ export const ThemeDecorationPositionSchema = {
         'middle-center',
         'bottom-left',
         'bottom-right'
-    ]
+    ],
+    description: 'Sans effet sur le document : la valeur est enregistrée, mais l’image couvre toujours toute la page.'
 } as const;
 
 export const ThemeFontSizeSchema = {
@@ -13616,7 +13699,8 @@ export const ThemeFontSizeSchema = {
         'small',
         'standard',
         'large'
-    ]
+    ],
+    description: 'Taille de base du texte : `small` (10 px), `standard` (12 px) ou `large` (14 px). Pour `titleFont` : 22, 32 ou 42 px.'
 } as const;
 
 export const ThemeGoogleFontSchema = {
@@ -13632,7 +13716,8 @@ export const ThemeGoogleFontSchema = {
         'Merriweather',
         'Lora',
         'PT Serif'
-    ]
+    ],
+    description: 'Police de caractères.'
 } as const;
 
 export const ThemeHorizontalAlignmentSchema = {
@@ -13641,7 +13726,8 @@ export const ThemeHorizontalAlignmentSchema = {
         'left',
         'center',
         'right'
-    ]
+    ],
+    description: 'Alignement des icônes de liens : à gauche, au centre ou à droite. `advanced` et la plupart des modèles de créateur, comme `cubi_1`, imposent leur propre alignement.'
 } as const;
 
 export const ThemeStructureSchema = {
@@ -13747,13 +13833,28 @@ export const TypographyDtoSchema = {
     type: 'object',
     properties: {
         mainFont: {
-            $ref: '#/components/schemas/FontDto'
+            description: 'Police du texte courant.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/FontDto'
+                }
+            ]
         },
         titleFont: {
-            $ref: '#/components/schemas/FontDto'
+            description: 'Police des titres.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/FontDto'
+                }
+            ]
         },
         tableFont: {
-            $ref: '#/components/schemas/FontDto'
+            description: 'Police du tableau des lignes.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/FontDto'
+                }
+            ]
         }
     },
     required: [
@@ -13842,6 +13943,7 @@ export const UpdateAdvanceGeneralInformationsDtoSchema = {
         },
         latePenalty: {
             nullable: true,
+            description: 'Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.',
             type: 'object',
             allOf: [
                 {
@@ -13851,6 +13953,7 @@ export const UpdateAdvanceGeneralInformationsDtoSchema = {
         },
         lumpSumCompensation: {
             nullable: true,
+            description: 'Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.',
             type: 'object',
             allOf: [
                 {
@@ -13860,6 +13963,7 @@ export const UpdateAdvanceGeneralInformationsDtoSchema = {
         },
         discountAdvancePayment: {
             nullable: true,
+            description: 'Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.',
             type: 'object',
             allOf: [
                 {
@@ -13983,6 +14087,7 @@ export const UpdateAssetGeneralInformationsDtoSchema = {
         },
         latePenalty: {
             nullable: true,
+            description: 'Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.',
             type: 'object',
             allOf: [
                 {
@@ -13992,6 +14097,7 @@ export const UpdateAssetGeneralInformationsDtoSchema = {
         },
         lumpSumCompensation: {
             nullable: true,
+            description: 'Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.',
             type: 'object',
             allOf: [
                 {
@@ -14001,6 +14107,7 @@ export const UpdateAssetGeneralInformationsDtoSchema = {
         },
         discountAdvancePayment: {
             nullable: true,
+            description: 'Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.',
             type: 'object',
             allOf: [
                 {
@@ -14056,6 +14163,7 @@ export const UpdateBillingBankInformationDtoSchema = {
     properties: {
         bankInformation: {
             nullable: true,
+            description: 'Coordonnées bancaires du brouillon, qui remplacent les coordonnées actuelles. `null` : elles sont retirées. Le document les affiche si le virement fait partie de ses moyens de paiement.',
             type: 'object',
             allOf: [
                 {
@@ -14097,6 +14205,7 @@ export const UpdateBillingDeliveryAddressDtoSchema = {
     properties: {
         deliveryAddress: {
             nullable: true,
+            description: 'Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.',
             type: 'object',
             allOf: [
                 {
@@ -14300,6 +14409,7 @@ export const UpdateBillingThemeDecorationDtoSchema = {
     properties: {
         decoration: {
             nullable: true,
+            description: 'Image de fond du document, qui remplace l’image actuelle. `null` ou absente : elle est retirée. Un modèle de créateur, comme `cubi_1`, ne l’affiche pas.',
             type: 'object',
             allOf: [
                 {
@@ -14337,10 +14447,16 @@ export const UpdateBillingThemeDtoSchema = {
     type: 'object',
     properties: {
         structure: {
-            $ref: '#/components/schemas/StructureDto'
+            description: 'Modèle de mise en page du document. Absent : la valeur actuelle est gardée.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/StructureDto'
+                }
+            ]
         },
         logo: {
             nullable: true,
+            description: 'Logo du document. Absent : le logo actuel est gardé ; `null` : il est retiré.',
             type: 'object',
             allOf: [
                 {
@@ -14349,16 +14465,32 @@ export const UpdateBillingThemeDtoSchema = {
             ]
         },
         colors: {
-            $ref: '#/components/schemas/ColorsDto'
+            description: 'Couleurs du document, qui remplacent les trois couleurs actuelles. Absentes : elles sont gardées. Un modèle de créateur, comme `cubi_1`, affiche ses propres couleurs.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ColorsDto'
+                }
+            ]
         },
         typography: {
-            $ref: '#/components/schemas/TypographyDto'
+            description: 'Polices du document, qui remplacent les trois polices actuelles. Absentes : elles sont gardées. Un modèle de créateur affiche ses propres polices.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/TypographyDto'
+                }
+            ]
         },
         table: {
-            $ref: '#/components/schemas/TableDto'
+            description: 'Colonnes et style du tableau des lignes, qui remplacent tous les réglages actuels. Absent : ils sont gardés. Un modèle de créateur ne reprend que les colonnes.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/TableDto'
+                }
+            ]
         },
         decoration: {
             nullable: true,
+            description: 'Image de fond du document. Absente : l’image actuelle est gardée ; `null` : elle est retirée. Un modèle de créateur ne l’affiche pas.',
             type: 'object',
             allOf: [
                 {
@@ -14368,6 +14500,7 @@ export const UpdateBillingThemeDtoSchema = {
         },
         footer: {
             nullable: true,
+            description: 'Logos du pied de page, qui remplacent les logos actuels. Absents : ils sont gardés ; `null` : ils sont retirés.',
             type: 'object',
             allOf: [
                 {
@@ -14376,10 +14509,16 @@ export const UpdateBillingThemeDtoSchema = {
             ]
         },
         margins: {
-            $ref: '#/components/schemas/MarginsDto'
+            description: 'Marges du document en pixels, qui remplacent les quatre marges actuelles. Absentes : elles sont gardées. Un modèle de créateur applique ses propres marges.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/MarginsDto'
+                }
+            ]
         },
         links: {
             nullable: true,
+            description: 'Icônes de liens du document, qui remplacent les liens actuels. Absentes : elles sont gardées ; `null` : elles sont retirées.',
             type: 'object',
             allOf: [
                 {
@@ -14388,6 +14527,7 @@ export const UpdateBillingThemeDtoSchema = {
             ]
         },
         articleImageSize: {
+            description: 'Taille des images d’articles dans le tableau : `small` (40 px) ou `medium` (64 px). Absente : la valeur actuelle est gardée.',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeArticleImageSize'
@@ -14409,6 +14549,7 @@ export const UpdateBillingThemeFooterDtoSchema = {
     properties: {
         footer: {
             nullable: true,
+            description: 'Logos du pied de page, qui remplacent les logos actuels. `null` ou absents : ils sont retirés.',
             type: 'object',
             allOf: [
                 {
@@ -14427,6 +14568,7 @@ export const UpdateBillingThemeLinksDtoSchema = {
     properties: {
         links: {
             nullable: true,
+            description: 'Icônes de liens du document, qui remplacent les liens actuels. `null` ou absentes : elles sont retirées.',
             type: 'object',
             allOf: [
                 {
@@ -14445,6 +14587,7 @@ export const UpdateBillingThemeLogoDtoSchema = {
     properties: {
         logo: {
             nullable: true,
+            description: 'Logo du document, qui remplace le logo actuel. `null` ou absent : il est retiré.',
             type: 'object',
             allOf: [
                 {
@@ -14476,38 +14619,64 @@ export const UpdateContactDtoSchema = {
     type: 'object',
     properties: {
         firstname: {
-            type: 'string'
+            type: 'string',
+            description: 'Prénom du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
         },
         lastname: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de famille du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
         },
         phone: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent ou vide : le numéro est effacé de la fiche du contact, mais son client de facturation garde l’ancien numéro.'
         },
         jobTitle: {
-            type: 'string'
+            type: 'string',
+            description: 'Fonction du contact, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.'
         },
         emails: {
+            description: 'Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.',
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         billingAddress: {
-            $ref: '#/components/schemas/ClientAddressDto'
+            description: 'Adresse de facturation du contact. Elle remplace toute l’adresse enregistrée. Absent, pour un contact sans organisation : sa fiche garde ses adresses de facturation et de livraison, mais les deux adresses de son client de facturation sont effacées. Un contact rattaché à une organisation est facturé à l’adresse de l’organisation ; si ce champ est absent, ses propres adresses sont effacées.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ClientAddressDto'
+                }
+            ]
         },
         deliveryAddress: {
-            $ref: '#/components/schemas/ClientAddressDto'
+            description: 'Adresse de livraison du contact. Elle remplace toute l’adresse enregistrée. Elle est ignorée si `billingAddress` est absent. Absent avec `billingAddress` : la fiche du contact garde son adresse de livraison, mais celle de son client de facturation est effacée. Un contact rattaché à une organisation utilise l’adresse de livraison de l’organisation.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ClientAddressDto'
+                }
+            ]
         },
         bankInformations: {
-            $ref: '#/components/schemas/BankInformationsDto'
+            description: 'Coordonnées bancaires du contact. Refusé avec une erreur 400 si le contact est rattaché à une organisation. Absent : la fiche du contact garde ses coordonnées, mais celles de son client de facturation sont effacées, sauf s’il est rattaché à une organisation.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BankInformationsDto'
+                }
+            ]
         },
         preferences: {
-            $ref: '#/components/schemas/ClientPreferencesDto'
+            description: 'Langue, devise et modes de paiement du contact. Une préférence absente de l’objet est effacée. Objet absent : la fiche du contact garde ses préférences, mais celles de son client de facturation sont effacées. Un contact rattaché à une organisation est facturé avec les préférences de l’organisation.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ClientPreferencesDto'
+                }
+            ]
         },
         notes: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Notes sur le contact, en HTML. Les balises et attributs non autorisés sont retirés. Une chaîne vide efface les notes. Absent ou `null` : les notes sont conservées.'
         }
     },
     required: [
@@ -14631,6 +14800,7 @@ export const UpdateEstimateGeneralInformationsDtoSchema = {
         },
         latePenalty: {
             nullable: true,
+            description: 'Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.',
             type: 'object',
             allOf: [
                 {
@@ -14640,6 +14810,7 @@ export const UpdateEstimateGeneralInformationsDtoSchema = {
         },
         lumpSumCompensation: {
             nullable: true,
+            description: 'Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.',
             type: 'object',
             allOf: [
                 {
@@ -14649,6 +14820,7 @@ export const UpdateEstimateGeneralInformationsDtoSchema = {
         },
         discountAdvancePayment: {
             nullable: true,
+            description: 'Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.',
             type: 'object',
             allOf: [
                 {
@@ -14742,6 +14914,7 @@ export const UpdateInvoiceBankInformationDtoSchema = {
     properties: {
         bankInformation: {
             nullable: true,
+            description: 'Coordonnées bancaires du brouillon, qui remplacent les coordonnées actuelles. `null` : elles sont retirées. Le document les affiche si le virement fait partie de ses moyens de paiement.',
             type: 'object',
             allOf: [
                 {
@@ -14760,6 +14933,7 @@ export const UpdateInvoiceDeliveryAddressDtoSchema = {
     properties: {
         deliveryAddress: {
             nullable: true,
+            description: 'Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.',
             type: 'object',
             allOf: [
                 {
@@ -15173,28 +15347,35 @@ export const UpdateOrganizationContactDtoSchema = {
     type: 'object',
     properties: {
         firstname: {
-            type: 'string'
+            type: 'string',
+            description: 'Prénom du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
         },
         lastname: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de famille du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
         },
         phone: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent ou vide : le numéro est effacé de la fiche du contact, mais son client de facturation garde l’ancien numéro.'
         },
         jobTitle: {
-            type: 'string'
+            type: 'string',
+            description: 'Fonction du contact dans l’organisation, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.'
         },
         emails: {
+            description: 'Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.',
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Sans effet : les notes enregistrées ne changent pas, même si la réponse renvoie cette valeur. Pour modifier les notes du contact, utiliser `PUT /contact/{id}`.'
         },
         defaultContact: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` : le contact devient le contact par défaut de son organisation, à la place de l’actuel. Dans `GET /v2/billing/customers`, `isDefault` ne change toutefois pas pour l’ancien contact par défaut : il peut rester à `true`. Si le contact n’appartient à aucune organisation, `true` active seulement `defaultContact` sur sa fiche et `isDefault` sur son client de facturation : le contact n’est rattaché à aucune organisation et ne remplace aucun autre contact. `false` ou absent : sans effet ; le contact par défaut reste le même.'
         }
     },
     required: [
@@ -15207,37 +15388,63 @@ export const UpdateOrganizationDtoSchema = {
     type: 'object',
     properties: {
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Raison sociale ou nom de l’organisation. Les caractères `<` et `>` sont refusés.'
         },
         commercialName: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom commercial de l’organisation. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.'
         },
         emails: {
+            description: 'Adresses e-mail de l’organisation, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.',
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         siret: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro SIRET de l’organisation. Si le pays de `billingAddress` est la France ou un territoire français d’outre-mer, la valeur doit avoir 14 caractères. Sinon, elle en a 14 au plus. Absent : la valeur enregistrée est effacée.'
         },
         vatNumber: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de TVA intracommunautaire de l’organisation, 15 caractères au plus. Le format n’est pas contrôlé. Absent : la valeur enregistrée est effacée.'
         },
         billingAddress: {
-            $ref: '#/components/schemas/ClientAddressDto'
+            description: 'Adresse de facturation de l’organisation. Elle remplace toute l’adresse enregistrée. Absent : l’adresse est conservée.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ClientAddressDto'
+                }
+            ]
         },
         deliveryAddress: {
-            $ref: '#/components/schemas/ClientAddressDto'
+            description: 'Adresse de livraison de l’organisation. Elle remplace toute l’adresse enregistrée. Elle est ignorée si `billingAddress` est absent. Absent : l’adresse est conservée.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ClientAddressDto'
+                }
+            ]
         },
         bankInformations: {
-            $ref: '#/components/schemas/BankInformationsDto'
+            description: 'Coordonnées bancaires de l’organisation. Elles remplacent celles enregistrées. Absent : elles sont conservées.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BankInformationsDto'
+                }
+            ]
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Sans effet : la valeur est acceptée mais les notes enregistrées ne changent pas.'
         },
         preferences: {
-            $ref: '#/components/schemas/ClientPreferencesDto'
+            description: 'Langue, devise et modes de paiement de l’organisation. Une préférence absente de l’objet est effacée. Objet absent : la fiche de l’organisation garde ses préférences, mais celles de ses clients de facturation sont effacées.',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ClientPreferencesDto'
+                }
+            ]
         }
     },
     required: [
@@ -15433,58 +15640,75 @@ export const UpdateThirdPartyDtoSchema = {
     type: 'object',
     properties: {
         additionalAddress: {
-            type: 'string'
+            type: 'string',
+            description: 'Complément d’adresse du fournisseur, par exemple `Bâtiment B`. Absent : la valeur enregistrée est conservée.'
         },
         address: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro et rue du fournisseur, par exemple `12 rue des Exemples`. Absent : la valeur enregistrée est conservée.'
         },
         city: {
-            type: 'string'
+            type: 'string',
+            description: 'Ville du fournisseur. Absent : la valeur enregistrée est conservée.'
         },
         commercialName: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom commercial du fournisseur. Absent : la valeur enregistrée est conservée.'
         },
         contacts: {
+            description: 'Contacts du fournisseur, qui remplacent tous les contacts enregistrés. Seul le premier est pris en compte : Abby l’enregistre autant de fois que la liste contient d’éléments. Envoyer un seul contact. Une liste vide supprime les contacts. Absent : les contacts sont conservés.',
             type: 'array',
             items: {
                 $ref: '#/components/schemas/LegacyCreateContactDto'
             }
         },
         country: {
-            type: 'string'
+            type: 'string',
+            description: 'Pays du fournisseur, en texte libre : aucun code n’est imposé. Absent : la valeur enregistrée est conservée.'
         },
         keywords: {
-            type: 'string'
+            type: 'string',
+            description: 'Mots-clés libres. Ils sont enregistrés, mais `GET /providers` ne les utilise pas dans sa recherche. Absent : la valeur enregistrée est conservée.'
         },
         language: {
-            type: 'string'
+            type: 'string',
+            description: 'Langue du fournisseur, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : la valeur enregistrée est conservée.'
         },
         nafCode: {
-            type: 'string'
+            type: 'string',
+            description: 'Code NAF (activité principale) du fournisseur, par exemple `62.01Z`. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Raison sociale ou nom du fournisseur. Absent : la valeur enregistrée est conservée.'
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Notes libres sur le fournisseur, 255 caractères au plus. Absent : la valeur enregistrée est conservée.'
         },
         phone: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de téléphone du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
         },
         siren: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro SIREN du fournisseur (9 chiffres). Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
         },
         siret: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro SIRET du fournisseur (14 chiffres). Le format n’est pas contrôlé. Le nom du compte comptable du fournisseur ne change pas. Absent : la valeur enregistrée est conservée.'
         },
         vatNumber: {
-            type: 'string'
+            type: 'string',
+            description: 'Numéro de TVA intracommunautaire du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
         },
         website: {
-            type: 'string'
+            type: 'string',
+            description: 'Adresse du site web du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
         },
         zipCode: {
-            type: 'string'
+            type: 'string',
+            description: 'Code postal du fournisseur, sous forme de texte. Absent : la valeur enregistrée est conservée.'
         }
     }
 } as const;
@@ -15555,6 +15779,7 @@ export const UploadThemeAssetDtoSchema = {
             ]
         },
         category: {
+            description: 'Usage de l’image, le seul pour lequel elle peut être choisie : `logo` (10 images au plus), `decoration` (5), `footer_logo` (10) ou `cover`, la couverture de l’espace client (5).',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeAssetCategory'
