@@ -6,5 +6,7 @@ minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 trustPolicy: no-downgrade
 overrides:
-  js-yaml: 4.3.2
-  vite: ^7.3.6
+  js-yaml: 4.3.3
+  vite: ^7.3.8
+  cross-spawn: ^7.1.1
+  source-map-js: ^1.2.2
