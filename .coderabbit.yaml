@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews every ready PR, except the generated SDK updates.
+language: en-US
+reviews:
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    # A longer series of pushes needs a request: comment `@coderabbitai review`.
+    auto_pause_after_reviewed_commits: 3
+    ignore_title_keywords:
+      - 'chore: update SDK'
+  # A commit status, not a check run: its description tells a finished review from a skipped one.
+  review_progress: false
+  commit_status: true
+  fail_commit_status: true
+  auto_approvals:
+    enabled: false
+  # Off: the summary in the PR description, and the actions that push code.
+  high_level_summary: false
+  # The summary marker works even with the summary off: rename the marker, and send any summary to the walkthrough.
+  high_level_summary_placeholder: coderabbit-summary-disabled
+  high_level_summary_in_walkthrough: true
+  suggested_labels: false
+  suggested_reviewers: false
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  pre_merge_checks:
+    title:
+      mode: 'off'
+    description:
+      mode: 'off'
+    issue_assessment:
+      mode: 'off'
+chat:
+  auto_reply: false
+  # Public repository: a visitor cannot start work with a comment.
+  allow_non_org_members: false
+issue_enrichment:
+  planning:
+    enabled: false
