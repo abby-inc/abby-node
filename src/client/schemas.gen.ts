@@ -388,7 +388,7 @@ export const BankInformationsDtoSchema = {
         bic: {
             type: 'string',
             description: 'Bank Identifier Code',
-            example: 'DEUTDEFF'
+            example: 'COBADEFFXXX'
         },
         holder: {
             type: 'string',
@@ -736,31 +736,31 @@ export const ClientAddressDtoSchema = {
         address: {
             type: 'string',
             description: 'The street address of the client',
-            example: '123 Main Street',
+            example: '12 rue des Exemples',
             nullable: true
         },
         complement: {
             type: 'string',
             description: 'Additional address information',
-            example: 'Apt 4B',
+            example: 'Bâtiment B',
             nullable: true
         },
         city: {
             type: 'string',
             description: 'The city of the address',
-            example: 'New York',
+            example: 'Paris',
             nullable: true
         },
         zipCode: {
             type: 'string',
             description: 'The zip code or postal code of the address',
-            example: '10001',
+            example: '75011',
             nullable: true
         },
         state: {
             type: 'string',
             description: 'The state or province of the address',
-            example: 'NY'
+            example: 'Île-de-France'
         },
         country: {
             description: 'The country of the address',
@@ -981,12 +981,12 @@ export const ContactListOrganizationDtoSchema = {
         id: {
             type: 'string',
             description: 'Organization ID',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d02'
         },
         name: {
             type: 'string',
             description: 'Organization name',
-            example: 'Acme Corp'
+            example: 'Acme Corporation'
         },
         archivedAt: {
             type: 'number',
@@ -1020,7 +1020,7 @@ export const ContactOrganizationDtoSchema = {
         name: {
             type: 'string',
             description: 'Organization name',
-            example: 'Acme Corp'
+            example: 'Acme Corporation'
         },
         archivedAt: {
             type: 'number',
@@ -1894,12 +1894,12 @@ export const CreateOrganizationDtoSchema = {
         siret: {
             type: 'string',
             description: 'The SIRET number (required for French organizations)',
-            example: '12345678901234'
+            example: '12345678200010'
         },
         vatNumber: {
             type: 'string',
             description: 'The VAT number of the organization',
-            example: 'FR12345678901'
+            example: 'FR11123456782'
         },
         billingAddress: {
             description: 'The billing address of the organization',
@@ -1949,7 +1949,7 @@ export const CreateProductDtoSchema = {
     properties: {
         type: {
             description: 'The type of the product',
-            example: 'service_delivery',
+            example: 'sale_of_goods',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -2280,10 +2280,12 @@ export const CreatedWebhookV2DtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000b1'
         },
         url: {
-            type: 'string'
+            type: 'string',
+            example: 'https://example.com/hooks/abby'
         },
         description: {
             type: 'string',
@@ -2291,21 +2293,27 @@ export const CreatedWebhookV2DtoSchema = {
         },
         events: {
             description: 'Stored names; a webhook created outside /v2 may hold names outside the public list',
+            example: [
+                'opportunity.created'
+            ],
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         isActivated: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         isSigned: {
             type: 'boolean',
-            description: 'Whether the webhook has a signing secret (false for webhooks created outside /v2)'
+            description: 'Whether the webhook has a signing secret (false for webhooks created outside /v2)',
+            example: true
         },
         secret: {
             type: 'string',
-            description: '`whsec_` followed by 32 random bytes, base64url-encoded. Returned only by this response.'
+            description: '`whsec_` followed by 32 random bytes, base64url-encoded. Returned only by this response.',
+            example: 'whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
         }
     },
     required: [
@@ -4025,31 +4033,42 @@ export const ListFlowsResponseDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             description: 'Factures reçues de la page courante',
@@ -5431,36 +5450,44 @@ export const ReadAccountingIncomeBookCollectionDtoSchema = {
     type: 'object',
     properties: {
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
+        },
+        nextPage: {
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
+        },
+        prevPage: {
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadAccountingIncomeBookListItemDto'
             }
-        },
-        nextPage: {
-            type: 'number',
-            nullable: true
-        },
-        prevPage: {
-            type: 'number',
-            nullable: true
         },
         countWithoutFilters: {
             type: 'number',
@@ -5473,10 +5500,10 @@ export const ReadAccountingIncomeBookCollectionDtoSchema = {
         'totalPages',
         'hasNextPage',
         'hasPrevPage',
-        'page',
-        'docs',
         'nextPage',
-        'prevPage'
+        'page',
+        'prevPage',
+        'docs'
     ]
 } as const;
 
@@ -6798,31 +6825,42 @@ export const ReadBillingCollectionDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             type: 'array',
@@ -6849,7 +6887,8 @@ export const ReadBillingCollectionItemDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000a1'
         },
         number: {
             type: 'string'
@@ -6858,6 +6897,7 @@ export const ReadBillingCollectionItemDtoSchema = {
             type: 'string'
         },
         type: {
+            example: 'invoice',
             allOf: [
                 {
                     $ref: '#/components/schemas/BillingType'
@@ -6865,6 +6905,7 @@ export const ReadBillingCollectionItemDtoSchema = {
             ]
         },
         state: {
+            example: 'draft',
             allOf: [
                 {
                     $ref: '#/components/schemas/BillingState'
@@ -6872,7 +6913,8 @@ export const ReadBillingCollectionItemDtoSchema = {
             ]
         },
         emittedAt: {
-            type: 'number'
+            type: 'number',
+            example: 1772442000
         },
         dueAt: {
             type: 'number'
@@ -6905,10 +6947,12 @@ export const ReadBillingCollectionItemDtoSchema = {
             type: 'number'
         },
         totalAmountWithoutTaxAfterDiscount: {
-            type: 'number'
+            type: 'number',
+            example: 100000
         },
         totalAmountWithTaxAfterDiscount: {
-            type: 'number'
+            type: 'number',
+            example: 100000
         },
         remainingAmountWithoutTax: {
             type: 'number'
@@ -6977,10 +7021,12 @@ export const ReadBillingCollectionItemDtoSchema = {
             type: 'boolean'
         },
         isDeletable: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         finalizable: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         isEditable: {
             type: 'boolean'
@@ -7004,6 +7050,7 @@ export const ReadBillingCollectionItemDtoSchema = {
             type: 'boolean'
         },
         currencyCode: {
+            example: 'EUR',
             allOf: [
                 {
                     $ref: '#/components/schemas/CurrencyCode'
@@ -7024,6 +7071,7 @@ export const ReadBillingCollectionItemDtoSchema = {
             description: 'Present and `true` only on a recurring draft invoice whose automatic finalization was refused because of a numbering problem. Absent otherwise'
         },
         compatibilityVersion: {
+            example: 'V2',
             allOf: [
                 {
                     $ref: '#/components/schemas/BillingCompatibilityVersion'
@@ -7031,10 +7079,12 @@ export const ReadBillingCollectionItemDtoSchema = {
             ]
         },
         createdAt: {
-            type: 'number'
+            type: 'number',
+            example: 1772442000
         },
         updatedAt: {
-            type: 'number'
+            type: 'number',
+            example: 1772442000
         },
         canceledAt: {
             type: 'number'
@@ -7909,31 +7959,42 @@ export const ReadCatalogCollectionDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             type: 'array',
@@ -8554,7 +8615,7 @@ export const ReadContactDtoSchema = {
             description: 'Contact email addresses',
             example: [
                 'john@example.com',
-                'johndoe@company.com'
+                'john.doe@example.com'
             ],
             type: 'array',
             items: {
@@ -8716,7 +8777,7 @@ export const ReadContactListItemDtoSchema = {
             description: 'Contact email addresses',
             example: [
                 'john@example.com',
-                'johndoe@company.com'
+                'john.doe@example.com'
             ],
             type: 'array',
             items: {
@@ -8731,7 +8792,7 @@ export const ReadContactListItemDtoSchema = {
         id: {
             type: 'string',
             description: 'Contact ID',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d03'
         },
         fullname: {
             type: 'string',
@@ -8778,31 +8839,42 @@ export const ReadContactsDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             type: 'array',
@@ -8870,7 +8942,8 @@ export const ReadCustomerAddressDtoSchema = {
     properties: {
         line1: {
             type: 'string',
-            description: 'First line of address'
+            description: 'First line of address',
+            example: '12 rue des Exemples'
         },
         line2: {
             type: 'string',
@@ -8878,14 +8951,17 @@ export const ReadCustomerAddressDtoSchema = {
         },
         city: {
             type: 'string',
-            description: 'City name'
+            description: 'City name',
+            example: 'Paris'
         },
         zipCode: {
             type: 'string',
-            description: 'Postal/ZIP code'
+            description: 'Postal/ZIP code',
+            example: '75011'
         },
         country: {
             description: 'Country code enum value',
+            example: 'FR',
             allOf: [
                 {
                     $ref: '#/components/schemas/CountryCode'
@@ -8905,31 +8981,42 @@ export const ReadCustomerCollectionDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             description: 'List of customers',
@@ -9001,11 +9088,13 @@ export const ReadCustomerDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            description: 'Unique identifier'
+            description: 'Unique identifier',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d01'
         },
         legacyId: {
             type: 'string',
-            description: 'Legacy system identifier'
+            description: 'Legacy system identifier',
+            example: '69a5400000000000000000c1'
         },
         paymentMethods: {
             description: 'List of payment method identifiers',
@@ -9059,7 +9148,7 @@ export const ReadCustomerDtoSchema = {
         },
         deliveryAddressIsSame: {
             type: 'boolean',
-            example: true,
+            example: false,
             description: 'Tell if delivery and billing address are deep equal or not'
         },
         language: {
@@ -9092,7 +9181,8 @@ export const ReadCustomerDtoSchema = {
         },
         token: {
             type: 'string',
-            description: 'Customer token'
+            description: 'Customer token',
+            example: '00000000-0000-4000-8000-000000000002'
         },
         tiersPrestationIsActivated: {
             type: 'boolean',
@@ -9128,7 +9218,8 @@ export const ReadCustomerDtoSchema = {
         },
         test: {
             type: 'boolean',
-            description: 'Test account flag'
+            description: 'Test account flag',
+            example: false
         },
         archivedAt: {
             type: 'number',
@@ -11088,31 +11179,42 @@ export const ReadOpportunityListDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             description: 'The list of opportunities',
@@ -11288,31 +11390,42 @@ export const ReadOrganizationsDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             type: 'array',
@@ -11425,10 +11538,12 @@ export const ReadProductDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d04'
         },
         type: {
             description: 'Type of the product',
+            example: 'sale_of_goods',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -11437,6 +11552,7 @@ export const ReadProductDtoSchema = {
         },
         unit: {
             description: 'Unit of measurement for the product',
+            example: 'unit',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductUnit'
@@ -11445,7 +11561,8 @@ export const ReadProductDtoSchema = {
         },
         designation: {
             type: 'string',
-            description: 'Name or title of the product'
+            description: 'Name or title of the product',
+            example: 'Premium Widget'
         },
         description: {
             type: 'string',
@@ -11459,6 +11576,7 @@ export const ReadProductDtoSchema = {
         },
         vatCode: {
             description: 'VAT code applicable to this product',
+            example: 'FR_00HT',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -11476,11 +11594,13 @@ export const ReadProductDtoSchema = {
         },
         isDeliveryOfGood: {
             type: 'boolean',
-            description: 'Indicates if the product involves delivery of physical goods'
+            description: 'Indicates if the product involves delivery of physical goods',
+            example: true
         },
         taxesIncluded: {
             type: 'boolean',
-            description: 'Indicates if the prices include taxes'
+            description: 'Indicates if the prices include taxes',
+            example: true
         },
         purchasePrice: {
             type: 'number',
@@ -11496,23 +11616,28 @@ export const ReadProductDtoSchema = {
         },
         unitPrice: {
             type: 'number',
-            description: 'Price per unit without taxes'
+            description: 'Price per unit without taxes',
+            example: 1999
         },
         priceWithoutTaxes: {
             type: 'number',
-            description: 'Total price without taxes'
+            description: 'Total price without taxes',
+            example: 1999
         },
         vatAmount: {
             type: 'number',
-            description: 'VAT amount'
+            description: 'VAT amount',
+            example: 0
         },
         priceWithTaxes: {
             type: 'number',
-            description: 'Total price including taxes'
+            description: 'Total price including taxes',
+            example: 1999
         },
         stock: {
             type: 'number',
-            description: 'Stock'
+            description: 'Stock',
+            example: 20
         },
         image: {
             nullable: true,
@@ -11572,9 +11697,11 @@ export const ReadProductListItemDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d04'
         },
         type: {
+            example: 'sale_of_goods',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -11582,6 +11709,7 @@ export const ReadProductListItemDtoSchema = {
             ]
         },
         unit: {
+            example: 'unit',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductUnit'
@@ -11589,7 +11717,8 @@ export const ReadProductListItemDtoSchema = {
             ]
         },
         designation: {
-            type: 'string'
+            type: 'string',
+            example: 'Premium Widget'
         },
         description: {
             type: 'string',
@@ -11600,6 +11729,7 @@ export const ReadProductListItemDtoSchema = {
             nullable: true
         },
         vatCode: {
+            example: 'FR_00HT',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -11615,10 +11745,12 @@ export const ReadProductListItemDtoSchema = {
             ]
         },
         isDeliveryOfGood: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         taxesIncluded: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         purchasePrice: {
             type: 'number',
@@ -11630,23 +11762,28 @@ export const ReadProductListItemDtoSchema = {
         },
         unitPrice: {
             type: 'number',
-            description: 'Price per unit without taxes'
+            description: 'Price per unit without taxes',
+            example: 1999
         },
         priceWithoutTaxes: {
             type: 'number',
-            description: 'Total price without taxes'
+            description: 'Total price without taxes',
+            example: 1999
         },
         vatAmount: {
             type: 'number',
-            description: 'VAT amount'
+            description: 'VAT amount',
+            example: 0
         },
         priceWithTaxes: {
             type: 'number',
-            description: 'Total price including taxes'
+            description: 'Total price including taxes',
+            example: 1999
         },
         stock: {
             type: 'number',
-            description: 'Stock'
+            description: 'Stock',
+            example: 20
         },
         image: {
             nullable: true,
@@ -11742,31 +11879,42 @@ export const ReadPurchaseRegisterCollectionDtoSchema = {
     type: 'object',
     properties: {
         countWithoutFilters: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            nullable: true,
+            example: null
         },
         docs: {
             description: 'The list of purchase register entries',
@@ -16000,6 +16148,7 @@ export const WebhookTestSendV2DtoSchema = {
     properties: {
         outcome: {
             description: '`response`: the receiver answered; `timeout`: no answer within 5 s; `unreachable`: the address cannot be reached or is refused',
+            example: 'response',
             allOf: [
                 {
                     $ref: '#/components/schemas/WebhookTestSendOutcome'
@@ -16009,11 +16158,13 @@ export const WebhookTestSendV2DtoSchema = {
         statusCode: {
             type: 'number',
             nullable: true,
-            description: 'Status code of the answer; null unless the outcome is `response`'
+            description: 'Status code of the answer; null unless the outcome is `response`',
+            example: 200
         },
         durationMs: {
             type: 'number',
-            description: 'Elapsed duration of the test send, in milliseconds'
+            description: 'Elapsed duration of the test send, in milliseconds',
+            example: 184
         }
     },
     required: [
@@ -16027,10 +16178,12 @@ export const WebhookV2DtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000b1'
         },
         url: {
-            type: 'string'
+            type: 'string',
+            example: 'https://example.com/hooks/abby'
         },
         description: {
             type: 'string',
@@ -16038,17 +16191,22 @@ export const WebhookV2DtoSchema = {
         },
         events: {
             description: 'Stored names; a webhook created outside /v2 may hold names outside the public list',
+            example: [
+                'opportunity.created'
+            ],
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         isActivated: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         isSigned: {
             type: 'boolean',
-            description: 'Whether the webhook has a signing secret (false for webhooks created outside /v2)'
+            description: 'Whether the webhook has a signing secret (false for webhooks created outside /v2)',
+            example: true
         }
     },
     required: [

@@ -3022,9 +3022,9 @@ export const zReadOrganizationsDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zReadOrganizationDto)
 });
 
@@ -3393,9 +3393,9 @@ export const zReadCustomerCollectionDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zReadCustomerDto).register(z.globalRegistry, {
         description: 'List of customers'
     })
@@ -3455,9 +3455,9 @@ export const zReadOpportunityListDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zReadOpportunityListItemDto).register(z.globalRegistry, {
         description: 'The list of opportunities'
     }),
@@ -3514,9 +3514,9 @@ export const zListFlowsResponseDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zFlowItemDto).register(z.globalRegistry, {
         description: 'Factures reçues de la page courante'
     }),
@@ -4144,9 +4144,9 @@ export const zReadContactsDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zReadContactListItemDto)
 });
 
@@ -4825,9 +4825,9 @@ export const zReadBillingCollectionDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zReadBillingCollectionItemDto)
 });
 
@@ -5018,10 +5018,10 @@ export const zReadAccountingIncomeBookCollectionDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    page: z.number(),
-    docs: z.array(zReadAccountingIncomeBookListItemDto),
     nextPage: z.number().nullable(),
+    page: z.number(),
     prevPage: z.number().nullable(),
+    docs: z.array(zReadAccountingIncomeBookListItemDto),
     countWithoutFilters: z.number().register(z.globalRegistry, {
         description: 'Entries of the company without the filters, only when the request asks for it'
     }).optional()
@@ -5177,9 +5177,9 @@ export const zReadCatalogCollectionDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(zReadProductListItemDto)
 });
 
@@ -6082,9 +6082,9 @@ export const zReadPurchaseRegisterCollectionDto = z.object({
     totalPages: z.number(),
     hasNextPage: z.boolean(),
     hasPrevPage: z.boolean(),
-    nextPage: z.number(),
+    nextPage: z.number().nullable(),
     page: z.number(),
-    prevPage: z.number(),
+    prevPage: z.number().nullable(),
     docs: z.array(z.lazy((): any => zReadPurchaseRegisterItemDto)).register(z.globalRegistry, {
         description: 'The list of purchase register entries'
     })
