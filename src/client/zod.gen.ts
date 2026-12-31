@@ -157,9 +157,15 @@ export const zAssociatedInvoicesDto = z.object({
 });
 
 export const zBankInformationDto = z.object({
-    bic: z.string(),
-    iban: z.string(),
-    holder: z.string()
+    bic: z.string().register(z.globalRegistry, {
+        description: 'Code BIC de la banque, de 8 ou 11 caractères. Une chaîne vide est acceptée : le document n’affiche pas de BIC.'
+    }),
+    iban: z.string().register(z.globalRegistry, {
+        description: 'IBAN du compte, avec ou sans espaces. Une chaîne vide est acceptée : le document n’affiche pas d’IBAN. Si cet IBAN est celui du compte professionnel Abby de l’entreprise, Abby essaie ensuite de faire de ce compte (IBAN, BIC et nom de la banque) le compte par défaut des nouveaux documents. Ce changement est asynchrone : il peut avoir lieu après la réponse, ou échouer sans que la réponse le signale. Le brouillon reste modifié dans tous les cas.'
+    }),
+    holder: z.string().register(z.globalRegistry, {
+        description: 'Titulaire du compte, en texte libre. Le document l’affiche comme nom de la banque.'
+    })
 });
 
 export const zBankInformationsDto = z.object({
@@ -717,12 +723,24 @@ export const zCreateOpportunityDto = z.object({
 });
 
 export const zCreateOrganizationContactDto = z.object({
-    firstname: z.string(),
-    lastname: z.string(),
-    phone: z.string().optional(),
-    jobTitle: z.string().optional(),
-    emails: z.array(z.string()).optional(),
-    notes: z.string().optional()
+    firstname: z.string().register(z.globalRegistry, {
+        description: 'Prénom du contact. Les caractères `<` et `>` sont refusés.'
+    }),
+    lastname: z.string().register(z.globalRegistry, {
+        description: 'Nom de famille du contact. Les caractères `<` et `>` sont refusés.'
+    }),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent : aucune valeur.'
+    }).optional(),
+    jobTitle: z.string().register(z.globalRegistry, {
+        description: 'Fonction du contact dans l’organisation, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : aucune valeur.'
+    }).optional(),
+    emails: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Absent : aucune adresse.'
+    }).optional(),
+    notes: z.string().register(z.globalRegistry, {
+        description: 'Sans effet : la valeur est acceptée mais n’est pas enregistrée. Pour ajouter des notes au contact, utiliser `PUT /contact/{id}`, qui remplace aussi ses autres champs.'
+    }).optional()
 });
 
 export const zCreateWebhookDto = z.object({
@@ -1328,6 +1346,13 @@ export const zIncomeBookVatMention = z.enum([
 ]);
 
 /**
+ * Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.
+ */
+export const zIncomeExternalSource = z.enum(['sumup']).register(z.globalRegistry, {
+    description: 'Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.'
+});
+
+/**
  * Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.
  */
 export const zLatePenalty = z.enum([
@@ -1355,36 +1380,90 @@ export const zLatePenaltyDto = z.object({
 export const zLegacyCivility = z.union([z.literal(1), z.literal(2)]);
 
 export const zLegacyCreateContactDto = z.object({
-    email: z.string().optional(),
-    firstname: z.string().optional(),
-    keywords: z.string().optional(),
-    language: z.string().optional(),
-    lastname: z.string().optional(),
-    notes: z.string().optional(),
-    phone: z.string().optional(),
-    thirdPartyId: z.string().optional(),
-    role: z.string().optional(),
-    website: z.string().optional()
+    email: z.string().register(z.globalRegistry, {
+        description: 'Adresse e-mail du contact. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    firstname: z.string().register(z.globalRegistry, {
+        description: 'Prénom du contact. Absent : aucune valeur. À la création d’un fournisseur sans `siret` (`POST /provider` et `POST /providers`), le libellé de son compte comptable contient alors `undefined` à la place du prénom du premier contact.'
+    }).optional(),
+    keywords: z.string().register(z.globalRegistry, {
+        description: 'Mots-clés libres. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.'
+    }).optional(),
+    language: z.string().register(z.globalRegistry, {
+        description: 'Langue du contact, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.'
+    }).optional(),
+    lastname: z.string().register(z.globalRegistry, {
+        description: 'Nom de famille du contact. Absent : aucune valeur. À la création d’un fournisseur sans `siret` (`POST /provider` et `POST /providers`), le libellé de son compte comptable contient alors `undefined` à la place du nom de famille du premier contact.'
+    }).optional(),
+    notes: z.string().register(z.globalRegistry, {
+        description: 'Notes libres sur le contact, 255 caractères au plus. Absent : aucune valeur.'
+    }).optional(),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    thirdPartyId: z.string().register(z.globalRegistry, {
+        description: 'Sans effet : le contact est toujours rattaché au fournisseur créé ou modifié par la requête.'
+    }).optional(),
+    role: z.string().register(z.globalRegistry, {
+        description: 'Fonction du contact chez le fournisseur, en texte libre. Absent : aucune valeur.'
+    }).optional(),
+    website: z.string().register(z.globalRegistry, {
+        description: 'Adresse du site web du contact. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional()
 });
 
 export const zCreateThirdPartyDto = z.object({
-    additionalAddress: z.string().optional(),
-    address: z.string().optional(),
-    city: z.string().optional(),
-    commercialName: z.string().optional(),
-    contacts: z.array(zLegacyCreateContactDto).optional(),
-    country: z.string().optional(),
-    keywords: z.string().optional(),
-    language: z.string().optional(),
-    nafCode: z.string().optional(),
-    name: z.string().optional(),
-    notes: z.string().optional(),
-    phone: z.string().optional(),
-    siren: z.string().optional(),
-    siret: z.string().optional(),
-    vatNumber: z.string().optional(),
-    website: z.string().optional(),
-    zipCode: z.string().optional()
+    additionalAddress: z.string().register(z.globalRegistry, {
+        description: 'Complément d’adresse du fournisseur, par exemple `Bâtiment B`. Absent : aucune valeur.'
+    }).optional(),
+    address: z.string().register(z.globalRegistry, {
+        description: 'Numéro et rue du fournisseur, par exemple `12 rue des Exemples`. Absent : aucune valeur.'
+    }).optional(),
+    city: z.string().register(z.globalRegistry, {
+        description: 'Ville du fournisseur. Absent : aucune valeur.'
+    }).optional(),
+    commercialName: z.string().register(z.globalRegistry, {
+        description: 'Nom commercial du fournisseur. Absent : aucune valeur.'
+    }).optional(),
+    contacts: z.array(zLegacyCreateContactDto).register(z.globalRegistry, {
+        description: 'Contacts du fournisseur. Seul le premier est pris en compte : Abby l’enregistre autant de fois que la liste contient d’éléments. Envoyer un seul contact. Si `siret` est absent ou vide, le libellé du compte comptable créé pour le fournisseur contient le prénom et le nom de famille de ce contact, et `undefined` pour chacun des deux qui est absent. Absent ou vide : aucun contact.'
+    }).optional(),
+    country: z.string().register(z.globalRegistry, {
+        description: 'Pays du fournisseur, en texte libre : aucun code n’est imposé. Absent : aucune valeur.'
+    }).optional(),
+    keywords: z.string().register(z.globalRegistry, {
+        description: 'Mots-clés libres. Ils sont enregistrés, mais `GET /providers` ne les utilise pas dans sa recherche. Absent : aucune valeur.'
+    }).optional(),
+    language: z.string().register(z.globalRegistry, {
+        description: 'Langue du fournisseur, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.'
+    }).optional(),
+    nafCode: z.string().register(z.globalRegistry, {
+        description: 'Code NAF (activité principale) du fournisseur, par exemple `62.01Z`. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Raison sociale ou nom du fournisseur. Absent : le fournisseur est créé sans nom et, si `siret` n’est pas vide, le libellé de son compte comptable contient `undefined`.'
+    }).optional(),
+    notes: z.string().register(z.globalRegistry, {
+        description: 'Notes libres sur le fournisseur, 255 caractères au plus. Absent : aucune valeur.'
+    }).optional(),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    siren: z.string().register(z.globalRegistry, {
+        description: 'Numéro SIREN du fournisseur (9 chiffres). Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    siret: z.string().register(z.globalRegistry, {
+        description: 'Numéro SIRET du fournisseur (14 chiffres). Le format n’est pas contrôlé. Le libellé du compte comptable créé pour le fournisseur contient alors `name` et ce SIRET. Envoyer `name` avec `siret` : sans `name`, ce libellé contient `undefined`. Absent ou vide : le libellé utilise le prénom et le nom de famille du premier contact, avec `undefined` pour chacun des deux qui est absent. Sans contact, il utilise le numéro du compte.'
+    }).optional(),
+    vatNumber: z.string().register(z.globalRegistry, {
+        description: 'Numéro de TVA intracommunautaire du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    website: z.string().register(z.globalRegistry, {
+        description: 'Adresse du site web du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.'
+    }).optional(),
+    zipCode: z.string().register(z.globalRegistry, {
+        description: 'Code postal du fournisseur, sous forme de texte. Absent : aucune valeur.'
+    }).optional()
 });
 
 export const zLegacyCreateOpportunityDto = z.object({
@@ -1548,7 +1627,9 @@ export const zLinkDto = z.object({
     icon: z.string().register(z.globalRegistry, {
         description: 'Iconify icon identifier'
     }),
-    url: z.string()
+    url: z.string().register(z.globalRegistry, {
+        description: 'L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension tout en lettres, suivi ou non d’un chemin (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.'
+    })
 });
 
 export const zLogoDto = z.object({
@@ -1786,7 +1867,9 @@ export const zCreateOrganizationDto = z.object({
     commercialName: z.string().register(z.globalRegistry, {
         description: 'The commercial or trading name of the organization'
     }).optional(),
-    emails: z.array(z.string()).optional(),
+    emails: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Adresses e-mail de l’organisation, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Absent : aucune adresse.'
+    }).optional(),
     siret: z.string().register(z.globalRegistry, {
         description: 'The SIRET number (required for French organizations)'
     }).optional(),
@@ -3519,8 +3602,12 @@ export const zReadMeEInvoicingDto = z.object({
 });
 
 export const zRegulationsDto = z.object({
-    commission: z.number().optional(),
-    lossOfValueChangeRate: z.number().optional()
+    commission: z.number().register(z.globalRegistry, {
+        description: 'Commission retenue par la banque ou le service de paiement, en centimes. Absente : aucune commission.'
+    }).optional(),
+    lossOfValueChangeRate: z.number().register(z.globalRegistry, {
+        description: 'Perte de change : un montant en centimes, et non un taux. Absente : aucune perte.'
+    }).optional()
 });
 
 export const zPaymentDto = z.object({
@@ -3541,7 +3628,9 @@ export const zPaymentDto = z.object({
 });
 
 export const zReconciliateInvoiceDto = z.object({
-    payments: z.array(zPaymentDto)
+    payments: z.array(zPaymentDto).register(z.globalRegistry, {
+        description: 'Liste complète des paiements du document : elle remplace les paiements déjà enregistrés. Leur total, frais compris, ne peut pas dépasser le montant TTC à payer.'
+    })
 });
 
 /**
@@ -3614,7 +3703,9 @@ export const zSendBillingByEmailDto = z.object({
 });
 
 export const zSetDefaultContactDto = z.object({
-    defaultContactId: z.string()
+    defaultContactId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact de l’organisation à définir par défaut, au format UUID : l’`id` renvoyé par `GET /contacts`. Il remplace le contact par défaut actuel. Dans `GET /v2/billing/customers`, `isDefault` passe toutefois à `false` pour tous les clients de l’organisation, même celui de ce contact. Ne pas envoyer l’`id` d’un client de `GET /v2/billing/customers` : si ce client est un contact de l’organisation, son `isDefault` passe à `true`, mais l’organisation n’a plus de contact par défaut. Tout autre identifiant ne renvoie pas d’erreur : l’organisation n’a alors plus ni contact par défaut ni client avec `isDefault` à `true`.'
+    })
 });
 
 export const zStripeProductFrequency = z.enum([
@@ -3700,12 +3791,17 @@ export const zArticleImageSizeDto = z.object({
     articleImageSize: zThemeArticleImageSize
 });
 
+/**
+ * Usage de l’image, le seul pour lequel elle peut être choisie : `logo` (10 images au plus), `decoration` (5), `footer_logo` (10) ou `cover`, la couverture de l’espace client (5).
+ */
 export const zThemeAssetCategory = z.enum([
     'logo',
     'decoration',
     'footer_logo',
     'cover'
-]);
+]).register(z.globalRegistry, {
+    description: 'Usage de l’image, le seul pour lequel elle peut être choisie : `logo` (10 images au plus), `decoration` (5), `footer_logo` (10) ou `cover`, la couverture de l’espace client (5).'
+});
 
 /**
  * Whether this asset is an upload or a preset
@@ -3754,6 +3850,9 @@ export const zSetBillingThemeAssignmentsDto = z.object({
     })
 });
 
+/**
+ * Colonne du tableau des lignes. Les colonnes s’affichent dans l’ordre de la liste, et chacune n’y figure qu’une fois. `description` et `unit_price_without_tax` sont obligatoires et actives, avec `tva` si l’entreprise facture la TVA, ou `total_without_tax` sinon. Le décompte d’une facture de situation ne suit pas cette liste : ses cinq colonnes gardent un ordre fixe.
+ */
 export const zThemeColumn = z.enum([
     'number',
     'description',
@@ -3763,11 +3862,15 @@ export const zThemeColumn = z.enum([
     'tva',
     'total_without_tax',
     'total_with_tax'
-]);
+]).register(z.globalRegistry, {
+    description: 'Colonne du tableau des lignes. Les colonnes s’affichent dans l’ordre de la liste, et chacune n’y figure qu’une fois. `description` et `unit_price_without_tax` sont obligatoires et actives, avec `tva` si l’entreprise facture la TVA, ou `total_without_tax` sinon. Le décompte d’une facture de situation ne suit pas cette liste : ses cinq colonnes gardent un ordre fixe.'
+});
 
 export const zColumnDto = z.object({
     name: zThemeColumn,
-    active: z.boolean()
+    active: z.boolean().register(z.globalRegistry, {
+        description: '`true` : la colonne est affichée. `false` : elle est masquée. `tva` et `total_with_tax` restent masquées si l’entreprise ne facture pas la TVA. Sans effet sur le décompte d’une facture de situation, qui affiche toujours ses cinq colonnes.'
+    })
 });
 
 export const zReadColumnDto = z.object({
@@ -3801,13 +3904,18 @@ export const zTableDto = z.object({
     })
 });
 
+/**
+ * Sans effet sur le document : la valeur est enregistrée, mais l’image couvre toujours toute la page.
+ */
 export const zThemeDecorationPosition = z.enum([
     'top-left',
     'top-right',
     'middle-center',
     'bottom-left',
     'bottom-right'
-]);
+]).register(z.globalRegistry, {
+    description: 'Sans effet sur le document : la valeur est enregistrée, mais l’image couvre toujours toute la page.'
+});
 
 export const zDecorationDto = z.object({
     id: z.string().register(z.globalRegistry, {
@@ -3830,12 +3938,20 @@ export const zReadDecorationDto = z.object({
     opacity: z.number()
 });
 
+/**
+ * Taille de base du texte : `small` (10 px), `standard` (12 px) ou `large` (14 px). Pour `titleFont` : 22, 32 ou 42 px.
+ */
 export const zThemeFontSize = z.enum([
     'small',
     'standard',
     'large'
-]);
+]).register(z.globalRegistry, {
+    description: 'Taille de base du texte : `small` (10 px), `standard` (12 px) ou `large` (14 px). Pour `titleFont` : 22, 32 ou 42 px.'
+});
 
+/**
+ * Police de caractères.
+ */
 export const zThemeGoogleFont = z.enum([
     'Roboto',
     'Inter',
@@ -3847,7 +3963,9 @@ export const zThemeGoogleFont = z.enum([
     'Merriweather',
     'Lora',
     'PT Serif'
-]);
+]).register(z.globalRegistry, {
+    description: 'Police de caractères.'
+});
 
 export const zFontDto = z.object({
     name: zThemeGoogleFont,
@@ -3865,11 +3983,16 @@ export const zReadTypographyDto = z.object({
     tableFont: zReadFontDto
 });
 
+/**
+ * Alignement des icônes de liens : à gauche, au centre ou à droite. `advanced` et la plupart des modèles de créateur, comme `cubi_1`, imposent leur propre alignement.
+ */
 export const zThemeHorizontalAlignment = z.enum([
     'left',
     'center',
     'right'
-]);
+]).register(z.globalRegistry, {
+    description: 'Alignement des icônes de liens : à gauche, au centre ou à droite. `advanced` et la plupart des modèles de créateur, comme `cubi_1`, imposent leur propre alignement.'
+});
 
 export const zLinksDto = z.object({
     items: z.array(zLinkDto).register(z.globalRegistry, {
@@ -4232,11 +4355,21 @@ export const zUpdateBillingThemeNameDto = z.object({
 });
 
 export const zUpdateContactDto = z.object({
-    firstname: z.string(),
-    lastname: z.string(),
-    phone: z.string().optional(),
-    jobTitle: z.string().optional(),
-    emails: z.array(z.string()).optional(),
+    firstname: z.string().register(z.globalRegistry, {
+        description: 'Prénom du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
+    }),
+    lastname: z.string().register(z.globalRegistry, {
+        description: 'Nom de famille du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
+    }),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent ou vide : le numéro est effacé de la fiche du contact, mais son client de facturation garde l’ancien numéro.'
+    }).optional(),
+    jobTitle: z.string().register(z.globalRegistry, {
+        description: 'Fonction du contact, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.'
+    }).optional(),
+    emails: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.'
+    }).optional(),
     billingAddress: zClientAddressDto.optional(),
     deliveryAddress: zClientAddressDto.optional(),
     bankInformations: zBankInformationsDto.optional(),
@@ -4418,25 +4551,51 @@ export const zUpdateOpportunityDto = z.object({
 });
 
 export const zUpdateOrganizationContactDto = z.object({
-    firstname: z.string(),
-    lastname: z.string(),
-    phone: z.string().optional(),
-    jobTitle: z.string().optional(),
-    emails: z.array(z.string()).optional(),
-    notes: z.string().optional(),
-    defaultContact: z.boolean().optional()
+    firstname: z.string().register(z.globalRegistry, {
+        description: 'Prénom du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
+    }),
+    lastname: z.string().register(z.globalRegistry, {
+        description: 'Nom de famille du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.'
+    }),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent ou vide : le numéro est effacé de la fiche du contact, mais son client de facturation garde l’ancien numéro.'
+    }).optional(),
+    jobTitle: z.string().register(z.globalRegistry, {
+        description: 'Fonction du contact dans l’organisation, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.'
+    }).optional(),
+    emails: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.'
+    }).optional(),
+    notes: z.string().register(z.globalRegistry, {
+        description: 'Sans effet : les notes enregistrées ne changent pas, même si la réponse renvoie cette valeur. Pour modifier les notes du contact, utiliser `PUT /contact/{id}`.'
+    }).optional(),
+    defaultContact: z.boolean().register(z.globalRegistry, {
+        description: '`true` : le contact devient le contact par défaut de son organisation, à la place de l’actuel. Dans `GET /v2/billing/customers`, `isDefault` ne change toutefois pas pour l’ancien contact par défaut : il peut rester à `true`. Si le contact n’appartient à aucune organisation, `true` active seulement `defaultContact` sur sa fiche et `isDefault` sur son client de facturation : le contact n’est rattaché à aucune organisation et ne remplace aucun autre contact. `false` ou absent : sans effet ; le contact par défaut reste le même.'
+    }).optional()
 });
 
 export const zUpdateOrganizationDto = z.object({
-    name: z.string(),
-    commercialName: z.string().optional(),
-    emails: z.array(z.string()).optional(),
-    siret: z.string().optional(),
-    vatNumber: z.string().optional(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Raison sociale ou nom de l’organisation. Les caractères `<` et `>` sont refusés.'
+    }),
+    commercialName: z.string().register(z.globalRegistry, {
+        description: 'Nom commercial de l’organisation. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.'
+    }).optional(),
+    emails: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Adresses e-mail de l’organisation, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.'
+    }).optional(),
+    siret: z.string().register(z.globalRegistry, {
+        description: 'Numéro SIRET de l’organisation. Si le pays de `billingAddress` est la France ou un territoire français d’outre-mer, la valeur doit avoir 14 caractères. Sinon, elle en a 14 au plus. Absent : la valeur enregistrée est effacée.'
+    }).optional(),
+    vatNumber: z.string().register(z.globalRegistry, {
+        description: 'Numéro de TVA intracommunautaire de l’organisation, 15 caractères au plus. Le format n’est pas contrôlé. Absent : la valeur enregistrée est effacée.'
+    }).optional(),
     billingAddress: zClientAddressDto.optional(),
     deliveryAddress: zClientAddressDto.optional(),
     bankInformations: zBankInformationsDto.optional(),
-    notes: z.string().optional(),
+    notes: z.string().register(z.globalRegistry, {
+        description: 'Sans effet : la valeur est acceptée mais les notes enregistrées ne changent pas.'
+    }).optional(),
     preferences: zClientPreferencesDto.optional()
 });
 
@@ -4481,23 +4640,57 @@ export const zUpdateTaskDto = z.object({
 });
 
 export const zUpdateThirdPartyDto = z.object({
-    additionalAddress: z.string().optional(),
-    address: z.string().optional(),
-    city: z.string().optional(),
-    commercialName: z.string().optional(),
-    contacts: z.array(zLegacyCreateContactDto).optional(),
-    country: z.string().optional(),
-    keywords: z.string().optional(),
-    language: z.string().optional(),
-    nafCode: z.string().optional(),
-    name: z.string().optional(),
-    notes: z.string().optional(),
-    phone: z.string().optional(),
-    siren: z.string().optional(),
-    siret: z.string().optional(),
-    vatNumber: z.string().optional(),
-    website: z.string().optional(),
-    zipCode: z.string().optional()
+    additionalAddress: z.string().register(z.globalRegistry, {
+        description: 'Complément d’adresse du fournisseur, par exemple `Bâtiment B`. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    address: z.string().register(z.globalRegistry, {
+        description: 'Numéro et rue du fournisseur, par exemple `12 rue des Exemples`. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    city: z.string().register(z.globalRegistry, {
+        description: 'Ville du fournisseur. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    commercialName: z.string().register(z.globalRegistry, {
+        description: 'Nom commercial du fournisseur. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    contacts: z.array(zLegacyCreateContactDto).register(z.globalRegistry, {
+        description: 'Contacts du fournisseur, qui remplacent tous les contacts enregistrés. Seul le premier est pris en compte : Abby l’enregistre autant de fois que la liste contient d’éléments. Envoyer un seul contact. Une liste vide supprime les contacts. Absent : les contacts sont conservés.'
+    }).optional(),
+    country: z.string().register(z.globalRegistry, {
+        description: 'Pays du fournisseur, en texte libre : aucun code n’est imposé. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    keywords: z.string().register(z.globalRegistry, {
+        description: 'Mots-clés libres. Ils sont enregistrés, mais `GET /providers` ne les utilise pas dans sa recherche. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    language: z.string().register(z.globalRegistry, {
+        description: 'Langue du fournisseur, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    nafCode: z.string().register(z.globalRegistry, {
+        description: 'Code NAF (activité principale) du fournisseur, par exemple `62.01Z`. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Raison sociale ou nom du fournisseur. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    notes: z.string().register(z.globalRegistry, {
+        description: 'Notes libres sur le fournisseur, 255 caractères au plus. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    phone: z.string().register(z.globalRegistry, {
+        description: 'Numéro de téléphone du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    siren: z.string().register(z.globalRegistry, {
+        description: 'Numéro SIREN du fournisseur (9 chiffres). Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    siret: z.string().register(z.globalRegistry, {
+        description: 'Numéro SIRET du fournisseur (14 chiffres). Le format n’est pas contrôlé. Le nom du compte comptable du fournisseur ne change pas. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    vatNumber: z.string().register(z.globalRegistry, {
+        description: 'Numéro de TVA intracommunautaire du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    website: z.string().register(z.globalRegistry, {
+        description: 'Adresse du site web du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.'
+    }).optional(),
+    zipCode: z.string().register(z.globalRegistry, {
+        description: 'Code postal du fournisseur, sous forme de texte. Absent : la valeur enregistrée est conservée.'
+    }).optional()
 });
 
 export const zUpdateTitleDto = z.object({
@@ -4791,7 +4984,8 @@ export const zReadAccountingIncomeBookEntryDto = z.object({
     billingNumber: z.string().nullable(),
     transactionId: z.string().nullable(),
     file: zReadAccountingIncomeBookEntryFileDto.nullable(),
-    isTaxIncluded: z.boolean()
+    isTaxIncluded: z.boolean(),
+    externalSource: zIncomeExternalSource.nullish()
 });
 
 export const zReadAccountingIncomeBookListItemDto = z.object({
@@ -4812,6 +5006,7 @@ export const zReadAccountingIncomeBookListItemDto = z.object({
     transactionId: z.string().nullable(),
     file: zReadAccountingIncomeBookEntryFileDto.nullable(),
     isTaxIncluded: z.boolean(),
+    externalSource: zIncomeExternalSource.nullish(),
     paymentReceivedAt: z.number().nullable(),
     billingCustomerName: z.string().nullable(),
     contactName: z.string().nullable()
@@ -6083,13 +6278,25 @@ export const zProviderControllerUpdateProviderPath = z.object({
 });
 
 export const zProvidersControllerGetProvidersQuery = z.object({
-    page: z.number(),
-    limit: z.number(),
-    search: z.string().optional(),
+    page: z.number().register(z.globalRegistry, {
+        description: 'Numéro de la page, à partir de 1. Après la dernière page, la liste est vide.'
+    }),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre de tiers de l’entreprise par page, de type `provider` ou `customer`. Aucun maximum n’est appliqué.'
+    }),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le nom, le nom commercial, le SIRET, le SIREN, l’adresse et le code postal. Le texte entier doit être présent dans un de ces champs. Les majuscules et les accents sont ignorés. `%` remplace une suite de caractères et `_` un seul caractère. Absent ou vide : pas de filtre.'
+    }).optional(),
     type: zThirdPartyType.optional(),
-    sortBy: z.array(z.string()).optional(),
-    sortDesc: z.array(z.string()).optional(),
-    countWithoutFilters: z.boolean().optional()
+    sortBy: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Sans effet sur l’ordre de la liste. Ne pas l’envoyer. Une valeur non vide renvoie une erreur 500 si elle n’est pas une liste (`sortBy=name`), ou si `sortDesc` est absent ou vide. Format accepté : `sortBy[]=name&sortDesc[]=false`.'
+    }).optional(),
+    sortDesc: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Sans effet : la liste n’est pas triée. Si `sortBy` n’est pas vide, ce paramètre est nécessaire pour éviter une erreur 500, par exemple `sortDesc[]=false`.'
+    }).optional(),
+    countWithoutFilters: z.boolean().register(z.globalRegistry, {
+        description: '`true` : la réponse contient aussi `countWithoutFilters`, le nombre total de tiers de l’entreprise, de type `provider` ou `customer`, sans le filtre `search`. `false` ou absent : ce nombre n’est pas calculé.'
+    }).optional()
 });
 
 export const zProvidersControllerCreateProvidersBody = z.array(zCreateThirdPartyDto);
@@ -6254,7 +6461,9 @@ export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
 });
 
 export const zBillingControllerDownloadPdfV2Path = z.object({
-    billingId: z.string()
+    billingId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (24 caractères hexadécimaux) du document à télécharger en PDF, brouillon compris.'
+    })
 });
 
 export const zBillingControllerDownloadPdfV2Query = z.object({
@@ -6296,17 +6505,27 @@ export const zCustomersControllerPaginateV2Query = z.object({
     limit: z.number().register(z.globalRegistry, {
         description: 'Nombre maximal d’éléments par page, 100 au plus.'
     }),
-    search: z.string().optional(),
-    organizationId: z.string().optional(),
-    excludeContactOrganization: z.boolean().optional()
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le nom affiché, le nom et le nom commercial du client. Chaque mot d’au moins 3 caractères doit être le début d’un mot de ces noms ; si l’un d’eux a 3 ou 4 caractères, chacun peut aussi être au milieu d’un mot. Les mots plus courts et certains mots courants, comme `the`, sont ignorés. S’il ne reste aucun mot, le texte est recherché en entier, au début d’un des noms. Un texte d’au moins 2 caractères avec `@`, sans espace ni virgule, est recherché en entier, aussi dans les adresses e-mail. Les autres textes ne sont pas recherchés dans les adresses e-mail. Un tiret ou une apostrophe sépare deux mots ; dans un texte recherché en entier, un tiret reste un tiret et une apostrophe remplace un caractère quelconque. Les majuscules et les accents sont ignorés. Absent ou vide : pas de filtre.'
+    }).optional(),
+    organizationId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation (UUID). Seuls les contacts de cette organisation sont gardés, sans l’organisation elle-même. Absent : pas de filtre.'
+    }).optional(),
+    excludeContactOrganization: z.boolean().register(z.globalRegistry, {
+        description: '`true` : les contacts rattachés à une organisation sont exclus ; les organisations et les contacts sans organisation restent. Avec `organizationId`, la liste est alors vide. `false` ou absent : pas de filtre. Les clients archivés ne sont jamais renvoyés.'
+    }).optional()
 });
 
 export const zCustomerControllerRetrieveCustomerByContactV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact (UUID), et non celui du client de facturation. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 400.'
+    })
 });
 
 export const zCustomerControllerRetrieveCustomerByOrganizationV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation (UUID), et non celui du client de facturation. La réponse décrit l’organisation elle-même, pas ses contacts. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 400.'
+    })
 });
 
 export const zBillingThemeControllerCreateThemeV2Body = zCreateBillingThemeDto;
@@ -6499,21 +6718,29 @@ export const zCatalogControllerCreateV2Body = zCreateProductDto;
 export const zContactControllerCreateContactBody = zCreateContactDto;
 
 export const zContactControllerDeleteContactPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact à supprimer (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404. Un contact qui a des documents de facturation n’est pas supprimé : la requête renvoie une erreur 400.'
+    })
 });
 
 export const zContactControllerGetContactPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zContactControllerUpdateContactBody = zUpdateContactDto;
 
 export const zContactControllerUpdateContactPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact à modifier (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zContactControllerGetContactByLegacyIdPath = z.object({
-    legacyId: z.string()
+    legacyId: z.string().register(z.globalRegistry, {
+        description: 'Ancien identifiant du contact (24 caractères hexadécimaux), différent de son `id`. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zContactsControllerRetrieveContactsQuery = z.object({
@@ -6523,49 +6750,69 @@ export const zContactsControllerRetrieveContactsQuery = z.object({
     limit: z.number().register(z.globalRegistry, {
         description: 'Nombre maximal d’éléments par page, 100 au plus.'
     }).optional(),
-    search: z.string().optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le prénom, le nom de famille, le nom complet, et le nom et le nom commercial de l’organisation du contact. Le texte entier doit être présent, dans l’ordre. Les majuscules et les accents sont ignorés, un tiret équivaut à une espace et une apostrophe remplace un caractère quelconque. Dans un texte fait seulement de tirets ou d’espaces, un tiret reste un tiret. Absent ou vide : pas de filtre. Avec `forCertificate=true`, la recherche porte sur les données du client dans ses factures : nom, prénom, e-mail, téléphone, adresse et notes notamment ; les accents, les tirets et les apostrophes comptent.'
+    }).optional(),
     orderBy: zContactOrderBy.optional(),
     orderDirection: zOrderDirection.optional(),
-    archived: z.boolean().optional(),
-    forCertificate: z.boolean().optional()
+    archived: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les contacts archivés. `false` ou absent : seulement les contacts non archivés. Sans effet avec `forCertificate=true`.'
+    }).optional(),
+    forCertificate: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les contacts concernés par les attestations fiscales, c’est-à-dire avec au moins une facture ou un acompte payé, au nom d’un particulier, ni annulé ni en mode test. `false` ou absent : pas de filtre sur les factures.'
+    }).optional()
 });
 
 export const zOrganizationControllerCreateOrganizationBody = zCreateOrganizationDto;
 
 export const zOrganizationControllerRetrieveOrganizationPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOrganizationControllerUpdateOrganizationBody = zUpdateOrganizationDto;
 
 export const zOrganizationControllerUpdateOrganizationPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation à modifier (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOrganizationControllerRetrieveOrganizationContactsPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation (UUID). La réponse contient tous ses contacts, même archivés. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOrganizationControllerCreateOrganizationContactBody = zCreateOrganizationContactDto;
 
 export const zOrganizationControllerCreateOrganizationContactPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation qui reçoit le contact (UUID). Son premier contact devient le contact par défaut. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404 ; une organisation archivée renvoie une erreur 409.'
+    })
 });
 
 export const zOrganizationControllerUpdateOrganizationContactBody = zUpdateOrganizationContactDto;
 
 export const zOrganizationControllerUpdateOrganizationContactPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du contact à modifier (UUID), et non celui de l’organisation. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOrganizationControllerDeleteOrganizationPath = z.object({
-    organizationId: z.string()
+    organizationId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation à supprimer (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404. Une organisation qui a des contacts ou des documents de facturation n’est pas supprimée : la requête renvoie une erreur 400.'
+    })
 });
 
 export const zOrganizationControllerSetDefaultContactBody = zSetDefaultContactDto;
 
 export const zOrganizationControllerSetDefaultContactPath = z.object({
-    organizationId: z.string()
+    organizationId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de l’organisation (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOrganizationsControllerRetrieveOrganizationsQuery = z.object({
@@ -6575,10 +6822,14 @@ export const zOrganizationsControllerRetrieveOrganizationsQuery = z.object({
     limit: z.number().register(z.globalRegistry, {
         description: 'Nombre maximal d’éléments par page, 100 au plus.'
     }),
-    search: z.string().optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le nom et le nom commercial de l’organisation. Le texte entier doit être présent, dans l’ordre. Les majuscules et les accents sont ignorés, un tiret équivaut à une espace et une apostrophe remplace un caractère quelconque. Dans un texte fait seulement de tirets ou d’espaces, un tiret reste un tiret. Absent ou vide : pas de filtre.'
+    }).optional(),
     orderBy: zOrganizationOrderBy.optional(),
     orderDirection: zOrderDirection.optional(),
-    archived: z.boolean().optional()
+    archived: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les organisations archivées. `false` ou absent : seulement les organisations non archivées.'
+    }).optional()
 });
 
 export const zEInvoicingControllerGetIncomeFLowsV2Query = z.object({
@@ -6662,8 +6913,8 @@ export const zIncomeBookV2ControllerRetrieveStatisticsV2Query = z.object({
     to: z.string().register(z.globalRegistry, {
         description: 'Last day of the period, included (YYYY-MM-DD)'
     }),
-    search: z.string().register(z.globalRegistry, {
-        description: 'Matches the client (contact name) or the reference stored on the entry, never its invoice'
+    search: z.string().max(100).register(z.globalRegistry, {
+        description: 'Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents'
     }).optional(),
     sapActivity: z.boolean().register(z.globalRegistry, {
         description: 'true: personal service entries only; false: the other entries only'
@@ -6677,6 +6928,9 @@ export const zIncomeBookV2ControllerListEntriesV2Query = z.object({
     to: z.string().register(z.globalRegistry, {
         description: 'Last day of the period, included (YYYY-MM-DD)'
     }).optional(),
+    search: z.string().max(100).register(z.globalRegistry, {
+        description: 'Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents'
+    }).optional(),
     sapActivity: z.boolean().register(z.globalRegistry, {
         description: 'true: personal service entries only; false: the other entries only'
     }).optional(),
@@ -6686,9 +6940,6 @@ export const zIncomeBookV2ControllerListEntriesV2Query = z.object({
     limit: z.int().gte(1).lte(100).register(z.globalRegistry, {
         description: 'Page size, from 1 to 100'
     }),
-    search: z.string().max(100).register(z.globalRegistry, {
-        description: 'Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents'
-    }).optional(),
     countWithoutFilters: z.boolean().register(z.globalRegistry, {
         description: 'true: also count the entries of the company without the filters'
     }).optional()
@@ -6782,7 +7033,9 @@ export const zPurchaseRegisterControllerCreatePurchaseRegisterItemV2Body = zCrea
 export const zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Body = zCreateEstimateByCustomerIdDto;
 
 export const zEstimateControllerCreateEstimateByContactOrOrganizationIdV2Path = z.object({
-    customerId: z.string()
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) du contact ou de l’organisation destinataire du document.'
+    })
 });
 
 export const zEstimateControllerGetEstimateV2Path = z.object({
@@ -7087,7 +7340,9 @@ export const zBillingControllerMigrateSapProductsV2Path = z.object({
 });
 
 export const zBillingControllerToggleIncludeDiscountDisbursementV2Body = z.object({
-    includeDiscountDisbursement: z.boolean().optional()
+    includeDiscountDisbursement: z.boolean().register(z.globalRegistry, {
+        description: '`true` : la remise globale s’applique aussi aux débours. `false` : elle ne s’y applique pas. Envoyer toujours une valeur : si elle est absente, le total est calculé comme avec `true`, mais un devis ou un bon de commande enregistre `false`, et une facture ou un avoir garde la valeur déjà enregistrée.'
+    }).optional()
 });
 
 export const zBillingControllerToggleIncludeDiscountDisbursementV2Path = z.object({

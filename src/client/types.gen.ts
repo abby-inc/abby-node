@@ -128,8 +128,17 @@ export type AssociatedInvoicesDto = {
 };
 
 export type BankInformationDto = {
+    /**
+     * Code BIC de la banque, de 8 ou 11 caractères. Une chaîne vide est acceptée : le document n’affiche pas de BIC.
+     */
     bic: string;
+    /**
+     * IBAN du compte, avec ou sans espaces. Une chaîne vide est acceptée : le document n’affiche pas d’IBAN. Si cet IBAN est celui du compte professionnel Abby de l’entreprise, Abby essaie ensuite de faire de ce compte (IBAN, BIC et nom de la banque) le compte par défaut des nouveaux documents. Ce changement est asynchrone : il peut avoir lieu après la réponse, ou échouer sans que la réponse le signale. Le brouillon reste modifié dans tous les cas.
+     */
     iban: string;
+    /**
+     * Titulaire du compte, en texte libre. Le document l’affiche comme nom de la banque.
+     */
     holder: string;
 };
 
@@ -359,7 +368,13 @@ export type ColorsDto = {
 };
 
 export type ColumnDto = {
+    /**
+     * Colonne du tableau des lignes. Les colonnes s’affichent dans l’ordre de la liste, et chacune n’y figure qu’une fois. `description` et `unit_price_without_tax` sont obligatoires et actives, avec `tva` si l’entreprise facture la TVA, ou `total_without_tax` sinon. Le décompte d’une facture de situation ne suit pas cette liste : ses cinq colonnes gardent un ordre fixe.
+     */
     name: ThemeColumn;
+    /**
+     * `true` : la colonne est affichée. `false` : elle est masquée. `tva` et `total_with_tax` restent masquées si l’entreprise ne facture pas la TVA. Sans effet sur le décompte d’une facture de situation, qui affiche toujours ses cinq colonnes.
+     */
     active: boolean;
 };
 
@@ -632,6 +647,9 @@ export type CreateContactDto = {
 };
 
 export type CreateEstimateByCustomerIdDto = {
+    /**
+     * Type du document créé : `estimate` (devis) ou `purchase_order` (bon de commande). Absent : `estimate`.
+     */
     estimateType?: EstimateType;
 };
 
@@ -753,11 +771,29 @@ export type CreateOpportunityDto = {
 };
 
 export type CreateOrganizationContactDto = {
+    /**
+     * Prénom du contact. Les caractères `<` et `>` sont refusés.
+     */
     firstname: string;
+    /**
+     * Nom de famille du contact. Les caractères `<` et `>` sont refusés.
+     */
     lastname: string;
+    /**
+     * Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent : aucune valeur.
+     */
     phone?: string;
+    /**
+     * Fonction du contact dans l’organisation, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : aucune valeur.
+     */
     jobTitle?: string;
+    /**
+     * Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Absent : aucune adresse.
+     */
     emails?: Array<string>;
+    /**
+     * Sans effet : la valeur est acceptée mais n’est pas enregistrée. Pour ajouter des notes au contact, utiliser `PUT /contact/{id}`, qui remplace aussi ses autres champs.
+     */
     notes?: string;
 };
 
@@ -770,6 +806,9 @@ export type CreateOrganizationDto = {
      * The commercial or trading name of the organization
      */
     commercialName?: string;
+    /**
+     * Adresses e-mail de l’organisation, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Absent : aucune adresse.
+     */
     emails?: Array<string>;
     /**
      * The SIRET number (required for French organizations)
@@ -911,22 +950,73 @@ export type CreateTaskDto = {
 };
 
 export type CreateThirdPartyDto = {
+    /**
+     * Complément d’adresse du fournisseur, par exemple `Bâtiment B`. Absent : aucune valeur.
+     */
     additionalAddress?: string;
+    /**
+     * Numéro et rue du fournisseur, par exemple `12 rue des Exemples`. Absent : aucune valeur.
+     */
     address?: string;
+    /**
+     * Ville du fournisseur. Absent : aucune valeur.
+     */
     city?: string;
+    /**
+     * Nom commercial du fournisseur. Absent : aucune valeur.
+     */
     commercialName?: string;
+    /**
+     * Contacts du fournisseur. Seul le premier est pris en compte : Abby l’enregistre autant de fois que la liste contient d’éléments. Envoyer un seul contact. Si `siret` est absent ou vide, le libellé du compte comptable créé pour le fournisseur contient le prénom et le nom de famille de ce contact, et `undefined` pour chacun des deux qui est absent. Absent ou vide : aucun contact.
+     */
     contacts?: Array<LegacyCreateContactDto>;
+    /**
+     * Pays du fournisseur, en texte libre : aucun code n’est imposé. Absent : aucune valeur.
+     */
     country?: string;
+    /**
+     * Mots-clés libres. Ils sont enregistrés, mais `GET /providers` ne les utilise pas dans sa recherche. Absent : aucune valeur.
+     */
     keywords?: string;
+    /**
+     * Langue du fournisseur, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.
+     */
     language?: string;
+    /**
+     * Code NAF (activité principale) du fournisseur, par exemple `62.01Z`. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     nafCode?: string;
+    /**
+     * Raison sociale ou nom du fournisseur. Absent : le fournisseur est créé sans nom et, si `siret` n’est pas vide, le libellé de son compte comptable contient `undefined`.
+     */
     name?: string;
+    /**
+     * Notes libres sur le fournisseur, 255 caractères au plus. Absent : aucune valeur.
+     */
     notes?: string;
+    /**
+     * Numéro de téléphone du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     phone?: string;
+    /**
+     * Numéro SIREN du fournisseur (9 chiffres). Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     siren?: string;
+    /**
+     * Numéro SIRET du fournisseur (14 chiffres). Le format n’est pas contrôlé. Le libellé du compte comptable créé pour le fournisseur contient alors `name` et ce SIRET. Envoyer `name` avec `siret` : sans `name`, ce libellé contient `undefined`. Absent ou vide : le libellé utilise le prénom et le nom de famille du premier contact, avec `undefined` pour chacun des deux qui est absent. Sans contact, il utilise le numéro du compte.
+     */
     siret?: string;
+    /**
+     * Numéro de TVA intracommunautaire du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     vatNumber?: string;
+    /**
+     * Adresse du site web du fournisseur. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     website?: string;
+    /**
+     * Code postal du fournisseur, sous forme de texte. Absent : aucune valeur.
+     */
     zipCode?: string;
 };
 
@@ -993,6 +1083,9 @@ export type DecorationDto = {
      * Preset ID
      */
     presetId?: string;
+    /**
+     * Sans effet sur le document : la valeur est enregistrée, mais l’image couvre toujours toute la page.
+     */
     position: ThemeDecorationPosition;
     /**
      * Opacity percentage (0-100)
@@ -1371,7 +1464,13 @@ export type FlowSyntax = 'CII' | 'UBL' | 'Factur-X';
 export type FlowType = 'CustomerInvoice' | 'SupplierInvoice';
 
 export type FontDto = {
+    /**
+     * Police de caractères.
+     */
     name: ThemeGoogleFont;
+    /**
+     * Taille de base du texte : `small` (10 px), `standard` (12 px) ou `large` (14 px). Pour `titleFont` : 22, 32 ou 42 px.
+     */
     size: ThemeFontSize;
 };
 
@@ -1459,6 +1558,11 @@ export type IncomeBookGroupedPersonalService = 'GROUPED_PERSONAL_SERVICE';
 export type IncomeBookVatMention = 'not_subject' | 'second_hand_good' | 'art_object' | 'collection_antique' | 'travel_agency' | 'vat_not_applicable' | 'vat_not_applicable_2' | 'vat_exemption' | 'vat_exemption_eu_sale' | 'vat_exemption_eu_service' | 'vat_construction' | 'vat_psychologist' | 'vat_psychologist_2' | 'vat_reverse_charge' | 'vat_reverse_charge_2' | 'vat_reverse_charge_3' | 'vat_reverse_charge_4' | 'vat_reduced_rate' | 'vat_reduced_rate_2' | 'vat_article_261c_cgi' | 'vat_exemption_294_cgi' | 'cibs_franchise_in_base' | 'cibs_health_regulated_professions' | 'cibs_health_therapists' | 'cibs_health_medical_biology' | 'cibs_health_dental_prostheses' | 'cibs_education_private_lessons' | 'cibs_education_continuing_training' | 'cibs_education_training_related' | 'cibs_education_apprenticeship' | 'cibs_education_school' | 'cibs_education_university' | 'cibs_education_agricultural' | 'cibs_education_related_services' | 'cibs_finance_insurance' | 'cibs_finance_credit' | 'cibs_finance_credit_brokerage' | 'cibs_finance_guarantees' | 'cibs_finance_payments' | 'cibs_finance_currencies' | 'cibs_finance_securities' | 'cibs_finance_fund_management' | 'cibs_finance_gold' | 'cibs_finance_stamps' | 'cibs_international_service_outside_france' | 'cibs_international_intangible_service_outside_eu' | 'cibs_international_eu_goods_delivery' | 'cibs_international_export' | 'cibs_international_drom_delivery' | 'cibs_margin_second_hand_good' | 'cibs_margin_art_object' | 'cibs_margin_collection_antique' | 'cibs_margin_travel_agency' | 'cibs_reverse_charge_eu_service' | 'cibs_reverse_charge_eu_service_directive' | 'cibs_reverse_charge_construction' | 'cibs_reduced_rate_housing_works' | 'cibs_reduced_rate_home_help';
 
 /**
+ * Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.
+ */
+export type IncomeExternalSource = 'sumup';
+
+/**
  * Taux des pénalités de retard : trois fois le taux légal, taux directeur de la BCE plus dix points, ou `other` pour un texte libre.
  */
 export type LatePenalty = 'three_time_legal_rate' | 'bce_director_rate_plus_ten_points' | 'other';
@@ -1477,15 +1581,45 @@ export type LatePenaltyDto = {
 export type LegacyCivility = 1 | 2;
 
 export type LegacyCreateContactDto = {
+    /**
+     * Adresse e-mail du contact. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     email?: string;
+    /**
+     * Prénom du contact. Absent : aucune valeur. À la création d’un fournisseur sans `siret` (`POST /provider` et `POST /providers`), le libellé de son compte comptable contient alors `undefined` à la place du prénom du premier contact.
+     */
     firstname?: string;
+    /**
+     * Mots-clés libres. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.
+     */
     keywords?: string;
+    /**
+     * Langue du contact, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : aucune valeur.
+     */
     language?: string;
+    /**
+     * Nom de famille du contact. Absent : aucune valeur. À la création d’un fournisseur sans `siret` (`POST /provider` et `POST /providers`), le libellé de son compte comptable contient alors `undefined` à la place du nom de famille du premier contact.
+     */
     lastname?: string;
+    /**
+     * Notes libres sur le contact, 255 caractères au plus. Absent : aucune valeur.
+     */
     notes?: string;
+    /**
+     * Numéro de téléphone du contact. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     phone?: string;
+    /**
+     * Sans effet : le contact est toujours rattaché au fournisseur créé ou modifié par la requête.
+     */
     thirdPartyId?: string;
+    /**
+     * Fonction du contact chez le fournisseur, en texte libre. Absent : aucune valeur.
+     */
     role?: string;
+    /**
+     * Adresse du site web du contact. Le format n’est pas contrôlé. Absent : aucune valeur.
+     */
     website?: string;
 };
 
@@ -1576,6 +1710,9 @@ export type LinkDto = {
      * Iconify icon identifier
      */
     icon: string;
+    /**
+     * L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension tout en lettres, suivi ou non d’un chemin (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.
+     */
     url: string;
 };
 
@@ -1584,6 +1721,9 @@ export type LinksDto = {
      * Social/contact links (max 10)
      */
     items: Array<LinkDto>;
+    /**
+     * Alignement des icônes de liens : à gauche, au centre ou à droite. `advanced` et la plupart des modèles de créateur, comme `cubi_1`, imposent leur propre alignement.
+     */
     alignment: ThemeHorizontalAlignment;
     /**
      * Icon size (8-64px)
@@ -1776,6 +1916,9 @@ export type PaymentDto = {
      * The transaction id associated to the payment
      */
     transactionId?: string;
+    /**
+     * Frais retenus sur le paiement. Ils s’ajoutent à `amount`, le montant reçu, pour calculer le montant réglé par le client. Absents : aucun frais.
+     */
     regulations?: RegulationsDto;
 };
 
@@ -2145,6 +2288,10 @@ export type ReadAccountingIncomeBookEntryDto = {
     transactionId: string | null;
     file: ReadAccountingIncomeBookEntryFileDto | null;
     isTaxIncluded: boolean;
+    /**
+     * Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.
+     */
+    externalSource?: IncomeExternalSource | null;
 };
 
 export type ReadAccountingIncomeBookEntryFileDto = {
@@ -2192,6 +2339,10 @@ export type ReadAccountingIncomeBookListItemDto = {
     transactionId: string | null;
     file: ReadAccountingIncomeBookEntryFileDto | null;
     isTaxIncluded: boolean;
+    /**
+     * Prestataire de paiement connecté dont vient la recette, `null` pour toute autre recette. Une recette importée ne peut être ni modifiée ni supprimée à la main. Seul son justificatif reste modifiable.
+     */
+    externalSource?: IncomeExternalSource | null;
     /**
      * Unix timestamp, in seconds; null when the stored entry has no payment date
      */
@@ -5437,6 +5588,9 @@ export type ReceivedFlowStatusCountersDto = {
 export type ReceivedFlowStatusFilter = 'RECEIVED' | 'TO_PAY' | 'LATE' | 'PAID' | 'REFUSED' | 'DISPUTED';
 
 export type ReconciliateInvoiceDto = {
+    /**
+     * Liste complète des paiements du document : elle remplace les paiements déjà enregistrés. Leur total, frais compris, ne peut pas dépasser le montant TTC à payer.
+     */
     payments: Array<PaymentDto>;
 };
 
@@ -5454,7 +5608,13 @@ export type RegistrationFailureKind = 'TECHNICAL';
 export type RegistrationStatus = 'QUEUED' | 'PROCESSING' | 'SUBMITTED' | 'FAILED' | 'AWAITING_SIE';
 
 export type RegulationsDto = {
+    /**
+     * Commission retenue par la banque ou le service de paiement, en centimes. Absente : aucune commission.
+     */
     commission?: number;
+    /**
+     * Perte de change : un montant en centimes, et non un taux. Absente : aucune perte.
+     */
     lossOfValueChangeRate?: number;
 };
 
@@ -5524,6 +5684,9 @@ export type SetBillingThemeAssignmentsDto = {
 };
 
 export type SetDefaultContactDto = {
+    /**
+     * Identifiant du contact de l’organisation à définir par défaut, au format UUID : l’`id` renvoyé par `GET /contacts`. Il remplace le contact par défaut actuel. Dans `GET /v2/billing/customers`, `isDefault` passe toutefois à `false` pour tous les clients de l’organisation, même celui de ce contact. Ne pas envoyer l’`id` d’un client de `GET /v2/billing/customers` : si ce client est un contact de l’organisation, son `isDefault` passe à `true`, mais l’organisation n’a plus de contact par défaut. Tout autre identifiant ne renvoie pas d’erreur : l’organisation n’a alors plus ni contact par défaut ni client avec `isDefault` à `true`.
+     */
     defaultContactId: string;
 };
 
@@ -5577,6 +5740,9 @@ export type TaxSystem = 'micro_bic' | 'micro_bnc' | 'micro_bic_or_bnc' | 'micro_
 
 export type ThemeArticleImageSize = 'small' | 'medium';
 
+/**
+ * Usage de l’image, le seul pour lequel elle peut être choisie : `logo` (10 images au plus), `decoration` (5), `footer_logo` (10) ou `cover`, la couverture de l’espace client (5).
+ */
 export type ThemeAssetCategory = 'logo' | 'decoration' | 'footer_logo' | 'cover';
 
 /**
@@ -5595,14 +5761,29 @@ export type ThemeAssignmentDto = {
     themeId: string;
 };
 
+/**
+ * Colonne du tableau des lignes. Les colonnes s’affichent dans l’ordre de la liste, et chacune n’y figure qu’une fois. `description` et `unit_price_without_tax` sont obligatoires et actives, avec `tva` si l’entreprise facture la TVA, ou `total_without_tax` sinon. Le décompte d’une facture de situation ne suit pas cette liste : ses cinq colonnes gardent un ordre fixe.
+ */
 export type ThemeColumn = 'number' | 'description' | 'unity' | 'quantity' | 'unit_price_without_tax' | 'tva' | 'total_without_tax' | 'total_with_tax';
 
+/**
+ * Sans effet sur le document : la valeur est enregistrée, mais l’image couvre toujours toute la page.
+ */
 export type ThemeDecorationPosition = 'top-left' | 'top-right' | 'middle-center' | 'bottom-left' | 'bottom-right';
 
+/**
+ * Taille de base du texte : `small` (10 px), `standard` (12 px) ou `large` (14 px). Pour `titleFont` : 22, 32 ou 42 px.
+ */
 export type ThemeFontSize = 'small' | 'standard' | 'large';
 
+/**
+ * Police de caractères.
+ */
 export type ThemeGoogleFont = 'Roboto' | 'Inter' | 'Open Sans' | 'Lato' | 'Montserrat' | 'Source Sans 3' | 'Playfair Display' | 'Merriweather' | 'Lora' | 'PT Serif';
 
+/**
+ * Alignement des icônes de liens : à gauche, au centre ou à droite. `advanced` et la plupart des modèles de créateur, comme `cubi_1`, imposent leur propre alignement.
+ */
 export type ThemeHorizontalAlignment = 'left' | 'center' | 'right';
 
 /**
@@ -5632,8 +5813,17 @@ export type TotalDto = {
 };
 
 export type TypographyDto = {
+    /**
+     * Police du texte courant.
+     */
     mainFont: FontDto;
+    /**
+     * Police des titres.
+     */
     titleFont: FontDto;
+    /**
+     * Police du tableau des lignes.
+     */
     tableFont: FontDto;
 };
 
@@ -5681,8 +5871,17 @@ export type UpdateAdvanceGeneralInformationsDto = {
      * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
+    /**
+     * Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.
+     */
     latePenalty?: BillingLatePenaltyDto | null;
+    /**
+     * Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.
+     */
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
+    /**
+     * Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.
+     */
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
     /**
      * Indicates if online payment is activated for this invoice
@@ -5742,8 +5941,17 @@ export type UpdateAssetGeneralInformationsDto = {
      * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
+    /**
+     * Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.
+     */
     latePenalty?: BillingLatePenaltyDto | null;
+    /**
+     * Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.
+     */
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
+    /**
+     * Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.
+     */
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
 };
 
@@ -5767,6 +5975,9 @@ export type UpdateAssetTimelineDto = {
 };
 
 export type UpdateBillingBankInformationDto = {
+    /**
+     * Coordonnées bancaires du brouillon, qui remplacent les coordonnées actuelles. `null` : elles sont retirées. Le document les affiche si le virement fait partie de ses moyens de paiement.
+     */
     bankInformation: BankInformationDto | null;
 };
 
@@ -5782,6 +5993,9 @@ export type UpdateBillingCurrencyDto = {
 };
 
 export type UpdateBillingDeliveryAddressDto = {
+    /**
+     * Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.
+     */
     deliveryAddress: UpdateDeliveryAddressDto | null;
     /**
      * Display delivery address
@@ -5885,6 +6099,9 @@ export type UpdateBillingSectionDto = {
 };
 
 export type UpdateBillingThemeDecorationDto = {
+    /**
+     * Image de fond du document, qui remplace l’image actuelle. `null` ou absente : elle est retirée. Un modèle de créateur, comme `cubi_1`, ne l’affiche pas.
+     */
     decoration: DecorationDto | null;
 };
 
@@ -5896,15 +6113,45 @@ export type UpdateBillingThemeDocumentTypesDto = {
 };
 
 export type UpdateBillingThemeDto = {
+    /**
+     * Modèle de mise en page du document. Absent : la valeur actuelle est gardée.
+     */
     structure?: StructureDto;
+    /**
+     * Logo du document. Absent : le logo actuel est gardé ; `null` : il est retiré.
+     */
     logo?: LogoDto | null;
+    /**
+     * Couleurs du document, qui remplacent les trois couleurs actuelles. Absentes : elles sont gardées. Un modèle de créateur, comme `cubi_1`, affiche ses propres couleurs.
+     */
     colors?: ColorsDto;
+    /**
+     * Polices du document, qui remplacent les trois polices actuelles. Absentes : elles sont gardées. Un modèle de créateur affiche ses propres polices.
+     */
     typography?: TypographyDto;
+    /**
+     * Colonnes et style du tableau des lignes, qui remplacent tous les réglages actuels. Absent : ils sont gardés. Un modèle de créateur ne reprend que les colonnes.
+     */
     table?: TableDto;
+    /**
+     * Image de fond du document. Absente : l’image actuelle est gardée ; `null` : elle est retirée. Un modèle de créateur ne l’affiche pas.
+     */
     decoration?: DecorationDto | null;
+    /**
+     * Logos du pied de page, qui remplacent les logos actuels. Absents : ils sont gardés ; `null` : ils sont retirés.
+     */
     footer?: FooterDto | null;
+    /**
+     * Marges du document en pixels, qui remplacent les quatre marges actuelles. Absentes : elles sont gardées. Un modèle de créateur applique ses propres marges.
+     */
     margins?: MarginsDto;
+    /**
+     * Icônes de liens du document, qui remplacent les liens actuels. Absentes : elles sont gardées ; `null` : elles sont retirées.
+     */
     links?: LinksDto | null;
+    /**
+     * Taille des images d’articles dans le tableau : `small` (40 px) ou `medium` (64 px). Absente : la valeur actuelle est gardée.
+     */
     articleImageSize?: ThemeArticleImageSize;
     /**
      * Additive: assigns these document types to this theme (cannot remove)
@@ -5913,14 +6160,23 @@ export type UpdateBillingThemeDto = {
 };
 
 export type UpdateBillingThemeFooterDto = {
+    /**
+     * Logos du pied de page, qui remplacent les logos actuels. `null` ou absents : ils sont retirés.
+     */
     footer: FooterDto | null;
 };
 
 export type UpdateBillingThemeLinksDto = {
+    /**
+     * Icônes de liens du document, qui remplacent les liens actuels. `null` ou absentes : elles sont retirées.
+     */
     links: LinksDto | null;
 };
 
 export type UpdateBillingThemeLogoDto = {
+    /**
+     * Logo du document, qui remplace le logo actuel. `null` ou absent : il est retiré.
+     */
     logo: LogoDto | null;
 };
 
@@ -5932,15 +6188,45 @@ export type UpdateBillingThemeNameDto = {
 };
 
 export type UpdateContactDto = {
+    /**
+     * Prénom du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.
+     */
     firstname: string;
+    /**
+     * Nom de famille du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.
+     */
     lastname: string;
+    /**
+     * Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent ou vide : le numéro est effacé de la fiche du contact, mais son client de facturation garde l’ancien numéro.
+     */
     phone?: string;
+    /**
+     * Fonction du contact, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.
+     */
     jobTitle?: string;
+    /**
+     * Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.
+     */
     emails?: Array<string>;
+    /**
+     * Adresse de facturation du contact. Elle remplace toute l’adresse enregistrée. Absent, pour un contact sans organisation : sa fiche garde ses adresses de facturation et de livraison, mais les deux adresses de son client de facturation sont effacées. Un contact rattaché à une organisation est facturé à l’adresse de l’organisation ; si ce champ est absent, ses propres adresses sont effacées.
+     */
     billingAddress?: ClientAddressDto;
+    /**
+     * Adresse de livraison du contact. Elle remplace toute l’adresse enregistrée. Elle est ignorée si `billingAddress` est absent. Absent avec `billingAddress` : la fiche du contact garde son adresse de livraison, mais celle de son client de facturation est effacée. Un contact rattaché à une organisation utilise l’adresse de livraison de l’organisation.
+     */
     deliveryAddress?: ClientAddressDto;
+    /**
+     * Coordonnées bancaires du contact. Refusé avec une erreur 400 si le contact est rattaché à une organisation. Absent : la fiche du contact garde ses coordonnées, mais celles de son client de facturation sont effacées, sauf s’il est rattaché à une organisation.
+     */
     bankInformations?: BankInformationsDto;
+    /**
+     * Langue, devise et modes de paiement du contact. Une préférence absente de l’objet est effacée. Objet absent : la fiche du contact garde ses préférences, mais celles de son client de facturation sont effacées. Un contact rattaché à une organisation est facturé avec les préférences de l’organisation.
+     */
     preferences?: ClientPreferencesDto;
+    /**
+     * Notes sur le contact, en HTML. Les balises et attributs non autorisés sont retirés. Une chaîne vide efface les notes. Absent ou `null` : les notes sont conservées.
+     */
     notes?: string | null;
 };
 
@@ -6003,8 +6289,17 @@ export type UpdateEstimateGeneralInformationsDto = {
      * Mention de TVA du document. Absente : la mention actuelle est gardée ; `null` : aucune mention.
      */
     vatMention?: AnyVatMention | null;
+    /**
+     * Pénalités de retard. Absentes : la valeur actuelle est gardée ; `null` : elles sont retirées.
+     */
     latePenalty?: BillingLatePenaltyDto | null;
+    /**
+     * Indemnité forfaitaire de recouvrement. Absente : la valeur actuelle est gardée ; `null` : elle est retirée.
+     */
     lumpSumCompensation?: BillingLumpSumCompensationDto | null;
+    /**
+     * Escompte pour paiement anticipé. Absent : la valeur actuelle est gardée ; `null` : il est retiré.
+     */
     discountAdvancePayment?: BillingDiscountAdvancePaymentDto | null;
 };
 
@@ -6047,10 +6342,16 @@ export type UpdateGlobalDiscountDto = {
 };
 
 export type UpdateInvoiceBankInformationDto = {
+    /**
+     * Coordonnées bancaires du brouillon, qui remplacent les coordonnées actuelles. `null` : elles sont retirées. Le document les affiche si le virement fait partie de ses moyens de paiement.
+     */
     bankInformation: BankInformationDto | null;
 };
 
 export type UpdateInvoiceDeliveryAddressDto = {
+    /**
+     * Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.
+     */
     deliveryAddress: UpdateDeliveryAddressDto | null;
     /**
      * Display delivery address
@@ -6277,25 +6578,76 @@ export type UpdateOpportunityDto = {
 };
 
 export type UpdateOrganizationContactDto = {
+    /**
+     * Prénom du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.
+     */
     firstname: string;
+    /**
+     * Nom de famille du contact. Une valeur vide est refusée. Les caractères `<` et `>` sont refusés.
+     */
     lastname: string;
+    /**
+     * Numéro de téléphone du contact. Le format n’est pas contrôlé, mais les caractères `<` et `>` sont refusés. Absent ou vide : le numéro est effacé de la fiche du contact, mais son client de facturation garde l’ancien numéro.
+     */
     phone?: string;
+    /**
+     * Fonction du contact dans l’organisation, 100 caractères au plus. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.
+     */
     jobTitle?: string;
+    /**
+     * Adresses e-mail du contact, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.
+     */
     emails?: Array<string>;
+    /**
+     * Sans effet : les notes enregistrées ne changent pas, même si la réponse renvoie cette valeur. Pour modifier les notes du contact, utiliser `PUT /contact/{id}`.
+     */
     notes?: string;
+    /**
+     * `true` : le contact devient le contact par défaut de son organisation, à la place de l’actuel. Dans `GET /v2/billing/customers`, `isDefault` ne change toutefois pas pour l’ancien contact par défaut : il peut rester à `true`. Si le contact n’appartient à aucune organisation, `true` active seulement `defaultContact` sur sa fiche et `isDefault` sur son client de facturation : le contact n’est rattaché à aucune organisation et ne remplace aucun autre contact. `false` ou absent : sans effet ; le contact par défaut reste le même.
+     */
     defaultContact?: boolean;
 };
 
 export type UpdateOrganizationDto = {
+    /**
+     * Raison sociale ou nom de l’organisation. Les caractères `<` et `>` sont refusés.
+     */
     name: string;
+    /**
+     * Nom commercial de l’organisation. Les caractères `<` et `>` sont refusés. Absent : la valeur enregistrée est effacée.
+     */
     commercialName?: string;
+    /**
+     * Adresses e-mail de l’organisation, chacune de 254 caractères au plus, dont 64 au plus avant `@`. La liste entière a 255 caractères au plus, en comptant une virgule entre deux adresses. Elle remplace les adresses enregistrées. Absent ou vide : les adresses sont effacées.
+     */
     emails?: Array<string>;
+    /**
+     * Numéro SIRET de l’organisation. Si le pays de `billingAddress` est la France ou un territoire français d’outre-mer, la valeur doit avoir 14 caractères. Sinon, elle en a 14 au plus. Absent : la valeur enregistrée est effacée.
+     */
     siret?: string;
+    /**
+     * Numéro de TVA intracommunautaire de l’organisation, 15 caractères au plus. Le format n’est pas contrôlé. Absent : la valeur enregistrée est effacée.
+     */
     vatNumber?: string;
+    /**
+     * Adresse de facturation de l’organisation. Elle remplace toute l’adresse enregistrée. Absent : l’adresse est conservée.
+     */
     billingAddress?: ClientAddressDto;
+    /**
+     * Adresse de livraison de l’organisation. Elle remplace toute l’adresse enregistrée. Elle est ignorée si `billingAddress` est absent. Absent : l’adresse est conservée.
+     */
     deliveryAddress?: ClientAddressDto;
+    /**
+     * Coordonnées bancaires de l’organisation. Elles remplacent celles enregistrées. Absent : elles sont conservées.
+     */
     bankInformations?: BankInformationsDto;
+    /**
+     * Sans effet : la valeur est acceptée mais les notes enregistrées ne changent pas.
+     */
     notes?: string;
+    /**
+     * Langue, devise et modes de paiement de l’organisation. Une préférence absente de l’objet est effacée. Objet absent : la fiche de l’organisation garde ses préférences, mais celles de ses clients de facturation sont effacées.
+     */
     preferences?: ClientPreferencesDto;
 };
 
@@ -6383,22 +6735,73 @@ export type UpdateTaskDto = {
 };
 
 export type UpdateThirdPartyDto = {
+    /**
+     * Complément d’adresse du fournisseur, par exemple `Bâtiment B`. Absent : la valeur enregistrée est conservée.
+     */
     additionalAddress?: string;
+    /**
+     * Numéro et rue du fournisseur, par exemple `12 rue des Exemples`. Absent : la valeur enregistrée est conservée.
+     */
     address?: string;
+    /**
+     * Ville du fournisseur. Absent : la valeur enregistrée est conservée.
+     */
     city?: string;
+    /**
+     * Nom commercial du fournisseur. Absent : la valeur enregistrée est conservée.
+     */
     commercialName?: string;
+    /**
+     * Contacts du fournisseur, qui remplacent tous les contacts enregistrés. Seul le premier est pris en compte : Abby l’enregistre autant de fois que la liste contient d’éléments. Envoyer un seul contact. Une liste vide supprime les contacts. Absent : les contacts sont conservés.
+     */
     contacts?: Array<LegacyCreateContactDto>;
+    /**
+     * Pays du fournisseur, en texte libre : aucun code n’est imposé. Absent : la valeur enregistrée est conservée.
+     */
     country?: string;
+    /**
+     * Mots-clés libres. Ils sont enregistrés, mais `GET /providers` ne les utilise pas dans sa recherche. Absent : la valeur enregistrée est conservée.
+     */
     keywords?: string;
+    /**
+     * Langue du fournisseur, en texte libre. Abby enregistre la valeur sans l’utiliser. Absent : la valeur enregistrée est conservée.
+     */
     language?: string;
+    /**
+     * Code NAF (activité principale) du fournisseur, par exemple `62.01Z`. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.
+     */
     nafCode?: string;
+    /**
+     * Raison sociale ou nom du fournisseur. Absent : la valeur enregistrée est conservée.
+     */
     name?: string;
+    /**
+     * Notes libres sur le fournisseur, 255 caractères au plus. Absent : la valeur enregistrée est conservée.
+     */
     notes?: string;
+    /**
+     * Numéro de téléphone du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.
+     */
     phone?: string;
+    /**
+     * Numéro SIREN du fournisseur (9 chiffres). Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.
+     */
     siren?: string;
+    /**
+     * Numéro SIRET du fournisseur (14 chiffres). Le format n’est pas contrôlé. Le nom du compte comptable du fournisseur ne change pas. Absent : la valeur enregistrée est conservée.
+     */
     siret?: string;
+    /**
+     * Numéro de TVA intracommunautaire du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.
+     */
     vatNumber?: string;
+    /**
+     * Adresse du site web du fournisseur. Le format n’est pas contrôlé. Absent : la valeur enregistrée est conservée.
+     */
     website?: string;
+    /**
+     * Code postal du fournisseur, sous forme de texte. Absent : la valeur enregistrée est conservée.
+     */
     zipCode?: string;
 };
 
@@ -6435,6 +6838,9 @@ export type UploadThemeAssetDto = {
      * File extension
      */
     extension: ThemeAssetAllowedExtensions;
+    /**
+     * Usage de l’image, le seul pour lequel elle peut être choisie : `logo` (10 images au plus), `decoration` (5), `footer_logo` (10) ou `cover`, la couverture de l’espace client (5).
+     */
     category: ThemeAssetCategory;
 };
 
@@ -6666,16 +7072,16 @@ export type IncomeBookControllerDeletePurchaseIncomeBookItemErrors = {
      */
     401: unknown;
     /**
+     * La recette est importée d’un prestataire de paiement connecté : elle ne peut pas être supprimée.
+     */
+    409: unknown;
+    /**
      * The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
      */
     429: RateLimitErrorDto;
 };
 
 export type IncomeBookControllerDeletePurchaseIncomeBookItemError = IncomeBookControllerDeletePurchaseIncomeBookItemErrors[keyof IncomeBookControllerDeletePurchaseIncomeBookItemErrors];
-
-export type IncomeBookControllerDeletePurchaseIncomeBookItemResponses = {
-    200: unknown;
-};
 
 export type OpportunityControllerCreateOpportunityData = {
     body: LegacyCreateOpportunityDto;
@@ -6922,12 +7328,33 @@ export type ProvidersControllerGetProvidersData = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Numéro de la page, à partir de 1. Après la dernière page, la liste est vide.
+         */
         page: number;
+        /**
+         * Nombre de tiers de l’entreprise par page, de type `provider` ou `customer`. Aucun maximum n’est appliqué.
+         */
         limit: number;
+        /**
+         * Texte recherché dans le nom, le nom commercial, le SIRET, le SIREN, l’adresse et le code postal. Le texte entier doit être présent dans un de ces champs. Les majuscules et les accents sont ignorés. `%` remplace une suite de caractères et `_` un seul caractère. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * Sans effet : la valeur est contrôlée mais ne filtre pas la liste.
+         */
         type?: ThirdPartyType;
+        /**
+         * Sans effet sur l’ordre de la liste. Ne pas l’envoyer. Une valeur non vide renvoie une erreur 500 si elle n’est pas une liste (`sortBy=name`), ou si `sortDesc` est absent ou vide. Format accepté : `sortBy[]=name&sortDesc[]=false`.
+         */
         sortBy?: Array<string>;
+        /**
+         * Sans effet : la liste n’est pas triée. Si `sortBy` n’est pas vide, ce paramètre est nécessaire pour éviter une erreur 500, par exemple `sortDesc[]=false`.
+         */
         sortDesc?: Array<string>;
+        /**
+         * `true` : la réponse contient aussi `countWithoutFilters`, le nombre total de tiers de l’entreprise, de type `provider` ou `customer`, sans le filtre `search`. `false` ou absent : ce nombre n’est pas calculé.
+         */
         countWithoutFilters?: boolean;
     };
     url: '/providers';
@@ -7242,6 +7669,9 @@ export type WebhookControllerDeleteWebhookCompanyResponses = {
 export type EstimateControllerCreateEstimateByContactOrOrganizationIdV2Data = {
     body: CreateEstimateByCustomerIdDto;
     path: {
+        /**
+         * Identifiant (UUID) du contact ou de l’organisation destinataire du document.
+         */
         customerId: string;
     };
     query?: never;
@@ -8740,6 +9170,9 @@ export type BillingsControllerGetBillingStatisticsV2Response = BillingsControlle
 export type BillingControllerDownloadPdfV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant (24 caractères hexadécimaux) du document à télécharger en PDF, brouillon compris.
+         */
         billingId: string;
     };
     query?: {
@@ -9368,6 +9801,9 @@ export type BillingControllerMigrateSapProductsV2Response = BillingControllerMig
 
 export type BillingControllerToggleIncludeDiscountDisbursementV2Data = {
     body: {
+        /**
+         * `true` : la remise globale s’applique aussi aux débours. `false` : elle ne s’y applique pas. Envoyer toujours une valeur : si elle est absente, le total est calculé comme avec `true`, mais un devis ou un bon de commande enregistre `false`, et une facture ou un avoir garde la valeur déjà enregistrée.
+         */
         includeDiscountDisbursement?: boolean;
     };
     path: {
@@ -9813,8 +10249,17 @@ export type CustomersControllerPaginateV2Data = {
          * Nombre maximal d’éléments par page, 100 au plus.
          */
         limit: number;
+        /**
+         * Texte recherché dans le nom affiché, le nom et le nom commercial du client. Chaque mot d’au moins 3 caractères doit être le début d’un mot de ces noms ; si l’un d’eux a 3 ou 4 caractères, chacun peut aussi être au milieu d’un mot. Les mots plus courts et certains mots courants, comme `the`, sont ignorés. S’il ne reste aucun mot, le texte est recherché en entier, au début d’un des noms. Un texte d’au moins 2 caractères avec `@`, sans espace ni virgule, est recherché en entier, aussi dans les adresses e-mail. Les autres textes ne sont pas recherchés dans les adresses e-mail. Un tiret ou une apostrophe sépare deux mots ; dans un texte recherché en entier, un tiret reste un tiret et une apostrophe remplace un caractère quelconque. Les majuscules et les accents sont ignorés. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * Identifiant de l’organisation (UUID). Seuls les contacts de cette organisation sont gardés, sans l’organisation elle-même. Absent : pas de filtre.
+         */
         organizationId?: string;
+        /**
+         * `true` : les contacts rattachés à une organisation sont exclus ; les organisations et les contacts sans organisation restent. Avec `organizationId`, la liste est alors vide. `false` ou absent : pas de filtre. Les clients archivés ne sont jamais renvoyés.
+         */
         excludeContactOrganization?: boolean;
     };
     url: '/v2/billing/customers';
@@ -9842,6 +10287,9 @@ export type CustomersControllerPaginateV2Response = CustomersControllerPaginateV
 export type CustomerControllerRetrieveCustomerByContactV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant du contact (UUID), et non celui du client de facturation. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 400.
+         */
         id: string;
     };
     query?: never;
@@ -9870,6 +10318,9 @@ export type CustomerControllerRetrieveCustomerByContactV2Response = CustomerCont
 export type CustomerControllerRetrieveCustomerByOrganizationV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant de l’organisation (UUID), et non celui du client de facturation. La réponse décrit l’organisation elle-même, pas ses contacts. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 400.
+         */
         id: string;
     };
     query?: never;
@@ -11414,6 +11865,9 @@ export type ContactControllerCreateContactResponse = ContactControllerCreateCont
 export type ContactControllerDeleteContactData = {
     body?: never;
     path: {
+        /**
+         * Identifiant du contact à supprimer (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404. Un contact qui a des documents de facturation n’est pas supprimé : la requête renvoie une erreur 400.
+         */
         id: string;
     };
     query?: never;
@@ -11447,6 +11901,9 @@ export type ContactControllerDeleteContactResponses = {
 export type ContactControllerGetContactData = {
     body?: never;
     path: {
+        /**
+         * Identifiant du contact (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -11482,6 +11939,9 @@ export type ContactControllerGetContactResponse = ContactControllerGetContactRes
 export type ContactControllerUpdateContactData = {
     body: UpdateContactDto;
     path: {
+        /**
+         * Identifiant du contact à modifier (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -11521,6 +11981,9 @@ export type ContactControllerUpdateContactResponse = ContactControllerUpdateCont
 export type ContactControllerGetContactByLegacyIdData = {
     body?: never;
     path: {
+        /**
+         * Ancien identifiant du contact (24 caractères hexadécimaux), différent de son `id`. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         legacyId: string;
     };
     query?: never;
@@ -11565,10 +12028,25 @@ export type ContactsControllerRetrieveContactsData = {
          * Nombre maximal d’éléments par page, 100 au plus.
          */
         limit?: number;
+        /**
+         * Texte recherché dans le prénom, le nom de famille, le nom complet, et le nom et le nom commercial de l’organisation du contact. Le texte entier doit être présent, dans l’ordre. Les majuscules et les accents sont ignorés, un tiret équivaut à une espace et une apostrophe remplace un caractère quelconque. Dans un texte fait seulement de tirets ou d’espaces, un tiret reste un tiret. Absent ou vide : pas de filtre. Avec `forCertificate=true`, la recherche porte sur les données du client dans ses factures : nom, prénom, e-mail, téléphone, adresse et notes notamment ; les accents, les tirets et les apostrophes comptent.
+         */
         search?: string;
+        /**
+         * Critère de tri : `name` pour le nom de famille puis le prénom, `firstname` pour le prénom puis le nom de famille, `createdAt` pour la date de création. Absent : `createdAt`. Avec `forCertificate=true`, le tri utilise le nom, le prénom et la date de création du client enregistrés dans une de ses factures, et non ceux de la fiche du contact. Les factures récentes ne contiennent pas cette date de création : un client sans date est placé après les autres en `DESC`, avant en `ASC`. L’identifiant historique du client départage, dans le même sens, les clients dont les valeurs de tri manquent ou sont identiques.
+         */
         orderBy?: ContactOrderBy;
+        /**
+         * Sens du tri : `ASC` croissant, `DESC` décroissant. Il s’applique aussi sans `orderBy`. Absent : `DESC`.
+         */
         orderDirection?: OrderDirection;
+        /**
+         * `true` : seulement les contacts archivés. `false` ou absent : seulement les contacts non archivés. Sans effet avec `forCertificate=true`.
+         */
         archived?: boolean;
+        /**
+         * `true` : seulement les contacts concernés par les attestations fiscales, c’est-à-dire avec au moins une facture ou un acompte payé, au nom d’un particulier, ni annulé ni en mode test. `false` ou absent : pas de filtre sur les factures.
+         */
         forCertificate?: boolean;
     };
     url: '/contacts';
@@ -11623,6 +12101,9 @@ export type OrganizationControllerCreateOrganizationResponse = OrganizationContr
 export type OrganizationControllerRetrieveOrganizationData = {
     body?: never;
     path: {
+        /**
+         * Identifiant de l’organisation (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -11651,6 +12132,9 @@ export type OrganizationControllerRetrieveOrganizationResponse = OrganizationCon
 export type OrganizationControllerUpdateOrganizationData = {
     body: UpdateOrganizationDto;
     path: {
+        /**
+         * Identifiant de l’organisation à modifier (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -11679,6 +12163,9 @@ export type OrganizationControllerUpdateOrganizationResponse = OrganizationContr
 export type OrganizationControllerRetrieveOrganizationContactsData = {
     body?: never;
     path: {
+        /**
+         * Identifiant de l’organisation (UUID). La réponse contient tous ses contacts, même archivés. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -11707,6 +12194,9 @@ export type OrganizationControllerRetrieveOrganizationContactsResponse = Organiz
 export type OrganizationControllerCreateOrganizationContactData = {
     body: CreateOrganizationContactDto;
     path: {
+        /**
+         * Identifiant de l’organisation qui reçoit le contact (UUID). Son premier contact devient le contact par défaut. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404 ; une organisation archivée renvoie une erreur 409.
+         */
         id: string;
     };
     query?: never;
@@ -11735,6 +12225,9 @@ export type OrganizationControllerCreateOrganizationContactResponse = Organizati
 export type OrganizationControllerUpdateOrganizationContactData = {
     body: UpdateOrganizationContactDto;
     path: {
+        /**
+         * Identifiant du contact à modifier (UUID), et non celui de l’organisation. Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -11763,6 +12256,9 @@ export type OrganizationControllerUpdateOrganizationContactResponse = Organizati
 export type OrganizationControllerDeleteOrganizationData = {
     body?: never;
     path: {
+        /**
+         * Identifiant de l’organisation à supprimer (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404. Une organisation qui a des contacts ou des documents de facturation n’est pas supprimée : la requête renvoie une erreur 400.
+         */
         organizationId: string;
     };
     query?: never;
@@ -11789,6 +12285,9 @@ export type OrganizationControllerDeleteOrganizationResponses = {
 export type OrganizationControllerSetDefaultContactData = {
     body: SetDefaultContactDto;
     path: {
+        /**
+         * Identifiant de l’organisation (UUID). Un identifiant inconnu ou d’une autre entreprise renvoie une erreur 404.
+         */
         organizationId: string;
     };
     query?: never;
@@ -11824,9 +12323,21 @@ export type OrganizationsControllerRetrieveOrganizationsData = {
          * Nombre maximal d’éléments par page, 100 au plus.
          */
         limit: number;
+        /**
+         * Texte recherché dans le nom et le nom commercial de l’organisation. Le texte entier doit être présent, dans l’ordre. Les majuscules et les accents sont ignorés, un tiret équivaut à une espace et une apostrophe remplace un caractère quelconque. Dans un texte fait seulement de tirets ou d’espaces, un tiret reste un tiret. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * Critère de tri : `name` pour le nom, `createdAt` pour la date de création. Absent : `createdAt`.
+         */
         orderBy?: OrganizationOrderBy;
+        /**
+         * Sens du tri : `ASC` croissant, `DESC` décroissant. Il s’applique aussi sans `orderBy`. Absent : `DESC`.
+         */
         orderDirection?: OrderDirection;
+        /**
+         * `true` : seulement les organisations archivées. `false` ou absent : seulement les organisations non archivées.
+         */
         archived?: boolean;
     };
     url: '/organizations';
@@ -12432,7 +12943,7 @@ export type IncomeBookV2ControllerRetrieveStatisticsV2Data = {
          */
         to: string;
         /**
-         * Matches the client (contact name) or the reference stored on the entry, never its invoice
+         * Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents
          */
         search?: string;
         /**
@@ -12445,7 +12956,7 @@ export type IncomeBookV2ControllerRetrieveStatisticsV2Data = {
 
 export type IncomeBookV2ControllerRetrieveStatisticsV2Errors = {
     /**
-     * `from` or `to` is missing or is not a date
+     * `from` or `to` is missing or is not a date, or `search` is refused (more than 100 characters, or a null byte)
      */
     400: unknown;
     /**
@@ -12479,6 +12990,10 @@ export type IncomeBookV2ControllerListEntriesV2Data = {
          */
         to?: string;
         /**
+         * Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents
+         */
+        search?: string;
+        /**
          * true: personal service entries only; false: the other entries only
          */
         sapActivity?: boolean;
@@ -12490,10 +13005,6 @@ export type IncomeBookV2ControllerListEntriesV2Data = {
          * Page size, from 1 to 100
          */
         limit: number;
-        /**
-         * Matches the client, the reference, the invoice number, the invoice customer or the contact name stored on the entry, ignoring case and accents
-         */
-        search?: string;
         /**
          * true: also count the entries of the company without the filters
          */
