@@ -1738,9 +1738,9 @@ export type ListFlowsResponseDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     /**
      * Factures reçues de la page courante
      */
@@ -2235,10 +2235,10 @@ export type ReadAccountingIncomeBookCollectionDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    page: number;
-    docs: Array<ReadAccountingIncomeBookListItemDto>;
     nextPage: number | null;
+    page: number;
     prevPage: number | null;
+    docs: Array<ReadAccountingIncomeBookListItemDto>;
     /**
      * Entries of the company without the filters, only when the request asks for it
      */
@@ -2857,9 +2857,9 @@ export type ReadBillingCollectionDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     docs: Array<ReadBillingCollectionItemDto>;
 };
 
@@ -3391,9 +3391,9 @@ export type ReadCatalogCollectionDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     docs: Array<ReadProductListItemDto>;
 };
 
@@ -3732,9 +3732,9 @@ export type ReadContactsDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     docs: Array<ReadContactListItemDto>;
 };
 
@@ -3787,9 +3787,9 @@ export type ReadCustomerCollectionDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     /**
      * List of customers
      */
@@ -4785,9 +4785,9 @@ export type ReadOpportunityListDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     /**
      * The list of opportunities
      */
@@ -4854,9 +4854,9 @@ export type ReadOrganizationsDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     docs: Array<ReadOrganizationDto>;
 };
 
@@ -5084,9 +5084,9 @@ export type ReadPurchaseRegisterCollectionDto = {
     totalPages: number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
-    nextPage: number;
+    nextPage: number | null;
     page: number;
-    prevPage: number;
+    prevPage: number | null;
     /**
      * The list of purchase register entries
      */
@@ -7082,6 +7082,15 @@ export type IncomeBookControllerDeletePurchaseIncomeBookItemErrors = {
 };
 
 export type IncomeBookControllerDeletePurchaseIncomeBookItemError = IncomeBookControllerDeletePurchaseIncomeBookItemErrors[keyof IncomeBookControllerDeletePurchaseIncomeBookItemErrors];
+
+export type IncomeBookControllerDeletePurchaseIncomeBookItemResponses = {
+    /**
+     * La recette est supprimée, ou l’identifiant est inconnu.
+     */
+    200: boolean;
+};
+
+export type IncomeBookControllerDeletePurchaseIncomeBookItemResponse = IncomeBookControllerDeletePurchaseIncomeBookItemResponses[keyof IncomeBookControllerDeletePurchaseIncomeBookItemResponses];
 
 export type OpportunityControllerCreateOpportunityData = {
     body: LegacyCreateOpportunityDto;
@@ -11895,7 +11904,7 @@ export type ContactControllerDeleteContactResponses = {
     /**
      * The contact has been successfully deleted.
      */
-    default: unknown;
+    200: unknown;
 };
 
 export type ContactControllerGetContactData = {
