@@ -339,10 +339,12 @@ export const AssociatedInvoicesDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '69bd1aa00000000000000e02'
         },
         number: {
-            type: 'string'
+            type: 'string',
+            example: 'F-2026-001'
         }
     },
     required: [
@@ -367,7 +369,7 @@ export const BankInformationDtoSchema = {
         holder: {
             type: 'string',
             example: 'John Doe',
-            description: 'Titulaire du compte, en texte libre. Le document l’affiche comme nom de la banque.'
+            description: 'Texte libre, avec deux usages. Le document l’affiche comme nom de la banque avec les coordonnées bancaires, sur la ligne « Banque » de la plupart des modèles, si le virement est un moyen de paiement. La facture électronique le transmet comme nom du compte à créditer.'
         }
     },
     required: [
@@ -882,7 +884,7 @@ export const CompanyDtoSchema = {
         id: {
             type: 'string',
             description: 'Identifiant unique de l\'entreprise',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         commercialName: {
             type: 'string',
@@ -892,7 +894,7 @@ export const CompanyDtoSchema = {
         siret: {
             type: 'string',
             description: 'Numéro SIRET de l\'entreprise',
-            example: '12345678901234'
+            example: '12345678200010'
         },
         legalStatut: {
             description: 'Statut juridique de l\'entreprise',
@@ -1015,7 +1017,7 @@ export const ContactOrganizationDtoSchema = {
         id: {
             type: 'string',
             description: 'Organization ID',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d02'
         },
         name: {
             type: 'string',
@@ -1596,7 +1598,7 @@ export const CreateContactDtoSchema = {
             description: 'The email addresses of the contact',
             example: [
                 'john.doe@example.com',
-                'johnd@work.com'
+                'johnd@example.com'
             ],
             type: 'array',
             items: {
@@ -1720,7 +1722,7 @@ export const CreateIncomeBookItemDtoSchema = {
         },
         file: {
             type: 'object',
-            description: 'Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif.'
+            description: 'Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif. `POST /incomeBook` demande en arrière-plan un cachet électronique pour ce fichier, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.'
         }
     },
     required: [
@@ -1803,7 +1805,7 @@ export const CreateOpportunityDtoSchema = {
         dueDate: {
             type: 'string',
             description: 'The due date as ISO date string YYYY-MM-DD',
-            example: '2025-11-26'
+            example: '2026-03-31'
         },
         amount: {
             type: 'number',
@@ -1949,7 +1951,7 @@ export const CreateProductDtoSchema = {
     properties: {
         type: {
             description: 'The type of the product',
-            example: 'sale_of_goods',
+            example: 'service_delivery',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -1958,7 +1960,7 @@ export const CreateProductDtoSchema = {
         },
         unit: {
             description: 'The unit of measurement for the product',
-            example: 'unit',
+            example: 'hour',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductUnit'
@@ -1968,37 +1970,35 @@ export const CreateProductDtoSchema = {
         designation: {
             type: 'string',
             description: 'The name or title of the product',
-            example: 'Premium Widget'
+            example: 'Conseil en gestion'
         },
         amountInCents: {
             type: 'number',
             description: 'The price of the product in cents',
-            example: 1999
+            example: 9000
         },
         purchasePrice: {
             type: 'number',
-            description: 'The purchase price of the product in cents',
-            example: 1000
+            description: 'The purchase price of the product in cents, for goods only'
         },
         productMargin: {
             type: 'number',
-            description: 'The margin of the product in percentage',
-            example: 10
+            description: 'The margin of the product in percentage, for goods only'
         },
         lockUnitPrice: {
             type: 'boolean',
             description: 'Whether the unit price is locked or not calculating from purchase price and product margin',
-            example: true,
+            example: false,
             default: false
         },
         taxesIncluded: {
             type: 'boolean',
             description: 'Whether the amount includes taxes',
-            example: true
+            example: false
         },
         vatCode: {
             description: 'The VAT code applicable to the product',
-            example: 'FR_00HT',
+            example: 'FR_2000',
             default: 'FR_00HT',
             allOf: [
                 {
@@ -2009,22 +2009,22 @@ export const CreateProductDtoSchema = {
         isDeliveryOfGood: {
             type: 'boolean',
             description: 'Whether the product involves delivery of a physical good',
-            example: true
+            example: false
         },
         description: {
             type: 'string',
             description: 'Detailed description of the product',
-            example: 'High-quality widget for various applications'
+            example: 'Heure de conseil'
         },
         reference: {
             type: 'string',
             description: 'Product reference or SKU',
-            example: 'WIDGET-001'
+            example: 'CONSEIL-001'
         },
         stock: {
             type: 'number',
             description: 'The stock quantity',
-            example: 20
+            example: 0
         },
         imageFileId: {
             type: 'string',
@@ -2070,7 +2070,7 @@ export const CreatePurchaseRegisterDtoSchema = {
         },
         label: {
             type: 'string',
-            description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
+            description: 'Libellé de l’achat, repris sur ses écritures comptables. Si l’achat est lié à une transaction bancaire, `PUT /v3/purchaseRegister/{id}` garde le libellé bancaire des écritures. Les libellés de `entries` et de `lines` dans la réponse affichent alors le libellé bancaire complet, ou le nouveau libellé de l’achat si ce libellé complet manque.'
         },
         reference: {
             type: 'string',
@@ -2105,16 +2105,20 @@ export const CreateTaskDtoSchema = {
     type: 'object',
     properties: {
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de la tâche.'
         },
         description: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Description de la tâche, en HTML. Le HTML non autorisé est retiré. `null` : la description enregistrée est vide.'
         },
         afterRank: {
-            type: 'string'
+            type: 'string',
+            description: 'Rang d’une tâche (`rank`, `dateRank` ou `opportunityRank`, selon `rankMode`). La nouvelle tâche est placée juste avant la tâche qui porte ce rang. Absent : elle est placée à la fin. Sans effet si `rankMode` vaut `rank`.'
         },
         rankMode: {
+            description: 'Rang auquel `afterRank` s’applique : `date` (effectif avec `dueDate`) ou `opportunity` (effectif avec `opportunityId`). Absent : `afterRank` s’applique à `rank`. Avec la valeur `rank`, `afterRank` est ignoré.',
             allOf: [
                 {
                     $ref: '#/components/schemas/RankTaskMode'
@@ -2123,20 +2127,24 @@ export const CreateTaskDtoSchema = {
         },
         customerId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. `null` ou absent : aucun client.'
         },
         opportunityId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Identifiant (UUID) de l’opportunité. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404. `null` ou absent : aucune opportunité.'
         },
         priority: {
             type: 'number',
-            nullable: true
+            nullable: true,
+            description: 'Priorité de la tâche. L’application propose `1` (la plus haute) à `4`, mais la route n’impose pas ces valeurs. La priorité ne change pas l’ordre des tâches. `null` ou absent : aucune priorité.'
         },
         dueDate: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Échéance de la tâche, au format ISO 8601. `null` ou absent : aucune échéance.'
         }
     },
     required: [
@@ -2226,15 +2234,19 @@ export const CreateWebhookDtoSchema = {
     type: 'object',
     properties: {
         description: {
-            type: 'string'
+            type: 'string',
+            description: 'Description libre du webhook. Absent : aucune description.'
         },
         isActivated: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` : le webhook reçoit les événements. `false` : il est enregistré mais ne reçoit aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`).'
         },
         url: {
-            type: 'string'
+            type: 'string',
+            description: 'Adresse `https://` publique qui reçoit les événements. Une adresse avec identifiants ou qui mène à un réseau interne renvoie une erreur 400.'
         },
         events: {
+            description: 'Événements à recevoir : `invoice.paid`, `advance.paid`, `estimate.signed`, `opportunity.created`, `opportunity.updated`, `opportunity.deleted`, `task.created`, `task.updated`, `task.deleted`. Un nom inconnu est accepté mais ne déclenche aucun envoi. Une liste vide abonne le webhook à tous les événements.',
             type: 'array',
             items: {
                 type: 'string'
@@ -2257,17 +2269,25 @@ export const CreateWebhookV2DtoSchema = {
             description: 'Must use https://'
         },
         description: {
-            type: 'string'
+            type: 'string',
+            description: 'Description libre du webhook. Absent : aucune description.'
         },
         events: {
             type: 'array',
+            example: [
+                'task.created',
+                'task.updated'
+            ],
+            description: 'Événements à recevoir, au moins un.',
             items: {
                 $ref: '#/components/schemas/PublicWebhookEvent'
             }
         },
         isActivated: {
             type: 'boolean',
-            default: true
+            default: true,
+            description: '`false` : le webhook est enregistré mais ne reçoit aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`). Absent : `true`.',
+            example: true
         }
     },
     required: [
@@ -2294,7 +2314,8 @@ export const CreatedWebhookV2DtoSchema = {
         events: {
             description: 'Stored names; a webhook created outside /v2 may hold names outside the public list',
             example: [
-                'opportunity.created'
+                'task.created',
+                'task.updated'
             ],
             type: 'array',
             items: {
@@ -2889,25 +2910,31 @@ export const EntryDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019ce5c7-c300-7a35-9c0e-3f6a1b2c4e08'
         },
         valueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-12T00:00:00.000Z'
         },
         label: {
-            type: 'string'
+            type: 'string',
+            example: 'Hébergement web'
         },
         debit: {
             type: 'number',
-            description: 'Debit amount, in cents'
+            description: 'Debit amount, in cents',
+            example: 2400
         },
         credit: {
             type: 'number',
-            description: 'Credit amount, in cents'
+            description: 'Credit amount, in cents',
+            example: 0
         },
         parent: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         vatCode: {
             allOf: [
@@ -2918,12 +2945,15 @@ export const EntryDtoSchema = {
         },
         vatAmount: {
             type: 'number',
-            description: 'VAT amount, in cents'
+            description: 'VAT amount, in cents',
+            example: 0
         },
         isPersonal: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         operationType: {
+            example: 'purchase',
             allOf: [
                 {
                     $ref: '#/components/schemas/OperationType'
@@ -2931,24 +2961,29 @@ export const EntryDtoSchema = {
             ]
         },
         companyId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         accountingAccountId: {
-            type: 'string'
+            type: 'string',
+            example: '01787bb5-3800-7a35-9c0e-3f6a1b2c4e04'
         },
         entryId: {
             type: 'string'
         },
         accountingBookId: {
-            type: 'string'
+            type: 'string',
+            example: 'acbook_019ce5c7-c300-7a35-9c0e-3f6a1b2c4e09'
         },
         thirdPartyId: {
-            type: 'string'
+            type: 'string',
+            example: 'tparty_019cadc6-9a80-7a35-9c0e-3f6a1b2c4d0b'
         },
         accountingAccount: {
             $ref: '#/components/schemas/AccountingAccountDto'
         },
         entries: {
+            example: [],
             type: 'array',
             items: {
                 $ref: '#/components/schemas/EntryDto'
@@ -2956,7 +2991,8 @@ export const EntryDtoSchema = {
         },
         amount: {
             type: 'number',
-            description: 'Entry amount, in cents'
+            description: 'Entry amount, in cents',
+            example: -2400
         }
     },
     required: [
@@ -3206,14 +3242,17 @@ export const FlowItemDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            description: 'Identifiant interne de la facture reçue'
+            description: 'Identifiant interne de la facture reçue',
+            example: '01a0a482-5500-7a35-9c0e-3f6a1b2c4d11'
         },
         flowId: {
             type: 'string',
-            description: 'Identifiant du flux de facturation électronique qui a transmis la facture'
+            description: 'Identifiant du flux de facturation électronique qui a transmis la facture',
+            example: '5b0f3c52-8d1e-4c7a-9b60-2e4f7a1c9d35_0000000000000000001'
         },
         flowType: {
             description: 'Nature commerciale du flux (vente/achat)',
+            example: 'SupplierInvoice',
             allOf: [
                 {
                     $ref: '#/components/schemas/FlowType'
@@ -3222,6 +3261,7 @@ export const FlowItemDtoSchema = {
         },
         flowSyntax: {
             description: 'Syntaxe du flux facture (CII/UBL/Factur-X)',
+            example: 'UBL',
             allOf: [
                 {
                     $ref: '#/components/schemas/FlowSyntax'
@@ -3230,6 +3270,7 @@ export const FlowItemDtoSchema = {
         },
         documentType: {
             description: 'Nature du document (BT-3) : `INVOICE` (facture), `CORRECTED_INVOICE` (facture rectificative) ou `ASSET` (avoir).',
+            example: 'INVOICE',
             allOf: [
                 {
                     $ref: '#/components/schemas/DocumentType'
@@ -3242,15 +3283,18 @@ export const FlowItemDtoSchema = {
         },
         supplierName: {
             type: 'string',
-            description: 'Raison sociale du fournisseur (émetteur)'
+            description: 'Raison sociale du fournisseur (émetteur)',
+            example: 'Fournisseur Exemple'
         },
         invoiceNumber: {
             type: 'string',
-            description: 'Numéro de facture'
+            description: 'Numéro de facture',
+            example: 'F-2026-0042'
         },
         invoiceDate: {
             type: 'string',
-            description: 'Date de facture, au format `YYYY-MM-DD`'
+            description: 'Date de facture, au format `YYYY-MM-DD`',
+            example: '2026-09-14'
         },
         dueDate: {
             type: 'string',
@@ -3266,15 +3310,18 @@ export const FlowItemDtoSchema = {
         },
         totalExcludingTax: {
             type: 'number',
-            description: 'Montant HT en centimes (entier)'
+            description: 'Montant HT en centimes (entier)',
+            example: 120000
         },
         vatAmount: {
             type: 'number',
-            description: 'Montant TVA en centimes (entier)'
+            description: 'Montant TVA en centimes (entier)',
+            example: 24000
         },
         totalIncludingTax: {
             type: 'number',
-            description: 'Montant TTC en centimes (entier)'
+            description: 'Montant TTC en centimes (entier)',
+            example: 144000
         },
         flowStatus: {
             type: 'number',
@@ -3286,7 +3333,8 @@ export const FlowItemDtoSchema = {
         },
         submittedAt: {
             type: 'number',
-            description: 'Date de réception de la facture, en secondes Unix. Si cette date manque ou est illisible, le champ contient la fin de la période de collecte qui a récupéré la facture'
+            description: 'Date de réception de la facture, en secondes Unix. Si cette date manque ou est illisible, le champ contient la fin de la période de collecte qui a récupéré la facture',
+            example: 1789462800
         },
         isCancelled: {
             type: 'boolean',
@@ -3710,26 +3758,33 @@ export const LegacyCreateOpportunityDtoSchema = {
     type: 'object',
     properties: {
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de l’opportunité.'
         },
         afterRank: {
-            type: 'string'
+            type: 'string',
+            description: 'Rang (`rank`) d’une opportunité de la même catégorie : la nouvelle opportunité prend le rang juste supérieur. Absent : elle prend le rang le plus haut de la catégorie.'
         },
         customerId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404.'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de l’opportunité, en centimes. Absent : `0`.'
         },
         description: {
-            type: 'string'
+            type: 'string',
+            description: 'Description de l’opportunité, en HTML. Le HTML non autorisé est retiré. Absent : aucune description.'
         },
         categoryId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant (UUID) de la catégorie, donné par `GET /opportunity/categories`. Une catégorie inconnue ou d’une autre entreprise renvoie une erreur 401.'
         },
         dueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            description: 'Échéance de l’opportunité, au format ISO 8601. `null` ou absent : aucune échéance.'
         }
     },
     required: [
@@ -3816,7 +3871,8 @@ export const LegacyReadCustomerDtoSchema = {
     type: 'object',
     properties: {
         _id: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000c2'
         },
         client: {
             type: 'array',
@@ -3868,25 +3924,32 @@ export const LegacyReadOpportunityDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d09'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Annual maintenance'
         },
         rank: {
-            type: 'string'
+            type: 'string',
+            example: '0|hzzzzz:'
         },
         categoryId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d06'
         },
         customerId: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000c2'
         },
         customer: {
             $ref: '#/components/schemas/LegacyReadCustomerDto'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de l’opportunité, en centimes.',
+            example: 100000
         },
         description: {
             type: 'string'
@@ -3923,26 +3986,33 @@ export const LegacyUpdateOpportunityDtoSchema = {
     type: 'object',
     properties: {
         categoryId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant (UUID) de la catégorie, donné par `GET /opportunity/categories`. Une nouvelle catégorie inconnue, supprimée ou d’une autre entreprise renvoie une erreur 404. Absent : la catégorie actuelle est gardée.'
         },
         customerId: {
-            type: 'string'
+            type: 'string',
+            description: 'Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : le client actuel est gardé.'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de l’opportunité. Absent : le nom actuel est gardé.'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de l’opportunité, en centimes. `null` ou absent : le montant actuel est gardé.'
         },
         afterRank: {
-            type: 'string'
+            type: 'string',
+            description: 'Rang (`rank`) d’une opportunité de la même catégorie : l’opportunité modifiée prend le rang juste supérieur. Absent : elle prend le rang le plus haut de sa catégorie, même si la catégorie ne change pas.'
         },
         description: {
-            type: 'string'
+            type: 'string',
+            description: 'Description de l’opportunité, en HTML. Le HTML non autorisé est retiré. Absent : la description actuelle est gardée.'
         },
         dueDate: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            description: 'Échéance de l’opportunité, au format ISO 8601. Absent : l’échéance actuelle est gardée ; `null` : elle est retirée.'
         }
     }
 } as const;
@@ -3988,7 +4058,7 @@ export const LinkDtoSchema = {
         url: {
             type: 'string',
             example: 'https://mon-entreprise.fr',
-            description: 'L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension tout en lettres, suivi ou non d’un chemin (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.'
+            description: 'L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension d’au moins deux lettres, suivi ou non d’un chemin sans espace (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.'
         }
     },
     required: [
@@ -4042,7 +4112,7 @@ export const ListFlowsResponseDtoSchema = {
         },
         limit: {
             type: 'number',
-            example: 20
+            example: 50
         },
         totalPages: {
             type: 'number',
@@ -4271,28 +4341,37 @@ export const OpportunityCategoryDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d06'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Qualified Leads'
         },
         rank: {
-            type: 'string'
+            type: 'string',
+            example: '0|hzzzzz:'
         },
         showDueDate: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         showAmount: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         showCustomer: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         color: {
-            type: 'string'
+            type: 'string',
+            example: '#6366f1'
         },
         count: {
-            type: 'number'
+            type: 'number',
+            description: 'Always 0 here: `GET /v2/opportunity/categories` returns the number of opportunities',
+            example: 0
         }
     },
     required: [
@@ -4810,6 +4889,7 @@ export const PreferencesDtoSchema = {
         },
         dismiss: {
             description: 'Registre de dismiss des bannières, filtré : n\'apparaît que les clés actuellement snoozées ou permanentes.',
+            example: {},
             allOf: [
                 {
                     $ref: '#/components/schemas/DismissPreferencesDto'
@@ -4884,6 +4964,7 @@ export const ProviderSignUpSchema = {
 
 export const PublicWebhookEventSchema = {
     type: 'string',
+    description: 'Événement envoyé à un webhook.',
     enum: [
         'opportunity.created',
         'opportunity.updated',
@@ -4912,31 +4993,38 @@ export const PushNotificationPreferencesDtoSchema = {
     properties: {
         billingPaidOnline: {
             type: 'boolean',
-            description: 'Notification de paiement de facture en ligne'
+            description: 'Notification de paiement de facture en ligne',
+            example: true
         },
         billingSignedOnline: {
             type: 'boolean',
-            description: 'Notification de signature de devis ou bon de commande en ligne'
+            description: 'Notification de signature de devis ou bon de commande en ligne',
+            example: true
         },
         urssafReminder: {
             type: 'boolean',
-            description: 'Notification push de rappel de déclaration URSSAF'
+            description: 'Notification push de rappel de déclaration URSSAF',
+            example: true
         },
         eInvoicingRegistration: {
             type: 'boolean',
-            description: 'Notifications push d\'inscription à l\'annuaire de facturation électronique'
+            description: 'Notifications push d\'inscription à l\'annuaire de facturation électronique',
+            example: true
         },
         eInvoicingPlatformChange: {
             type: 'boolean',
-            description: 'Notifications push de changement de plateforme de facturation électronique'
+            description: 'Notifications push de changement de plateforme de facturation électronique',
+            example: true
         },
         proAccountCardCreated: {
             type: 'boolean',
-            description: 'Notification push de création de la carte Abby'
+            description: 'Notification push de création de la carte Abby',
+            example: true
         },
         eInvoicingMandate: {
             type: 'boolean',
-            description: 'Notifications push du mandat de facturation électronique'
+            description: 'Notifications push du mandat de facturation électronique',
+            example: true
         }
     },
     required: [
@@ -4954,28 +5042,35 @@ export const QueryTransactionDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019ce5c7-c300-7a35-9c0e-3f6a1b2c4e0a'
         },
         accountId: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4e0b'
         },
         label: {
-            type: 'string'
+            type: 'string',
+            example: 'Hébergement web'
         },
         fullLabel: {
-            type: 'string'
+            type: 'string',
+            example: 'CB HEBERGEUR EXEMPLE 12/03/26'
         },
         amount: {
             type: 'number',
-            description: 'Transaction amount, in euros'
+            description: 'Transaction amount, in euros',
+            example: -24
         },
         valueDate: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '2026-03-12T00:00:00.000Z'
         },
         currencyCode: {
-            type: 'string'
+            type: 'string',
+            example: 'EUR'
         },
         entries: {
             type: 'array',
@@ -4984,6 +5079,7 @@ export const QueryTransactionDtoSchema = {
             }
         },
         associatedInvoices: {
+            example: [],
             type: 'array',
             items: {
                 $ref: '#/components/schemas/AssociatedInvoicesDto'
@@ -4991,6 +5087,7 @@ export const QueryTransactionDtoSchema = {
         },
         paymentMethod: {
             nullable: true,
+            example: 3,
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -4999,7 +5096,8 @@ export const QueryTransactionDtoSchema = {
         },
         otherPaymentMethodUsed: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         thirdParty: {
             nullable: true,
@@ -5012,6 +5110,7 @@ export const QueryTransactionDtoSchema = {
         },
         operationType: {
             nullable: true,
+            example: 'purchase',
             allOf: [
                 {
                     $ref: '#/components/schemas/OperationType'
@@ -5021,17 +5120,21 @@ export const QueryTransactionDtoSchema = {
         lockedAt: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         lockedBy: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         hasAccountingBook: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         fileCount: {
-            type: 'number'
+            type: 'number',
+            example: 1
         }
     },
     required: [
@@ -5057,6 +5160,7 @@ export const QueryTransactionDtoSchema = {
 
 export const RankTaskModeSchema = {
     type: 'string',
+    description: 'Rang d’une tâche : `rank` (général), `date` (jour d’échéance) ou `opportunity` (opportunité).',
     enum: [
         'opportunity',
         'date',
@@ -5217,7 +5321,8 @@ export const ReadAccountingAccountDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '01787bb5-3800-7a35-9c0e-3f6a1b2c4e04'
         },
         category: {
             type: 'number'
@@ -5232,16 +5337,20 @@ export const ReadAccountingAccountDtoSchema = {
             type: 'string'
         },
         isHidden: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         isPersonal: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         isVatRelated: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Abonnement logiciel'
         },
         number: {
             type: 'number'
@@ -5250,6 +5359,9 @@ export const ReadAccountingAccountDtoSchema = {
             type: 'number'
         },
         tags: {
+            example: [
+                'Avancé'
+            ],
             type: 'array',
             items: {
                 type: 'string'
@@ -5353,13 +5465,15 @@ export const ReadAccountingBookDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: 'acbook_019ce161-a9c0-7a35-9c0e-3f6a1b2c4e03'
         },
         valueDate: {
             format: 'date-time',
             type: 'string'
         },
         type: {
+            example: 'purchase',
             allOf: [
                 {
                     $ref: '#/components/schemas/AccountingBookType'
@@ -5373,12 +5487,14 @@ export const ReadAccountingBookDtoSchema = {
             }
         },
         label: {
-            type: 'string'
+            type: 'string',
+            example: 'Logiciel de dessin'
         },
         reference: {
             type: 'string'
         },
         paymentMethodUsed: {
+            example: 3,
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -5395,13 +5511,16 @@ export const ReadAccountingBookDtoSchema = {
             $ref: '#/components/schemas/ReadThirdPartyDto'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            example: 12000
         },
         vatAmount: {
-            type: 'number'
+            type: 'number',
+            example: 2000
         },
         hasTransaction: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         fileCount: {
             type: 'boolean'
@@ -5416,15 +5535,18 @@ export const ReadAccountingBookDtoSchema = {
             type: 'string'
         },
         companyId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         createdAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-12T09:30:00.000Z'
         },
         updatedAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-12T09:30:00.000Z'
         }
     },
     required: [
@@ -5511,29 +5633,35 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '69b028900000000000000e01'
         },
         paymentReceivedAt: {
             type: 'number',
-            description: 'Unix timestamp, in seconds'
+            description: 'Unix timestamp, in seconds',
+            example: 1773100800
         },
         amountWithoutTax: {
             type: 'number',
             nullable: true,
-            description: 'In cents'
+            description: 'In cents',
+            example: 10000
         },
         amountWithTax: {
             type: 'number',
             nullable: true,
-            description: 'In cents'
+            description: 'In cents',
+            example: 11000
         },
         vatAmount: {
             type: 'number',
             nullable: true,
-            description: 'In cents'
+            description: 'In cents',
+            example: 1000
         },
         vatCode: {
             nullable: true,
+            example: 'FR_1000',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -5542,6 +5670,7 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
         },
         vatMention: {
             nullable: true,
+            example: 'vat_reduced_rate_2',
             allOf: [
                 {
                     $ref: '#/components/schemas/IncomeBookVatMention'
@@ -5550,6 +5679,7 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
         },
         productType: {
             nullable: true,
+            example: 'commercial_or_craft_services',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -5558,6 +5688,7 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
         },
         paymentMethod: {
             nullable: true,
+            example: 'transfer',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethod'
@@ -5566,35 +5697,42 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
         },
         otherMethod: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         personalServiceActivity: {
             type: 'string',
             nullable: true,
-            description: 'A PersonalServiceActivity, or MANUALLY_ADDED for a manual SAP entry'
+            description: 'A PersonalServiceActivity, or MANUALLY_ADDED for a manual SAP entry',
+            example: null
         },
         reference: {
             type: 'string',
             nullable: true,
-            description: 'The invoice number when the entry comes from an invoice'
+            description: 'The invoice number when the entry comes from an invoice',
+            example: 'REC-2026-014'
         },
         client: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'Acme Corporation'
         },
         billingId: {
             type: 'string',
             nullable: true,
-            description: 'The linked invoice'
+            description: 'The linked invoice',
+            example: null
         },
         billingNumber: {
             type: 'string',
             nullable: true,
-            description: 'The number of the linked invoice'
+            description: 'The number of the linked invoice',
+            example: null
         },
         transactionId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         file: {
             nullable: true,
@@ -5606,7 +5744,8 @@ export const ReadAccountingIncomeBookEntryDtoSchema = {
             ]
         },
         isTaxIncluded: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         externalSource: {
             nullable: true,
@@ -5644,15 +5783,18 @@ export const ReadAccountingIncomeBookEntryFileDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cd81e-7280-7a35-9c0e-3f6a1b2c4e02'
         },
         url: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'https://files.example.com/017887de-5c00-7a35-9c0e-3f6a1b2c4d0a/019cd81e-7280-7a35-9c0e-3f6a1b2c4e02.pdf?Expires=2082672000&Signature=exemple&Key-Pair-Id=EXEMPLE'
         },
         relativeUrl: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '/file/017887de-5c00-7a35-9c0e-3f6a1b2c4d0a/019cd81e-7280-7a35-9c0e-3f6a1b2c4e02.pdf?Expires=2082672000&Signature=exemple&Key-Pair-Id=EXEMPLE'
         }
     },
     required: [
@@ -5666,25 +5808,30 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '69b028900000000000000e01'
         },
         amountWithoutTax: {
             type: 'number',
             nullable: true,
-            description: 'In cents'
+            description: 'In cents',
+            example: 10000
         },
         amountWithTax: {
             type: 'number',
             nullable: true,
-            description: 'In cents'
+            description: 'In cents',
+            example: 11000
         },
         vatAmount: {
             type: 'number',
             nullable: true,
-            description: 'In cents'
+            description: 'In cents',
+            example: 1000
         },
         vatCode: {
             nullable: true,
+            example: 'FR_1000',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -5693,6 +5840,7 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         },
         vatMention: {
             nullable: true,
+            example: 'vat_reduced_rate_2',
             allOf: [
                 {
                     $ref: '#/components/schemas/IncomeBookVatMention'
@@ -5701,6 +5849,7 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         },
         productType: {
             nullable: true,
+            example: 'commercial_or_craft_services',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -5709,6 +5858,7 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         },
         paymentMethod: {
             nullable: true,
+            example: 'transfer',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethod'
@@ -5717,35 +5867,42 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         },
         otherMethod: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         personalServiceActivity: {
             type: 'string',
             nullable: true,
-            description: 'A PersonalServiceActivity, or MANUALLY_ADDED for a manual SAP entry'
+            description: 'A PersonalServiceActivity, or MANUALLY_ADDED for a manual SAP entry',
+            example: null
         },
         reference: {
             type: 'string',
             nullable: true,
-            description: 'The invoice number when the entry comes from an invoice'
+            description: 'The invoice number when the entry comes from an invoice',
+            example: 'REC-2026-014'
         },
         client: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'Acme Corporation'
         },
         billingId: {
             type: 'string',
             nullable: true,
-            description: 'The linked invoice'
+            description: 'The linked invoice',
+            example: null
         },
         billingNumber: {
             type: 'string',
             nullable: true,
-            description: 'The number of the linked invoice'
+            description: 'The number of the linked invoice',
+            example: null
         },
         transactionId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         file: {
             nullable: true,
@@ -5757,7 +5914,8 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
             ]
         },
         isTaxIncluded: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         externalSource: {
             nullable: true,
@@ -5771,17 +5929,20 @@ export const ReadAccountingIncomeBookListItemDtoSchema = {
         paymentReceivedAt: {
             type: 'number',
             nullable: true,
-            description: 'Unix timestamp, in seconds; null when the stored entry has no payment date'
+            description: 'Unix timestamp, in seconds; null when the stored entry has no payment date',
+            example: 1773100800
         },
         billingCustomerName: {
             type: 'string',
             nullable: true,
-            description: 'The customer of the linked invoice, as stored at payment'
+            description: 'The customer of the linked invoice, as stored at payment',
+            example: null
         },
         contactName: {
             type: 'string',
             nullable: true,
-            description: 'The contact of the linked invoice, as stored at payment'
+            description: 'The contact of the linked invoice, as stored at payment',
+            example: null
         }
     },
     required: [
@@ -5813,31 +5974,38 @@ export const ReadAccountingIncomeBookStatisticsDtoSchema = {
     properties: {
         saleOfGoodsAndManufacturedGoodsAmountWithoutTax: {
             type: 'number',
-            description: 'Sale of goods and of manufactured goods, amount without tax'
+            description: 'Sale of goods and of manufactured goods, amount without tax',
+            example: 50000
         },
         saleOfGoodsAndManufacturedGoodsAmountWithTax: {
             type: 'number',
-            description: 'Sale of goods and of manufactured goods, amount with tax'
+            description: 'Sale of goods and of manufactured goods, amount with tax',
+            example: 60000
         },
         serviceDeliveryAmountWithoutTax: {
             type: 'number',
-            description: 'Service delivery, amount without tax'
+            description: 'Service delivery, amount without tax',
+            example: 25000
         },
         serviceDeliveryAmountWithTax: {
             type: 'number',
-            description: 'Service delivery, amount with tax'
+            description: 'Service delivery, amount with tax',
+            example: 30000
         },
         commercialOrCraftServicesAmountWithoutTax: {
             type: 'number',
-            description: 'Commercial or craft services, amount without tax'
+            description: 'Commercial or craft services, amount without tax',
+            example: 10000
         },
         commercialOrCraftServicesAmountWithTax: {
             type: 'number',
-            description: 'Commercial or craft services, amount with tax'
+            description: 'Commercial or craft services, amount with tax',
+            example: 11000
         },
         disbursementAmountWithTax: {
             type: 'number',
-            description: 'Disbursements, amount with tax (`disbursementWithoutTax` on GET /incomeBook/statistics)'
+            description: 'Disbursements, amount with tax (`disbursementWithoutTax` on GET /incomeBook/statistics)',
+            example: 4500
         }
     },
     required: [
@@ -5855,15 +6023,18 @@ export const ReadAccountingThirdPartyDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: 'tparty_019cadc6-9a80-7a35-9c0e-3f6a1b2c4d0b'
         },
         name: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'Hébergeur Exemple'
         },
         commercialName: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         }
     },
     required: [
@@ -6367,30 +6538,37 @@ export const ReadArticleImageDtoSchema = {
     properties: {
         fileId: {
             type: 'string',
-            description: 'ID of the normalized original'
+            description: 'ID of the normalized original',
+            example: '019c0655-9e31-7d84-8b60-4f2a7c9e5d13'
         },
         fileName: {
-            type: 'string'
+            type: 'string',
+            example: 'etagere-chene.jpg'
         },
         size: {
             type: 'number',
-            description: 'Size of the normalized original, in bytes'
+            description: 'Size of the normalized original, in bytes',
+            example: 412806
         },
         thumbnailFileId: {
             type: 'string',
-            description: 'ID of the line thumbnail file'
+            description: 'ID of the line thumbnail file',
+            example: '019c0655-9f8e-7b52-a7d3-0c6e4f9b1a28'
         },
         thumbnailUrl: {
             type: 'string',
-            description: 'Signed URL of the line thumbnail'
+            description: 'Signed URL of the line thumbnail',
+            example: 'https://example.com/019a2f10-5c00-7d41-8e2b-7c1f0a9b3e64/019c0655-9f8e-7b52-a7d3-0c6e4f9b1a28-article-image.jpg?Expires=2085165601&Signature=example&Key-Pair-Id=EXAMPLE'
         },
         width: {
             type: 'number',
-            description: 'Width of the normalized original, in pixels'
+            description: 'Width of the normalized original, in pixels',
+            example: 1600
         },
         height: {
             type: 'number',
-            description: 'Height of the normalized original, in pixels'
+            description: 'Height of the normalized original, in pixels',
+            example: 1200
         }
     },
     required: [
@@ -6409,22 +6587,35 @@ export const ReadArticleImageUploadUrlDtoSchema = {
     properties: {
         fileId: {
             type: 'string',
-            description: 'ID of the image file to confirm after the upload'
+            description: 'ID of the image file to confirm after the upload',
+            example: '019c0655-7d20-7a16-9c4e-3e8b5f1a2d70'
         },
         signedUrl: {
             type: 'string',
-            description: 'S3 URL of the signed POST policy, valid 5 minutes: send a multipart POST with `uploadFields` first and the file last'
+            description: 'S3 URL of the signed POST policy, valid 5 minutes: send a multipart POST with `uploadFields` first and the file last',
+            example: 'https://example.com/example-bucket'
         },
         uploadFields: {
             type: 'object',
             additionalProperties: {
                 type: 'string'
             },
-            description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty when `isMockS3` is true'
+            description: 'Fields of the signed POST policy (key, Content-Type, policy, signature). S3 refuses a body above 5 MB or another Content-Type. Empty when `isMockS3` is true',
+            example: {
+                key: 'uploads/019a2f10-5c00-7d41-8e2b-7c1f0a9b3e64/019c0655-7d20-7a16-9c4e-3e8b5f1a2d70-article-image.jpg',
+                'Content-Type': 'image/jpeg',
+                bucket: 'example-bucket',
+                'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+                'X-Amz-Credential': 'EXAMPLE/20260128/eu-west-3/s3/aws4_request',
+                'X-Amz-Date': '20260128T203951Z',
+                Policy: 'eyJleHBpcmF0aW9uIjoiMjAyNi0wMS0yOFQyMDo0NDo1MVoiLCJjb25kaXRpb25zIjpbWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsMSw1MjQyODgwXV19',
+                'X-Amz-Signature': 'example'
+            }
         },
         isMockS3: {
             type: 'boolean',
-            description: 'How to send the file to `signedUrl`. False: a multipart POST with `uploadFields`. True: a multipart PUT with the file only. Always false in production'
+            description: 'How to send the file to `signedUrl`. False: a multipart POST with `uploadFields`. True: a multipart PUT with the file only. Always false in production',
+            example: false
         }
     },
     required: [
@@ -7569,12 +7760,16 @@ export const ReadBillingPaymentDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019d0ab0-0100-7a35-9c0e-3f6a1b2c4e01'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant reçu, en centimes, sans la commission ni la perte de change.',
+            example: 11700
         },
         paymentMethod: {
+            example: 'paypal',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethod'
@@ -7585,7 +7780,9 @@ export const ReadBillingPaymentDtoSchema = {
             type: 'string'
         },
         receivedAt: {
-            type: 'number'
+            type: 'number',
+            description: 'Date de réception du paiement, en secondes Unix.',
+            example: 1774000800
         },
         transactionId: {
             type: 'string'
@@ -7801,6 +7998,28 @@ export const ReadBillingThemeAssignmentsDtoSchema = {
     type: 'object',
     properties: {
         assignments: {
+            example: [
+                {
+                    billingType: 'estimate',
+                    themeId: '019c064c-c933-78c1-b748-4ecdf8753521'
+                },
+                {
+                    billingType: 'invoice',
+                    themeId: '019c064c-c933-78c1-b748-4ecdf8753521'
+                },
+                {
+                    billingType: 'asset',
+                    themeId: '019c064c-c933-78c1-b748-4ecdf8753521'
+                },
+                {
+                    billingType: 'advance',
+                    themeId: '019c064c-c933-78c1-b748-4ecdf8753521'
+                },
+                {
+                    billingType: 'purchase_order',
+                    themeId: '019c064c-c933-78c1-b748-4ecdf8753521'
+                }
+            ],
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadAssignmentDto'
@@ -7828,6 +8047,11 @@ export const ReadBillingThemeDtoSchema = {
         },
         logo: {
             nullable: true,
+            example: {
+                id: '019c0650-1a40-7c3e-9b52-6d0f8e4a7c21',
+                url: 'https://example.com/uploads/019a2f10-5c00-7d41-8e2b-7c1f0a9b3e64/019c0650-19f2-7b08-8a3d-2f5c9e1b4d60.png?Expires=2085251658&Signature=example&Key-Pair-Id=EXAMPLE',
+                size: 150
+            },
             type: 'object',
             allOf: [
                 {
@@ -7846,6 +8070,12 @@ export const ReadBillingThemeDtoSchema = {
         },
         decoration: {
             nullable: true,
+            example: {
+                presetId: 'decoration-preset-1',
+                url: 'https://presets.abby.fr/decoration/shape-1.png',
+                position: 'top-right',
+                opacity: 100
+            },
             type: 'object',
             allOf: [
                 {
@@ -7855,6 +8085,14 @@ export const ReadBillingThemeDtoSchema = {
         },
         footer: {
             nullable: true,
+            example: {
+                logos: [
+                    {
+                        presetId: 'additional-logo-preset-5',
+                        url: 'https://presets.abby.fr/footer-logo/cb.png'
+                    }
+                ]
+            },
             type: 'object',
             allOf: [
                 {
@@ -7867,6 +8105,16 @@ export const ReadBillingThemeDtoSchema = {
         },
         links: {
             nullable: true,
+            example: {
+                items: [
+                    {
+                        icon: 'lucide:globe',
+                        url: 'https://example.com'
+                    }
+                ],
+                alignment: 'left',
+                iconSize: 20
+            },
             type: 'object',
             allOf: [
                 {
@@ -7875,6 +8123,7 @@ export const ReadBillingThemeDtoSchema = {
             ]
         },
         articleImageSize: {
+            example: 'small',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeArticleImageSize'
@@ -7883,24 +8132,33 @@ export const ReadBillingThemeDtoSchema = {
         },
         documentTypes: {
             type: 'array',
+            example: [
+                'estimate',
+                'invoice',
+                'asset',
+                'advance',
+                'purchase_order'
+            ],
             items: {
                 $ref: '#/components/schemas/BillingType'
             }
         },
         createdAt: {
             type: 'number',
-            example: 1617619200
+            example: 1769632221
         },
         updatedAt: {
             type: 'number',
-            example: 1617619200
+            example: 1769718621
         },
         isDefault: {
             type: 'boolean',
-            description: 'True when this theme is assigned to every billing document type for the company (single default theme).'
+            description: 'True when this theme is assigned to every billing document type for the company (single default theme).',
+            example: true
         },
         lockedPaths: {
             description: 'Dot-paths of the settings that the current template constrains, e.g. ["margins.top"]: disable the matching controls in your interface. Empty when it constrains none.',
+            example: [],
             type: 'array',
             items: {
                 type: 'string'
@@ -7940,11 +8198,13 @@ export const ReadBillingThemeListItemDtoSchema = {
         },
         thumbnail: {
             type: 'string',
-            description: 'SVG thumbnail of the theme, colored with the primary color'
+            description: 'SVG thumbnail of the theme, colored with the primary color',
+            example: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"><rect width="210" height="40" fill="#289e77"/></svg>'
         },
         isDefault: {
             type: 'boolean',
-            description: 'True when this theme is assigned to every billing document type for the company (single default theme).'
+            description: 'True when this theme is assigned to every billing document type for the company (single default theme).',
+            example: true
         }
     },
     required: [
@@ -8028,7 +8288,7 @@ export const ReadCategoryDtoSchema = {
         companyId: {
             type: 'string',
             description: 'The company ID',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         name: {
             type: 'string',
@@ -8078,7 +8338,7 @@ export const ReadCategoryDtoSchema = {
         totalAmount: {
             type: 'number',
             description: 'Total amount of all opportunities in this category',
-            example: 15000
+            example: 500000
         }
     },
     required: [
@@ -8154,13 +8414,16 @@ export const ReadColorSetDtoSchema = {
     type: 'object',
     properties: {
         primary: {
-            type: 'string'
+            type: 'string',
+            example: '#289e77'
         },
         background: {
-            type: 'string'
+            type: 'string',
+            example: '#f4f6f5'
         },
         text: {
-            type: 'string'
+            type: 'string',
+            example: '#427a67'
         }
     },
     required: [
@@ -8174,13 +8437,16 @@ export const ReadColorsDtoSchema = {
     type: 'object',
     properties: {
         primary: {
-            type: 'string'
+            type: 'string',
+            example: '#289e77'
         },
         background: {
-            type: 'string'
+            type: 'string',
+            example: '#f4f6f5'
         },
         text: {
-            type: 'string'
+            type: 'string',
+            example: '#427a67'
         },
         automaticSuggested: {
             nullable: true,
@@ -8609,7 +8875,7 @@ export const ReadContactDtoSchema = {
         id: {
             type: 'string',
             description: 'Contact ID',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d03'
         },
         emails: {
             description: 'Contact email addresses',
@@ -8648,7 +8914,7 @@ export const ReadContactDtoSchema = {
         hasBillings: {
             type: 'boolean',
             description: 'Whether the contact has billings',
-            example: true
+            example: false
         },
         test: {
             type: 'boolean',
@@ -8787,7 +9053,7 @@ export const ReadContactListItemDtoSchema = {
         hasBillings: {
             type: 'boolean',
             description: 'Whether the contact has billings',
-            example: true
+            example: false
         },
         id: {
             type: 'string',
@@ -8894,6 +9160,113 @@ export const ReadContactsDtoSchema = {
         'page',
         'prevPage',
         'docs'
+    ]
+} as const;
+
+export const ReadCreatedOrganizationDtoSchema = {
+    type: 'object',
+    properties: {
+        language: {
+            description: 'The client\'s preferred language for billing',
+            example: 'en',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLocale'
+                }
+            ]
+        },
+        currency: {
+            description: 'The client\'s preferred currency for transactions',
+            example: 'USD',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/CurrencyCode'
+                }
+            ]
+        },
+        id: {
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d02'
+        },
+        name: {
+            type: 'string',
+            example: 'Acme Corporation'
+        },
+        commercialName: {
+            type: 'string',
+            example: 'Acme Corp'
+        },
+        emails: {
+            example: [
+                'contact@example.com'
+            ],
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        siret: {
+            type: 'string',
+            example: '12345678200010'
+        },
+        vatNumber: {
+            type: 'string',
+            example: 'FR11123456782'
+        },
+        countContacts: {
+            type: 'number',
+            example: 0
+        },
+        billingAddress: {
+            $ref: '#/components/schemas/ClientAddressDto'
+        },
+        deliveryAddress: {
+            $ref: '#/components/schemas/ClientAddressDto'
+        },
+        bankInformations: {
+            $ref: '#/components/schemas/BankInformationsDto'
+        },
+        notes: {
+            type: 'string',
+            description: 'Notes sur l’organisation. `null` : aucune note. `POST /organization` ne les enregistre pas.',
+            nullable: true,
+            example: null
+        },
+        createdAt: {
+            type: 'number',
+            description: 'Date de création de l’organisation (timestamp Unix, en secondes).',
+            example: 1617187200
+        },
+        hasBillings: {
+            type: 'boolean',
+            example: false
+        },
+        test: {
+            type: 'boolean',
+            example: false
+        },
+        paymentMethods: {
+            type: 'array',
+            description: 'Modes de paiement de l’organisation, tels que la requête les envoie. `null` si elle envoie `null`.',
+            nullable: true,
+            example: [
+                'cheque',
+                'stripe'
+            ],
+            items: {
+                $ref: '#/components/schemas/PaymentMethod'
+            }
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'emails',
+        'countContacts',
+        'notes',
+        'createdAt',
+        'hasBillings',
+        'test'
     ]
 } as const;
 
@@ -9044,10 +9417,12 @@ export const ReadCustomerCompanyDtoSchema = {
     type: 'object',
     properties: {
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Acme Corporation'
         },
         siret: {
-            type: 'string'
+            type: 'string',
+            example: '12345678200010'
         },
         commercialName: {
             type: 'string'
@@ -9270,60 +9645,74 @@ export const ReadEntryDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019ce161-a9c0-7a35-9c0e-3f6a1b2c4e05'
         },
         valueDate: {
             type: 'object'
         },
         label: {
-            type: 'string'
+            type: 'string',
+            example: 'Logiciel de dessin'
         },
         fullLabel: {
-            type: 'string'
+            type: 'string',
+            example: 'Logiciel de dessin'
         },
         debit: {
-            type: 'number'
+            type: 'number',
+            example: 10000
         },
         credit: {
-            type: 'number'
+            type: 'number',
+            example: 0
         },
         amount: {
             type: 'number'
         },
         parent: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         vatRate: {
             type: 'number',
-            nullable: true
+            nullable: true,
+            example: 2000
         },
         vatAmount: {
-            type: 'number'
+            type: 'number',
+            example: 2000
         },
         vatId: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         transactionId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         lockedAt: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         lockedBy: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         transaction: {
             $ref: '#/components/schemas/ReadTransactionDto'
         },
         isPersonal: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         companyId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         company: {
             $ref: '#/components/schemas/ReadCompanyDto'
@@ -9335,20 +9724,24 @@ export const ReadEntryDtoSchema = {
             $ref: '#/components/schemas/ReadAccountingAccountDto'
         },
         hasBeenUpdatedByUser: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         isAnnotatedWithRules: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         updatedAt: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '2026-03-12T09:30:00.000Z'
         },
         createdAt: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '2026-03-12T09:30:00.000Z'
         }
     },
     required: [
@@ -9785,6 +10178,20 @@ export const ReadEstimateDtoSchema = {
     ]
 } as const;
 
+export const ReadEstimateSignatureSimulationDtoSchema = {
+    type: 'object',
+    properties: {
+        hasWebhookSubscriber: {
+            type: 'boolean',
+            description: 'Vaut `true` si un webhook actif de la société écoutait `estimate.signed` au moment de la signature. Ne dit pas si votre serveur l’a reçu.',
+            example: true
+        }
+    },
+    required: [
+        'hasWebhookSubscriber'
+    ]
+} as const;
+
 export const ReadFileDtoSchema = {
     type: 'object',
     properties: {
@@ -9843,6 +10250,7 @@ export const ReadFontDtoSchema = {
     type: 'object',
     properties: {
         name: {
+            example: 'Roboto',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeGoogleFont'
@@ -9850,6 +10258,7 @@ export const ReadFontDtoSchema = {
             ]
         },
         size: {
+            example: 'standard',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeFontSize'
@@ -9906,31 +10315,40 @@ export const ReadIncomeBookCollectionDtoSchema = {
             }
         },
         totalDocs: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         limit: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         totalPages: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         page: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         pagingCounter: {
-            type: 'number'
+            type: 'number',
+            example: 20
         },
         hasPrevPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         hasNextPage: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         prevPage: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         nextPage: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         countWithoutFilters: {
             type: 'number'
@@ -9972,7 +10390,8 @@ export const ReadIncomeBookItemDtoSchema = {
     type: 'object',
     properties: {
         _id: {
-            type: 'string'
+            type: 'string',
+            example: '69b028900000000000000e01'
         },
         billing: {
             type: 'object'
@@ -9993,12 +10412,17 @@ export const ReadIncomeBookItemDtoSchema = {
             $ref: '#/components/schemas/ReadPaymentMethodUsed'
         },
         priceTotalTax: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant TTC, en centimes.',
+            example: 11000
         },
         priceWithoutTax: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant HT, en centimes.',
+            example: 10000
         },
         productType: {
+            example: 3,
             allOf: [
                 {
                     $ref: '#/components/schemas/LegacyProductType'
@@ -10006,10 +10430,13 @@ export const ReadIncomeBookItemDtoSchema = {
             ]
         },
         reference: {
-            type: 'string'
+            type: 'string',
+            example: 'REC-2026-014'
         },
         vatAmount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de la TVA, en centimes.',
+            example: 1000
         },
         vatId: {
             type: 'number'
@@ -10041,7 +10468,8 @@ export const ReadIncomeBookListEntryDtoSchema = {
     type: 'object',
     properties: {
         _id: {
-            type: 'string'
+            type: 'string',
+            example: '69b028900000000000000e01'
         },
         billing: {
             type: 'object'
@@ -10053,24 +10481,33 @@ export const ReadIncomeBookListEntryDtoSchema = {
             }
         },
         priceTotalTax: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant TTC, en centimes.',
+            example: 11000
         },
         priceWithoutTax: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant HT, en centimes.',
+            example: 10000
         },
         vatAmount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de la TVA, en centimes.',
+            example: 1000
         },
         paidAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-10T00:00:00.000Z'
         },
         reference: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'REC-2026-014'
         },
         productType: {
             nullable: true,
+            example: 3,
             allOf: [
                 {
                     $ref: '#/components/schemas/LegacyProductType'
@@ -10133,6 +10570,7 @@ export const ReadIncomeBookPaymentMethodDtoSchema = {
     properties: {
         value: {
             nullable: true,
+            example: 1,
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -10580,6 +11018,20 @@ export const ReadInvoiceDtoSchema = {
     ]
 } as const;
 
+export const ReadInvoicePaymentSimulationDtoSchema = {
+    type: 'object',
+    properties: {
+        hasWebhookSubscriber: {
+            type: 'boolean',
+            description: 'Vaut `true` si un webhook actif de la société écoutait `invoice.paid` au moment du paiement. Ne dit pas si votre serveur l’a reçu.',
+            example: true
+        }
+    },
+    required: [
+        'hasWebhookSubscriber'
+    ]
+} as const;
+
 export const ReadInvoiceTotalDtoSchema = {
     type: 'object',
     properties: {
@@ -10761,13 +11213,16 @@ export const ReadLocationDtoSchema = {
     type: 'object',
     properties: {
         address: {
-            type: 'string'
+            type: 'string',
+            example: '12 rue des Exemples'
         },
         city: {
-            type: 'string'
+            type: 'string',
+            example: 'Paris'
         },
         zipCode: {
-            type: 'string'
+            type: 'string',
+            example: '75011'
         },
         country: {
             type: 'string'
@@ -10809,16 +11264,20 @@ export const ReadMarginsDtoSchema = {
     type: 'object',
     properties: {
         top: {
-            type: 'number'
+            type: 'number',
+            example: 30
         },
         bottom: {
-            type: 'number'
+            type: 'number',
+            example: 30
         },
         left: {
-            type: 'number'
+            type: 'number',
+            example: 35
         },
         right: {
-            type: 'number'
+            type: 'number',
+            example: 35
         }
     },
     required: [
@@ -10878,6 +11337,7 @@ export const ReadMeEInvoicingDtoSchema = {
     properties: {
         directoryLineStatus: {
             nullable: true,
+            example: 'ACTIVE',
             allOf: [
                 {
                     $ref: '#/components/schemas/DirectoryLineStatus'
@@ -10886,6 +11346,7 @@ export const ReadMeEInvoicingDtoSchema = {
         },
         registrationStatus: {
             nullable: true,
+            example: 'SUBMITTED',
             allOf: [
                 {
                     $ref: '#/components/schemas/RegistrationStatus'
@@ -10896,7 +11357,8 @@ export const ReadMeEInvoicingDtoSchema = {
             format: 'date-time',
             type: 'string',
             nullable: true,
-            description: 'Date de révocation de la ligne d\'annuaire. C\'est d\'abord la date de la demande. Quand la ligne devient inactive, la date communiquée par l\'annuaire la remplace ; sans date communiquée, la date de la demande reste. `null` sans demande de révocation, si la ligne redevient active, est relancée ou est remplacée, ou si l\'information est indisponible.'
+            description: 'Date de révocation de la ligne d\'annuaire. C\'est d\'abord la date de la demande. Quand la ligne devient inactive, la date communiquée par l\'annuaire la remplace ; sans date communiquée, la date de la demande reste. `null` sans demande de révocation, si la ligne redevient active, est relancée ou est remplacée, ou si l\'information est indisponible.',
+            example: null
         },
         dateFrom: {
             type: 'string',
@@ -10911,6 +11373,7 @@ export const ReadMeEInvoicingDtoSchema = {
         mandatStatus: {
             nullable: true,
             description: 'The status of the PDP mandate',
+            example: 'signed',
             allOf: [
                 {
                     $ref: '#/components/schemas/PDPMandateStatus'
@@ -10920,15 +11383,24 @@ export const ReadMeEInvoicingDtoSchema = {
         addressingIdentifier: {
             type: 'string',
             nullable: true,
-            description: 'Identifiant d\'adressage dans l\'annuaire, à donner aux fournisseurs pour recevoir leurs factures électroniques. Il reste renvoyé après une révocation. `null` s\'il est inconnu ou indisponible.'
+            description: 'Identifiant d\'adressage dans l\'annuaire, à donner aux fournisseurs pour recevoir leurs factures électroniques. Il reste renvoyé après une révocation. `null` s\'il est inconnu ou indisponible.',
+            example: '123456782'
         },
         isLegacyMandate: {
             type: 'boolean',
-            description: 'Vrai si le mandat de facturation électronique est de la première version, qui se signe sans vérification d\'identité. Faux dans les autres cas, y compris sans mandat ou si l\'information est indisponible.'
+            description: 'Vrai si le mandat de facturation électronique est de la première version, qui se signe sans vérification d\'identité. Faux dans les autres cas, y compris sans mandat ou si l\'information est indisponible.',
+            example: false
         },
         platformTransfer: {
             nullable: true,
             description: 'Transfert de la facturation électronique d\'une autre plateforme vers Abby ; `status` en donne l\'état. `null` sans transfert à signaler ou si l\'information est indisponible.',
+            example: {
+                externalRef: '017887de-5c00-7a35-9c0e-3f6a1b2c4d20',
+                status: 'ACCEPTED',
+                previousPlatformAccepted: true,
+                previousPlatformName: null,
+                requestedEffectiveDate: null
+            },
             type: 'object',
             allOf: [
                 {
@@ -10939,17 +11411,20 @@ export const ReadMeEInvoicingDtoSchema = {
         missingFields: {
             type: 'array',
             description: 'Champs du profil de l\'entreprise à compléter pour l\'inscription à l\'annuaire. `legalStatus` y figure aussi quand la forme juridique n\'est pas reconnue. Tableau vide si le profil est complet ou si l\'information est indisponible.',
+            example: [],
             items: {
                 $ref: '#/components/schemas/CompanyProfileField'
             }
         },
         hasDirectoryLine: {
             type: 'boolean',
-            description: 'Vrai si la ligne d\'annuaire de l\'entreprise a été créée, quel que soit son état (`directoryLineStatus`). Faux si elle ne l\'est pas encore, y compris après un échec de l\'inscription (`registrationStatus`), ou si l\'information est indisponible.'
+            description: 'Vrai si la ligne d\'annuaire de l\'entreprise a été créée, quel que soit son état (`directoryLineStatus`). Faux si elle ne l\'est pas encore, y compris après un échec de l\'inscription (`registrationStatus`), ou si l\'information est indisponible.',
+            example: true
         },
         failureKind: {
             nullable: true,
             description: 'Cause du dernier échec de l\'inscription à l\'annuaire. `TECHNICAL` : cet échec est sans lien avec les données de l\'entreprise. Le profil actuel peut quand même être incomplet : `missingFields` donne les champs à compléter. `null` : l\'inscription n\'est pas en échec (`registrationStatus` différent de `FAILED`), cause non technique ou inconnue, ou information indisponible.',
+            example: null,
             allOf: [
                 {
                     $ref: '#/components/schemas/RegistrationFailureKind'
@@ -10980,7 +11455,7 @@ export const ReadMeEInvoicingDtoSchema = {
         currentPlatformName: {
             type: 'string',
             nullable: true,
-            example: 'Qonto',
+            example: 'Plateforme Exemple',
             description: 'Nom de la plateforme à laquelle l\'annuaire rattachait l\'entreprise lors de sa dernière observation disponible, la même que pour `heldByOtherPlatform`. `null` s\'il est inconnu, ou quand `heldByOtherPlatform` vaut `false`.'
         },
         platformChoice: {
@@ -11029,6 +11504,7 @@ export const ReadMePlatformTransferDtoSchema = {
         },
         status: {
             description: 'État du transfert : `REQUESTED` (demandé ou en cours), `ACCEPTED` (accepté par l\'ancienne plateforme, ou terminé), `REFUSED` (refusé, contesté, annulé ou en échec), `CLOSED` (dossier clos).',
+            example: 'ACCEPTED',
             allOf: [
                 {
                     $ref: '#/components/schemas/PlatformTransferStatus'
@@ -11037,12 +11513,13 @@ export const ReadMePlatformTransferDtoSchema = {
         },
         previousPlatformAccepted: {
             type: 'boolean',
-            description: 'Vrai si l\'ancienne plateforme a accepté le transfert (`status` vaut `ACCEPTED` ou `CLOSED`).'
+            description: 'Vrai si l\'ancienne plateforme a accepté le transfert (`status` vaut `ACCEPTED` ou `CLOSED`).',
+            example: true
         },
         previousPlatformName: {
             type: 'string',
             nullable: true,
-            example: 'Qonto',
+            example: 'Plateforme Exemple',
             description: 'Nom de la plateforme que l\'entreprise quitte. `null` s\'il est inconnu. Certains transferts ne le communiquent jamais.'
         },
         requestedEffectiveDate: {
@@ -11097,12 +11574,12 @@ export const ReadOpportunityDtoSchema = {
         id: {
             type: 'string',
             description: 'The opportunity ID',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d0f'
         },
         createdAt: {
             type: 'number',
             description: 'The creation date as Unix timestamp',
-            example: 1700000000
+            example: 1772442000
         },
         name: {
             type: 'string',
@@ -11117,7 +11594,7 @@ export const ReadOpportunityDtoSchema = {
         dueDate: {
             type: 'number',
             description: 'The due date as Unix timestamp',
-            example: 1700000000
+            example: 1774915200
         },
         amount: {
             type: 'number',
@@ -11127,7 +11604,7 @@ export const ReadOpportunityDtoSchema = {
         rank: {
             type: 'string',
             description: 'The rank for ordering',
-            example: '0|hzzzzz:'
+            example: '0|i00007:'
         },
         customerId: {
             type: 'string',
@@ -11149,6 +11626,19 @@ export const ReadOpportunityDtoSchema = {
         },
         customer: {
             description: 'The customer of the opportunity',
+            example: {
+                id: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d0e',
+                legacyId: '507f1f77bcf86cd799439011',
+                billingAddress: {
+                    line1: '12 rue des Exemples',
+                    city: 'Paris',
+                    zipCode: '75011',
+                    country: 'FR'
+                },
+                deliveryAddressIsSame: false,
+                token: '00000000-0000-4000-8000-000000000004',
+                test: false
+            },
             allOf: [
                 {
                     $ref: '#/components/schemas/ReadCustomerDto'
@@ -11225,8 +11715,8 @@ export const ReadOpportunityListDtoSchema = {
         },
         totalAmount: {
             type: 'number',
-            description: 'Total amount of all opportunities matching the filter criteria (not just the current page)',
-            example: 15000
+            description: 'Total amount of all opportunities matching the filter criteria (not just the current page), in cents',
+            example: 150000
         }
     },
     required: [
@@ -11248,16 +11738,22 @@ export const ReadOpportunityListItemDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d05'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Website redesign'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'The amount in cents',
+            example: 150000
         },
         dueDate: {
-            type: 'number'
+            type: 'number',
+            description: 'The due date as Unix timestamp; absent without due date',
+            example: 1774915200
         },
         customer: {
             $ref: '#/components/schemas/ReadCustomerDto'
@@ -11315,28 +11811,37 @@ export const ReadOrganizationDtoSchema = {
             }
         },
         id: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d02'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Acme Corporation'
         },
         commercialName: {
-            type: 'string'
+            type: 'string',
+            example: 'Acme Corp'
         },
         emails: {
+            example: [
+                'contact@example.com'
+            ],
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         siret: {
-            type: 'string'
+            type: 'string',
+            example: '12345678200010'
         },
         vatNumber: {
-            type: 'string'
+            type: 'string',
+            example: 'FR11123456782'
         },
         countContacts: {
-            type: 'number'
+            type: 'number',
+            example: 0
         },
         billingAddress: {
             $ref: '#/components/schemas/ClientAddressDto'
@@ -11348,39 +11853,81 @@ export const ReadOrganizationDtoSchema = {
             $ref: '#/components/schemas/BankInformationsDto'
         },
         notes: {
-            type: 'string'
+            type: 'string',
+            description: 'Notes sur l’organisation. `null` : aucune note. `POST /organization` ne les enregistre pas.',
+            nullable: true,
+            example: null
         },
         createdAt: {
             type: 'number',
-            description: 'Contact creation timestamp',
+            description: 'Date de création de l’organisation (timestamp Unix, en secondes).',
             example: 1617187200
         },
         archivedAt: {
             type: 'number',
-            description: 'Contact archival timestamp',
-            example: 1617187200
+            description: 'Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.',
+            example: 1648723200
         },
         hasBillings: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         test: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         }
     },
     required: [
         'id',
         'name',
-        'commercialName',
         'emails',
-        'siret',
-        'vatNumber',
         'countContacts',
-        'billingAddress',
-        'deliveryAddress',
-        'bankInformations',
         'notes',
         'createdAt',
-        'archivedAt',
+        'hasBillings',
+        'test'
+    ]
+} as const;
+
+export const ReadOrganizationListItemDtoSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d02'
+        },
+        name: {
+            type: 'string',
+            example: 'Acme Corporation'
+        },
+        countContacts: {
+            type: 'number',
+            example: 0
+        },
+        createdAt: {
+            type: 'number',
+            description: 'Date de création de l’organisation (timestamp Unix, en secondes).',
+            example: 1617187200
+        },
+        archivedAt: {
+            type: 'number',
+            description: 'Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.',
+            example: 1648723200
+        },
+        hasBillings: {
+            type: 'boolean',
+            example: false
+        },
+        test: {
+            type: 'boolean',
+            example: false
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'countContacts',
+        'createdAt',
         'hasBillings',
         'test'
     ]
@@ -11428,9 +11975,10 @@ export const ReadOrganizationsDtoSchema = {
             example: null
         },
         docs: {
+            description: 'Organisations de la page. `GET /organization/{id}` renvoie les autres champs d’une organisation.',
             type: 'array',
             items: {
-                $ref: '#/components/schemas/ReadOrganizationDto'
+                $ref: '#/components/schemas/ReadOrganizationListItemDto'
             }
         }
     },
@@ -11519,6 +12067,7 @@ export const ReadPaymentMethodUsedSchema = {
     type: 'object',
     properties: {
         value: {
+            example: 1,
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethodLegacy'
@@ -11543,7 +12092,7 @@ export const ReadProductDtoSchema = {
         },
         type: {
             description: 'Type of the product',
-            example: 'sale_of_goods',
+            example: 'service_delivery',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -11552,7 +12101,7 @@ export const ReadProductDtoSchema = {
         },
         unit: {
             description: 'Unit of measurement for the product',
-            example: 'unit',
+            example: 'hour',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductUnit'
@@ -11562,7 +12111,7 @@ export const ReadProductDtoSchema = {
         designation: {
             type: 'string',
             description: 'Name or title of the product',
-            example: 'Premium Widget'
+            example: 'Conseil en gestion'
         },
         description: {
             type: 'string',
@@ -11576,7 +12125,7 @@ export const ReadProductDtoSchema = {
         },
         vatCode: {
             description: 'VAT code applicable to this product',
-            example: 'FR_00HT',
+            example: 'FR_2000',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -11595,12 +12144,12 @@ export const ReadProductDtoSchema = {
         isDeliveryOfGood: {
             type: 'boolean',
             description: 'Indicates if the product involves delivery of physical goods',
-            example: true
+            example: false
         },
         taxesIncluded: {
             type: 'boolean',
             description: 'Indicates if the prices include taxes',
-            example: true
+            example: false
         },
         purchasePrice: {
             type: 'number',
@@ -11617,27 +12166,27 @@ export const ReadProductDtoSchema = {
         unitPrice: {
             type: 'number',
             description: 'Price per unit without taxes',
-            example: 1999
+            example: 9000
         },
         priceWithoutTaxes: {
             type: 'number',
             description: 'Total price without taxes',
-            example: 1999
+            example: 9000
         },
         vatAmount: {
             type: 'number',
             description: 'VAT amount',
-            example: 0
+            example: 1800
         },
         priceWithTaxes: {
             type: 'number',
             description: 'Total price including taxes',
-            example: 1999
+            example: 10800
         },
         stock: {
             type: 'number',
             description: 'Stock',
-            example: 20
+            example: 0
         },
         image: {
             nullable: true,
@@ -11701,7 +12250,7 @@ export const ReadProductListItemDtoSchema = {
             example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d04'
         },
         type: {
-            example: 'sale_of_goods',
+            example: 'service_delivery',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -11709,7 +12258,7 @@ export const ReadProductListItemDtoSchema = {
             ]
         },
         unit: {
-            example: 'unit',
+            example: 'hour',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductUnit'
@@ -11718,7 +12267,7 @@ export const ReadProductListItemDtoSchema = {
         },
         designation: {
             type: 'string',
-            example: 'Premium Widget'
+            example: 'Conseil en gestion'
         },
         description: {
             type: 'string',
@@ -11729,7 +12278,7 @@ export const ReadProductListItemDtoSchema = {
             nullable: true
         },
         vatCode: {
-            example: 'FR_00HT',
+            example: 'FR_2000',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -11746,11 +12295,11 @@ export const ReadProductListItemDtoSchema = {
         },
         isDeliveryOfGood: {
             type: 'boolean',
-            example: true
+            example: false
         },
         taxesIncluded: {
             type: 'boolean',
-            example: true
+            example: false
         },
         purchasePrice: {
             type: 'number',
@@ -11763,27 +12312,27 @@ export const ReadProductListItemDtoSchema = {
         unitPrice: {
             type: 'number',
             description: 'Price per unit without taxes',
-            example: 1999
+            example: 9000
         },
         priceWithoutTaxes: {
             type: 'number',
             description: 'Total price without taxes',
-            example: 1999
+            example: 9000
         },
         vatAmount: {
             type: 'number',
             description: 'VAT amount',
-            example: 0
+            example: 1800
         },
         priceWithTaxes: {
             type: 'number',
             description: 'Total price including taxes',
-            example: 1999
+            example: 10800
         },
         stock: {
             type: 'number',
             description: 'Stock',
-            example: 20
+            example: 0
         },
         image: {
             nullable: true,
@@ -11943,26 +12492,32 @@ export const ReadPurchaseRegisterItemDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            description: 'The id of the purchase register entry'
+            description: 'The id of the purchase register entry',
+            example: 'acbook_019ce161-a9c0-7a35-9c0e-3f6a1b2c4e03'
         },
         label: {
             type: 'string',
-            description: 'The label of the purchase register entry'
+            description: 'The label of the purchase register entry',
+            example: 'Logiciel de dessin'
         },
         reference: {
             type: 'string',
-            description: 'The reference of the purchase register entry'
+            description: 'The reference of the purchase register entry',
+            example: 'FA-2026-118'
         },
         amount: {
             type: 'number',
-            description: 'The amount of the purchase register entry'
+            description: 'The amount of the purchase register entry',
+            example: 12000
         },
         vatAmount: {
             type: 'number',
-            description: 'The vat amount of the purchase register entry'
+            description: 'The vat amount of the purchase register entry',
+            example: 2000
         },
         paymentMethod: {
             description: 'The payment method of the purchase register entry',
+            example: 'credit_card',
             allOf: [
                 {
                     $ref: '#/components/schemas/PaymentMethod'
@@ -12001,19 +12556,23 @@ export const ReadPurchaseRegisterItemDtoSchema = {
         },
         hasTransaction: {
             type: 'boolean',
-            description: 'The has transaction of the purchase register entry'
+            description: 'The has transaction of the purchase register entry',
+            example: false
         },
         fileCount: {
             type: 'number',
-            description: 'The file count of the purchase register entry'
+            description: 'The file count of the purchase register entry',
+            example: 0
         },
         createdAt: {
             type: 'number',
-            description: 'The created at of the purchase register entry'
+            description: 'The created at of the purchase register entry',
+            example: 1773307800
         },
         updatedAt: {
             type: 'number',
-            description: 'The updated at of the purchase register entry'
+            description: 'The updated at of the purchase register entry',
+            example: 1773307800
         }
     },
     required: [
@@ -12038,22 +12597,27 @@ export const ReadPurchaseRegisterLineDtoSchema = {
     properties: {
         id: {
             type: 'string',
-            description: 'The id of the purchase register line'
+            description: 'The id of the purchase register line',
+            example: '019ce161-a9c0-7a35-9c0e-3f6a1b2c4e05'
         },
         label: {
             type: 'string',
-            description: 'The label of the purchase register line'
+            description: 'The label of the purchase register line',
+            example: 'Logiciel de dessin'
         },
         amount: {
             type: 'number',
-            description: 'The amount of the purchase register line'
+            description: 'The amount of the purchase register line',
+            example: 12000
         },
         vatAmount: {
             type: 'number',
-            description: 'The vat amount of the purchase register line'
+            description: 'The vat amount of the purchase register line',
+            example: 2000
         },
         vatCode: {
             description: 'The vat code of the purchase register line',
+            example: 'FR_2000',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -12062,15 +12626,18 @@ export const ReadPurchaseRegisterLineDtoSchema = {
         },
         vatRate: {
             type: 'number',
-            description: 'The vat rate of the purchase register line'
+            description: 'The vat rate of the purchase register line',
+            example: 2000
         },
         isPersonal: {
             type: 'boolean',
-            description: 'Whether the purchase register line is a personal expense: it was flagged as personal, or its accounting account number starts with 9'
+            description: 'Whether the purchase register line is a personal expense: it was flagged as personal, or its accounting account number starts with 9',
+            example: false
         },
         hasVatRate: {
             type: 'boolean',
-            description: 'Whether the purchase register line was recorded with a VAT rate, "Hors Taxe" (FR_00HT) included. When false, `vatCode` is FR_00HT by default'
+            description: 'Whether the purchase register line was recorded with a VAT rate, "Hors Taxe" (FR_00HT) included. When false, `vatCode` is FR_00HT by default',
+            example: true
         },
         accountingAccount: {
             description: 'The accounting account of the purchase register line',
@@ -12098,15 +12665,131 @@ export const ReadRegulationsDtoSchema = {
     type: 'object',
     properties: {
         commission: {
-            type: 'number'
+            type: 'number',
+            description: 'Commission retenue par le prestataire de paiement, en centimes.',
+            example: 250
         },
         lossOfValueChangeRate: {
-            type: 'number'
+            type: 'number',
+            description: 'Perte de change, en centimes.',
+            example: 50
         }
     },
     required: [
         'commission',
         'lossOfValueChangeRate'
+    ]
+} as const;
+
+export const ReadSavedOrganizationDtoSchema = {
+    type: 'object',
+    properties: {
+        language: {
+            description: 'The client\'s preferred language for billing',
+            example: 'en',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BillingLocale'
+                }
+            ]
+        },
+        currency: {
+            description: 'The client\'s preferred currency for transactions',
+            example: 'USD',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/CurrencyCode'
+                }
+            ]
+        },
+        id: {
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d02'
+        },
+        name: {
+            type: 'string',
+            example: 'Acme Corporation'
+        },
+        commercialName: {
+            type: 'string',
+            example: 'Acme Corp'
+        },
+        emails: {
+            example: [
+                'contact@example.com'
+            ],
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        siret: {
+            type: 'string',
+            example: '12345678200010'
+        },
+        vatNumber: {
+            type: 'string',
+            example: 'FR11123456782'
+        },
+        countContacts: {
+            type: 'number',
+            example: 0
+        },
+        billingAddress: {
+            $ref: '#/components/schemas/ClientAddressDto'
+        },
+        deliveryAddress: {
+            $ref: '#/components/schemas/ClientAddressDto'
+        },
+        bankInformations: {
+            $ref: '#/components/schemas/BankInformationsDto'
+        },
+        notes: {
+            type: 'string',
+            description: 'Notes sur l’organisation. `null` : aucune note. `POST /organization` ne les enregistre pas.',
+            nullable: true,
+            example: null
+        },
+        createdAt: {
+            type: 'number',
+            description: 'Date de création de l’organisation (timestamp Unix, en secondes).',
+            example: 1617187200
+        },
+        archivedAt: {
+            type: 'number',
+            description: 'Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.',
+            example: 1648723200
+        },
+        hasBillings: {
+            type: 'boolean',
+            example: false
+        },
+        test: {
+            type: 'boolean',
+            example: false
+        },
+        paymentMethods: {
+            type: 'array',
+            description: 'Modes de paiement de l’organisation, tels que la requête les envoie. `null` si elle envoie `null`.',
+            nullable: true,
+            example: [
+                'cheque',
+                'stripe'
+            ],
+            items: {
+                $ref: '#/components/schemas/PaymentMethod'
+            }
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'emails',
+        'countContacts',
+        'notes',
+        'createdAt',
+        'hasBillings',
+        'test'
     ]
 } as const;
 
@@ -12151,6 +12834,7 @@ export const ReadStructureDtoSchema = {
     type: 'object',
     properties: {
         type: {
+            example: 'standard',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThemeStructure'
@@ -12163,16 +12847,17 @@ export const ReadStructureDtoSchema = {
         },
         creatorDescription: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         creatorImageUrl: {
             type: 'string',
             nullable: true,
-            example: '/plans/mini_abby_free.svg'
+            example: 'https://presets.abby.fr/creator/abby.svg'
         },
         thumbnailUrl: {
             type: 'string',
-            example: '/billing/templates/template-1.png'
+            example: 'https://presets.abby.fr/thumbnail-structure/standard.png'
         }
     },
     required: [
@@ -12210,22 +12895,60 @@ export const ReadTableDtoSchema = {
     type: 'object',
     properties: {
         columns: {
+            example: [
+                {
+                    name: 'number',
+                    active: true
+                },
+                {
+                    name: 'description',
+                    active: true
+                },
+                {
+                    name: 'unity',
+                    active: true
+                },
+                {
+                    name: 'quantity',
+                    active: true
+                },
+                {
+                    name: 'unit_price_without_tax',
+                    active: true
+                },
+                {
+                    name: 'tva',
+                    active: true
+                },
+                {
+                    name: 'total_without_tax',
+                    active: true
+                },
+                {
+                    name: 'total_with_tax',
+                    active: true
+                }
+            ],
             type: 'array',
             items: {
                 $ref: '#/components/schemas/ReadColumnDto'
             }
         },
         alternateRows: {
-            type: 'boolean'
+            type: 'boolean',
+            example: false
         },
         showBorders: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         coloredHeader: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         borderRadius: {
-            type: 'number'
+            type: 'number',
+            example: 0
         }
     },
     required: [
@@ -12241,7 +12964,8 @@ export const ReadTaskCollectionDtoSchema = {
     type: 'object',
     properties: {
         totalItems: {
-            type: 'number'
+            type: 'number',
+            example: 1
         },
         data: {
             type: 'array',
@@ -12260,7 +12984,8 @@ export const ReadTaskCustomerDtoSchema = {
     type: 'object',
     properties: {
         _id: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000c2'
         },
         tiersPrestationIsActivatedForThisCustomer: {
             type: 'boolean'
@@ -12319,17 +13044,21 @@ export const ReadTaskDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d08'
         },
         companyId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         name: {
-            type: 'string'
+            type: 'string',
+            example: 'Prepare the quote'
         },
         description: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '<p>Two options, with and without maintenance.</p>'
         },
         customerId: {
             type: 'string',
@@ -12373,7 +13102,9 @@ export const ReadTaskDtoSchema = {
         },
         priority: {
             type: 'number',
-            nullable: true
+            nullable: true,
+            description: 'Priorité : de `1` (la plus haute) à `4` dans l’application. `null` : aucune priorité.',
+            example: 2
         },
         doneAt: {
             format: 'date-time',
@@ -12381,23 +13112,28 @@ export const ReadTaskDtoSchema = {
             nullable: true
         },
         rank: {
-            type: 'string'
+            type: 'string',
+            example: '0|hzzzzz:'
         },
         opportunityRank: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         dateRank: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         createdAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-02T09:00:00.000Z'
         },
         updatedAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-02T09:00:00.000Z'
         },
         deletedAt: {
             format: 'date-time',
@@ -12463,7 +13199,8 @@ export const ReadTaskListCustomerDtoSchema = {
     type: 'object',
     properties: {
         _id: {
-            type: 'string'
+            type: 'string',
+            example: '69a5400000000000000000c2'
         },
         tiersPrestationIsActivatedForThisCustomer: {
             type: 'boolean'
@@ -12523,11 +13260,13 @@ export const ReadTaskListDtoSchema = {
         },
         totalDocs: {
             type: 'number',
-            description: 'Tasks of the company that pass the filters, whatever the cursor'
+            description: 'Tasks of the company that pass the filters, whatever the cursor',
+            example: 1
         },
         limit: {
             type: 'number',
-            description: 'Requested page size'
+            description: 'Requested page size',
+            example: 20
         }
     },
     required: [
@@ -12541,42 +13280,53 @@ export const ReadTaskListItemDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d08'
         },
         companyId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         createdAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-02T09:00:00.000Z'
         },
         updatedAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-02T09:00:00.000Z'
         },
         name: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'Prepare the quote'
         },
         rank: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '0|hzzzzz:'
         },
         opportunityRank: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         dateRank: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: null
         },
         description: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '<p>Two options, with and without maintenance.</p>'
         },
         priority: {
             type: 'number',
-            nullable: true
+            nullable: true,
+            description: 'Priorité : de `1` (la plus haute) à `4` dans l’application. `null` : aucune priorité.',
+            example: 2
         },
         customer: {
             nullable: true,
@@ -12637,13 +13387,16 @@ export const ReadTaskListLocationDtoSchema = {
     type: 'object',
     properties: {
         address: {
-            type: 'string'
+            type: 'string',
+            example: '12 rue des Exemples'
         },
         city: {
-            type: 'string'
+            type: 'string',
+            example: 'Paris'
         },
         zipCode: {
-            type: 'string'
+            type: 'string',
+            example: '75011'
         },
         additionalAddress: {
             type: 'string'
@@ -12664,10 +13417,13 @@ export const ReadTaskListOpportunityDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d09'
         },
         amount: {
-            type: 'number'
+            type: 'number',
+            description: 'Montant de l’opportunité, en centimes.',
+            example: 100000
         },
         name: {
             type: 'string',
@@ -12727,11 +13483,13 @@ export const ReadTaskOpportunityDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d05'
         },
         name: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'Website redesign'
         }
     },
     required: [
@@ -12744,37 +13502,46 @@ export const ReadTaskV2ListItemDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d07'
         },
         name: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: 'Call the client back'
         },
         description: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '<p>Confirm the delivery date.</p>'
         },
         priority: {
             type: 'number',
-            nullable: true
+            nullable: true,
+            description: 'From 1 (highest) to 4 in the application, a range that the API does not enforce; null without priority',
+            example: 1
         },
         dueDate: {
             type: 'string',
             nullable: true,
-            description: 'ISO-8601 date-time'
+            description: 'ISO-8601 date-time',
+            example: '2026-03-10T09:00:00.000Z'
         },
         doneAt: {
             type: 'string',
             nullable: true,
-            description: 'ISO-8601 date-time; null while the task is not done'
+            description: 'ISO-8601 date-time; null while the task is not done',
+            example: null
         },
         customerId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '69a5400000000000000000c1'
         },
         opportunityId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d05'
         },
         opportunity: {
             description: 'Null without opportunity, or when it is deleted or not found',
@@ -12789,20 +13556,27 @@ export const ReadTaskV2ListItemDtoSchema = {
                         null
                     ]
                 }
-            ]
+            ],
+            example: {
+                id: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d05',
+                name: 'Website redesign'
+            }
         },
         rank: {
             type: 'string',
             nullable: true,
-            description: 'Rank of the requested sort'
+            description: 'Rank of the requested sort',
+            example: '0|hzzzzz:'
         },
         createdAt: {
             type: 'string',
-            description: 'ISO-8601 date-time'
+            description: 'ISO-8601 date-time',
+            example: '2026-03-02T09:00:00.000Z'
         },
         updatedAt: {
             type: 'string',
-            description: 'ISO-8601 date-time'
+            description: 'ISO-8601 date-time',
+            example: '2026-03-02T09:00:00.000Z'
         }
     },
     required: [
@@ -12867,9 +13641,11 @@ export const ReadThirdPartyDtoSchema = {
     type: 'object',
     properties: {
         id: {
-            type: 'string'
+            type: 'string',
+            example: 'tparty_019cadc6-9a80-7a35-9c0e-3f6a1b2c4d0b'
         },
         type: {
+            example: 'provider',
             allOf: [
                 {
                     $ref: '#/components/schemas/ThirdPartyType'
@@ -12886,7 +13662,8 @@ export const ReadThirdPartyDtoSchema = {
             type: 'string'
         },
         companyId: {
-            type: 'string'
+            type: 'string',
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d0a'
         },
         commercialName: {
             type: 'string'
@@ -12934,7 +13711,8 @@ export const ReadThirdPartyDtoSchema = {
             type: 'string'
         },
         accountingAccountId: {
-            type: 'string'
+            type: 'string',
+            example: '019cadc6-9a80-7a35-9c0e-3f6a1b2c4d0c'
         },
         accountingAccount: {
             type: 'object'
@@ -13210,15 +13988,27 @@ export const ReadUploadThemeAssetDtoSchema = {
     type: 'object',
     properties: {
         asset: {
-            $ref: '#/components/schemas/ReadThemeAssetDto'
+            example: {
+                category: 'logo',
+                source: 'upload',
+                id: '019c0650-1a40-7c3e-9b52-6d0f8e4a7c21',
+                url: 'https://example.com/uploads/019a2f10-5c00-7d41-8e2b-7c1f0a9b3e64/019c0650-19f2-7b08-8a3d-2f5c9e1b4d60.png?Expires=2085165258&Signature=example&Key-Pair-Id=EXAMPLE'
+            },
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ReadThemeAssetDto'
+                }
+            ]
         },
         signedUrl: {
             type: 'string',
-            description: 'Signed URL for direct S3 upload'
+            description: 'Signed URL for direct S3 upload',
+            example: 'https://example.com/uploads/019a2f10-5c00-7d41-8e2b-7c1f0a9b3e64/019c0650-19f2-7b08-8a3d-2f5c9e1b4d60.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=example'
         },
         isMockS3: {
             type: 'boolean',
-            description: 'True only on a test environment, where `signedUrl` requires a multipart PUT. Always false in production'
+            description: 'True only on a test environment, where `signedUrl` requires a multipart PUT. Always false in production',
+            example: false
         }
     },
     required: [
@@ -13325,23 +14115,30 @@ export const ReadWebhookDtoSchema = {
             type: 'string'
         },
         url: {
-            type: 'string'
+            type: 'string',
+            example: 'https://example.com/hooks/abby'
         },
         description: {
             type: 'string'
         },
         events: {
+            example: [
+                'task.created',
+                'task.updated'
+            ],
             type: 'array',
             items: {
                 type: 'string'
             }
         },
         isActivated: {
-            type: 'boolean'
+            type: 'boolean',
+            example: true
         },
         createdAt: {
             format: 'date-time',
-            type: 'string'
+            type: 'string',
+            example: '2026-03-02T09:00:00.000Z'
         }
     },
     required: [
@@ -13357,27 +14154,33 @@ export const ReceivedFlowStatusCountersDtoSchema = {
     properties: {
         received: {
             type: 'number',
-            description: 'Nombre de documents au statut « Reçue », y compris les documents rejetés (statut 213). Avoirs compris, sauf si `documentType` les exclut'
+            description: 'Nombre de documents au statut « Reçue », y compris les documents rejetés (statut 213). Avoirs compris, sauf si `documentType` les exclut',
+            example: 1
         },
         toPay: {
             type: 'number',
-            description: 'Nombre de factures à payer : statut « Reçue » et `remainingAmount` supérieur à 0. Les avoirs et les factures rejetées (statut 213) ne sont pas comptés'
+            description: 'Nombre de factures à payer : statut « Reçue » et `remainingAmount` supérieur à 0. Les avoirs et les factures rejetées (statut 213) ne sont pas comptés',
+            example: 1
         },
         late: {
             type: 'number',
-            description: 'Sous-ensemble de `toPay` dont l\'échéance est dépassée'
+            description: 'Sous-ensemble de `toPay` dont l\'échéance est dépassée',
+            example: 0
         },
         paid: {
             type: 'number',
-            description: 'Nombre de factures et d\'avoirs au statut 211 ou 212, sans condition sur `remainingAmount`'
+            description: 'Nombre de factures et d\'avoirs au statut 211 ou 212, sans condition sur `remainingAmount`',
+            example: 0
         },
         refused: {
             type: 'number',
-            description: 'Nombre de factures et d\'avoirs refusés (statut 210)'
+            description: 'Nombre de factures et d\'avoirs refusés (statut 210)',
+            example: 0
         },
         disputed: {
             type: 'number',
-            description: 'Nombre de factures et d\'avoirs en litige (statut 206, 207 ou 208)'
+            description: 'Nombre de factures et d\'avoirs en litige (statut 206, 207 ou 208)',
+            example: 0
         }
     },
     required: [
@@ -14353,7 +15156,7 @@ export const UpdateBillingDeliveryAddressDtoSchema = {
     properties: {
         deliveryAddress: {
             nullable: true,
-            description: 'Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.',
+            description: 'Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. Le document l’affiche si `displayDeliveryAddress` vaut `true` et si `line1` n’est pas vide.',
             type: 'object',
             allOf: [
                 {
@@ -14557,7 +15360,7 @@ export const UpdateBillingThemeDecorationDtoSchema = {
     properties: {
         decoration: {
             nullable: true,
-            description: 'Image de fond du document, qui remplace l’image actuelle. `null` ou absente : elle est retirée. Un modèle de créateur, comme `cubi_1`, ne l’affiche pas.',
+            description: 'Image de fond du document, qui remplace l’image actuelle. `null` ou absente : elle est retirée. Un modèle de créateur, comme `cubi_1`, ne l’affiche pas. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés.',
             type: 'object',
             allOf: [
                 {
@@ -14604,7 +15407,7 @@ export const UpdateBillingThemeDtoSchema = {
         },
         logo: {
             nullable: true,
-            description: 'Logo du document. Absent : le logo actuel est gardé ; `null` : il est retiré.',
+            description: 'Logo du document. Absent : le logo actuel est gardé ; `null` : il est retiré. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés. Le retrait efface les couleurs suggérées ; un nouveau logo les fait recalculer, sans garantie de résultat, et la réponse contient encore les anciennes. Les couleurs choisies ne changent pas.',
             type: 'object',
             allOf: [
                 {
@@ -14638,7 +15441,7 @@ export const UpdateBillingThemeDtoSchema = {
         },
         decoration: {
             nullable: true,
-            description: 'Image de fond du document. Absente : l’image actuelle est gardée ; `null` : elle est retirée. Un modèle de créateur ne l’affiche pas.',
+            description: 'Image de fond du document. Absente : l’image actuelle est gardée ; `null` : elle est retirée. Un modèle de créateur ne l’affiche pas. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés.',
             type: 'object',
             allOf: [
                 {
@@ -14648,7 +15451,7 @@ export const UpdateBillingThemeDtoSchema = {
         },
         footer: {
             nullable: true,
-            description: 'Logos du pied de page, qui remplacent les logos actuels. Absents : ils sont gardés ; `null` : ils sont retirés.',
+            description: 'Logos du pied de page, qui remplacent les logos actuels. Absents : ils sont gardés ; `null` : ils sont retirés. Chaque logo exige `presetId` ou `id` ; `presetId` l’emporte si les deux sont envoyés.',
             type: 'object',
             allOf: [
                 {
@@ -14697,7 +15500,7 @@ export const UpdateBillingThemeFooterDtoSchema = {
     properties: {
         footer: {
             nullable: true,
-            description: 'Logos du pied de page, qui remplacent les logos actuels. `null` ou absents : ils sont retirés.',
+            description: 'Logos du pied de page, qui remplacent les logos actuels. `null` ou absents : ils sont retirés. Chaque logo exige `presetId` ou `id` ; `presetId` l’emporte si les deux sont envoyés.',
             type: 'object',
             allOf: [
                 {
@@ -14735,7 +15538,7 @@ export const UpdateBillingThemeLogoDtoSchema = {
     properties: {
         logo: {
             nullable: true,
-            description: 'Logo du document, qui remplace le logo actuel. `null` ou absent : il est retiré.',
+            description: 'Logo du document, qui remplace le logo actuel. `null` ou absent : il est retiré. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés. Le retrait efface les couleurs suggérées ; un nouveau logo les fait recalculer, sans garantie de résultat, et la réponse contient encore les anciennes. Les couleurs choisies ne changent pas.',
             type: 'object',
             allOf: [
                 {
@@ -15081,7 +15884,7 @@ export const UpdateInvoiceDeliveryAddressDtoSchema = {
     properties: {
         deliveryAddress: {
             nullable: true,
-            description: 'Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.',
+            description: 'Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. Le document l’affiche si `displayDeliveryAddress` vaut `true` et si `line1` n’est pas vide.',
             type: 'object',
             allOf: [
                 {
@@ -15465,7 +16268,7 @@ export const UpdateOpportunityDtoSchema = {
         dueDate: {
             type: 'string',
             description: 'The due date as ISO date string YYYY-MM-DD (null to remove)',
-            example: '2025-11-26',
+            example: '2026-03-31',
             nullable: true
         },
         amount: {
@@ -15604,6 +16407,8 @@ export const UpdateProductDtoSchema = {
     type: 'object',
     properties: {
         type: {
+            description: 'Catégorie du produit. `purchasePrice` et `productMargin` différents de 0 sont refusés pour une autre catégorie que `sale_of_goods` ou `sale_of_manufactured_goods`.',
+            example: 'service_delivery',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductType'
@@ -15611,6 +16416,8 @@ export const UpdateProductDtoSchema = {
             ]
         },
         unit: {
+            description: 'Unité de vente du produit.',
+            example: 'hour',
             allOf: [
                 {
                     $ref: '#/components/schemas/ProductUnit'
@@ -15618,33 +16425,37 @@ export const UpdateProductDtoSchema = {
             ]
         },
         designation: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom du produit, non vide, de 255 caractères au plus.',
+            example: 'Conseil en gestion'
         },
         amountInCents: {
             type: 'number',
             description: 'The price of the product in cents',
-            example: 1999
+            example: 9500
         },
         purchasePrice: {
             type: 'number',
-            description: 'The purchase price of the product in cents',
-            example: 1000
+            description: 'The purchase price of the product in cents, for goods only'
         },
         productMargin: {
             type: 'number',
-            description: 'The margin of the product in percentage',
-            example: 10
+            description: 'The margin of the product in percentage, for goods only'
         },
         lockUnitPrice: {
             type: 'boolean',
             description: 'Whether the unit price is locked or not calculating from purchase price and product margin',
-            example: true,
+            example: false,
             default: false
         },
         taxesIncluded: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`true` : le prix de vente `amountInCents` est TTC. `false` ou absent : il est HT.',
+            example: false
         },
         vatCode: {
+            description: 'Taux de TVA du produit, utilisé pour calculer les prix HT et TTC.',
+            example: 'FR_2000',
             allOf: [
                 {
                     $ref: '#/components/schemas/VatCode'
@@ -15652,16 +16463,22 @@ export const UpdateProductDtoSchema = {
             ]
         },
         isDeliveryOfGood: {
-            type: 'boolean'
+            type: 'boolean',
+            description: 'Indique si la vente est une livraison de biens. `true` est refusé pour une autre catégorie que `sale_of_goods` ou `sale_of_manufactured_goods`. Absent : `false`.',
+            example: false
         },
         description: {
-            type: 'string'
+            type: 'string',
+            description: 'Description du produit, en HTML. Le HTML non autorisé et toutes les images sont retirés. Absent ou vide : la description actuelle est effacée.'
         },
         reference: {
-            type: 'string'
+            type: 'string',
+            description: 'Référence libre du produit. Absent ou vide : la référence actuelle est effacée.'
         },
         stock: {
-            type: 'number'
+            type: 'number',
+            description: 'Quantité en stock, qui remplace la quantité actuelle. Absent : elle passe à `0`, sans mouvement de stock valide ; envoyer `0` pour vider le stock. Un service, ou un produit vendu dans une unité sans stock comme `hour`, garde toujours `0`, sans mouvement de stock. Sinon, une quantité envoyée différente de la précédente ajoute un mouvement de stock si la gestion des stocks est activée.',
+            example: 0
         },
         imageFileId: {
             type: 'string',
@@ -15708,7 +16525,7 @@ export const UpdatePurchaseRegisterDtoSchema = {
         },
         label: {
             type: 'string',
-            description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
+            description: 'Libellé de l’achat, repris sur ses écritures comptables. Si l’achat est lié à une transaction bancaire, `PUT /v3/purchaseRegister/{id}` garde le libellé bancaire des écritures. Les libellés de `entries` et de `lines` dans la réponse affichent alors le libellé bancaire complet, ou le nouveau libellé de l’achat si ce libellé complet manque.'
         },
         reference: {
             type: 'string',
@@ -15743,20 +16560,25 @@ export const UpdateTaskDtoSchema = {
     type: 'object',
     properties: {
         name: {
-            type: 'string'
+            type: 'string',
+            description: 'Nom de la tâche. Absent : le nom actuel est gardé.'
         },
         description: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Description de la tâche, en HTML. Le HTML non autorisé est retiré. Absent : la description actuelle est gardée ; `null` : elle est vidée.'
         },
         afterRank: {
-            type: 'string'
+            type: 'string',
+            description: 'Rang d’une tâche (`rank`, `dateRank` ou `opportunityRank`, selon `rankMode`). La tâche est placée juste avant la tâche qui porte ce rang. Absent : les rangs actuels sont gardés, même si `dueDate` ou `opportunityId` change.'
         },
         customerId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : le client actuel est gardé ; `null` : il est retiré.'
         },
         rankMode: {
+            description: 'Rang modifié par `afterRank` : `rank`, `date` ou `opportunity`. Absent : `rank`. Sans effet si `afterRank` est absent.',
             allOf: [
                 {
                     $ref: '#/components/schemas/RankTaskMode'
@@ -15765,21 +16587,25 @@ export const UpdateTaskDtoSchema = {
         },
         opportunityId: {
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Identifiant (UUID) de l’opportunité. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404. Absent : l’opportunité actuelle est gardée ; `null` : elle est retirée.'
         },
         priority: {
             type: 'number',
-            nullable: true
+            nullable: true,
+            description: 'Priorité de la tâche. L’application propose `1` (la plus haute) à `4`, mais la route n’impose pas ces valeurs. Absent : la priorité actuelle est gardée ; `null` : elle est retirée.'
         },
         dueDate: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Échéance de la tâche, au format ISO 8601. Absent : l’échéance actuelle est gardée ; `null` : elle est retirée.'
         },
         doneAt: {
             format: 'date-time',
             type: 'string',
-            nullable: true
+            nullable: true,
+            description: 'Date à laquelle la tâche a été terminée, au format ISO 8601. Une date marque la tâche comme terminée ; `null` la rouvre. Absent : l’état actuel est gardé.'
         }
     }
 } as const;
@@ -15891,12 +16717,19 @@ export const UpdateWebhookV2DtoSchema = {
         },
         events: {
             type: 'array',
+            example: [
+                'task.created',
+                'task.updated'
+            ],
+            description: 'Événements à recevoir, au moins un. Cette liste remplace la liste actuelle. Absent : la liste actuelle est gardée.',
             items: {
                 $ref: '#/components/schemas/PublicWebhookEvent'
             }
         },
         isActivated: {
-            type: 'boolean'
+            type: 'boolean',
+            description: '`false` : le webhook ne reçoit plus aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`). `true` : il les reçoit. Absent : la valeur actuelle est gardée.',
+            example: false
         }
     }
 } as const;
@@ -16016,7 +16849,7 @@ export const UserDtoSchema = {
         id: {
             type: 'string',
             description: 'Identifiant unique de l\'utilisateur',
-            example: '123e4567-e89b-12d3-a456-426614174000'
+            example: '017887de-5c00-7a35-9c0e-3f6a1b2c4d10'
         },
         email: {
             type: 'string',
@@ -16192,7 +17025,8 @@ export const WebhookV2DtoSchema = {
         events: {
             description: 'Stored names; a webhook created outside /v2 may hold names outside the public list',
             example: [
-                'opportunity.created'
+                'task.created',
+                'task.updated'
             ],
             type: 'array',
             items: {
