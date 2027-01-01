@@ -137,7 +137,7 @@ export type BankInformationDto = {
      */
     iban: string;
     /**
-     * Titulaire du compte, en texte libre. Le document l’affiche comme nom de la banque.
+     * Texte libre, avec deux usages. Le document l’affiche comme nom de la banque avec les coordonnées bancaires, sur la ligne « Banque » de la plupart des modèles, si le virement est un moyen de paiement. La facture électronique le transmet comme nom du compte à créditer.
      */
     holder: string;
 };
@@ -701,7 +701,7 @@ export type CreateIncomeBookItemDto = {
      */
     isTaxIncluded?: boolean;
     /**
-     * Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif.
+     * Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif. `POST /incomeBook` demande en arrière-plan un cachet électronique pour ce fichier, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.
      */
     file?: {
         [key: string]: unknown;
@@ -858,11 +858,11 @@ export type CreateProductDto = {
      */
     amountInCents?: number;
     /**
-     * The purchase price of the product in cents
+     * The purchase price of the product in cents, for goods only
      */
     purchasePrice?: number;
     /**
-     * The margin of the product in percentage
+     * The margin of the product in percentage, for goods only
      */
     productMargin?: number;
     /**
@@ -921,7 +921,7 @@ export type CreatePurchaseRegisterDto = {
      */
     thirdPartyId: string;
     /**
-     * Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.
+     * Libellé de l’achat, repris sur ses écritures comptables. Si l’achat est lié à une transaction bancaire, `PUT /v3/purchaseRegister/{id}` garde le libellé bancaire des écritures. Les libellés de `entries` et de `lines` dans la réponse affichent alors le libellé bancaire complet, ou le nouveau libellé de l’achat si ce libellé complet manque.
      */
     label: string;
     /**
@@ -939,13 +939,37 @@ export type CreatePurchaseRegisterDto = {
 };
 
 export type CreateTaskDto = {
+    /**
+     * Nom de la tâche.
+     */
     name: string;
+    /**
+     * Description de la tâche, en HTML. Le HTML non autorisé est retiré. `null` : la description enregistrée est vide.
+     */
     description: string | null;
+    /**
+     * Rang d’une tâche (`rank`, `dateRank` ou `opportunityRank`, selon `rankMode`). La nouvelle tâche est placée juste avant la tâche qui porte ce rang. Absent : elle est placée à la fin. Sans effet si `rankMode` vaut `rank`.
+     */
     afterRank?: string;
+    /**
+     * Rang auquel `afterRank` s’applique : `date` (effectif avec `dueDate`) ou `opportunity` (effectif avec `opportunityId`). Absent : `afterRank` s’applique à `rank`. Avec la valeur `rank`, `afterRank` est ignoré.
+     */
     rankMode?: RankTaskMode;
+    /**
+     * Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. `null` ou absent : aucun client.
+     */
     customerId?: string | null;
+    /**
+     * Identifiant (UUID) de l’opportunité. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404. `null` ou absent : aucune opportunité.
+     */
     opportunityId?: string | null;
+    /**
+     * Priorité de la tâche. L’application propose `1` (la plus haute) à `4`, mais la route n’impose pas ces valeurs. La priorité ne change pas l’ordre des tâches. `null` ou absent : aucune priorité.
+     */
     priority?: number | null;
+    /**
+     * Échéance de la tâche, au format ISO 8601. `null` ou absent : aucune échéance.
+     */
     dueDate?: Date | null;
 };
 
@@ -1021,9 +1045,21 @@ export type CreateThirdPartyDto = {
 };
 
 export type CreateWebhookDto = {
+    /**
+     * Description libre du webhook. Absent : aucune description.
+     */
     description?: string;
+    /**
+     * `true` : le webhook reçoit les événements. `false` : il est enregistré mais ne reçoit aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`).
+     */
     isActivated: boolean;
+    /**
+     * Adresse `https://` publique qui reçoit les événements. Une adresse avec identifiants ou qui mène à un réseau interne renvoie une erreur 400.
+     */
     url: string;
+    /**
+     * Événements à recevoir : `invoice.paid`, `advance.paid`, `estimate.signed`, `opportunity.created`, `opportunity.updated`, `opportunity.deleted`, `task.created`, `task.updated`, `task.deleted`. Un nom inconnu est accepté mais ne déclenche aucun envoi. Une liste vide abonne le webhook à tous les événements.
+     */
     events: Array<string>;
 };
 
@@ -1032,8 +1068,17 @@ export type CreateWebhookV2Dto = {
      * Must use https://
      */
     url: string;
+    /**
+     * Description libre du webhook. Absent : aucune description.
+     */
     description?: string;
+    /**
+     * Événements à recevoir, au moins un.
+     */
     events: Array<PublicWebhookEvent>;
+    /**
+     * `false` : le webhook est enregistré mais ne reçoit aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`). Absent : `true`.
+     */
     isActivated?: boolean;
 };
 
@@ -1624,12 +1669,33 @@ export type LegacyCreateContactDto = {
 };
 
 export type LegacyCreateOpportunityDto = {
+    /**
+     * Nom de l’opportunité.
+     */
     name: string;
+    /**
+     * Rang (`rank`) d’une opportunité de la même catégorie : la nouvelle opportunité prend le rang juste supérieur. Absent : elle prend le rang le plus haut de la catégorie.
+     */
     afterRank?: string;
+    /**
+     * Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404.
+     */
     customerId: string;
+    /**
+     * Montant de l’opportunité, en centimes. Absent : `0`.
+     */
     amount?: number;
+    /**
+     * Description de l’opportunité, en HTML. Le HTML non autorisé est retiré. Absent : aucune description.
+     */
     description?: string;
+    /**
+     * Identifiant (UUID) de la catégorie, donné par `GET /opportunity/categories`. Une catégorie inconnue ou d’une autre entreprise renvoie une erreur 401.
+     */
     categoryId: string;
+    /**
+     * Échéance de l’opportunité, au format ISO 8601. `null` ou absent : aucune échéance.
+     */
     dueDate?: Date;
 };
 
@@ -1674,6 +1740,9 @@ export type LegacyReadOpportunityDto = {
     categoryId: string;
     customerId: string;
     customer: LegacyReadCustomerDto;
+    /**
+     * Montant de l’opportunité, en centimes.
+     */
     amount: number;
     description?: string;
     dueDate?: Date;
@@ -1689,12 +1758,33 @@ export type LegacyReadOpportunityDto = {
 };
 
 export type LegacyUpdateOpportunityDto = {
+    /**
+     * Identifiant (UUID) de la catégorie, donné par `GET /opportunity/categories`. Une nouvelle catégorie inconnue, supprimée ou d’une autre entreprise renvoie une erreur 404. Absent : la catégorie actuelle est gardée.
+     */
     categoryId?: string;
+    /**
+     * Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : le client actuel est gardé.
+     */
     customerId?: string;
+    /**
+     * Nom de l’opportunité. Absent : le nom actuel est gardé.
+     */
     name?: string;
+    /**
+     * Montant de l’opportunité, en centimes. `null` ou absent : le montant actuel est gardé.
+     */
     amount?: number;
+    /**
+     * Rang (`rank`) d’une opportunité de la même catégorie : l’opportunité modifiée prend le rang juste supérieur. Absent : elle prend le rang le plus haut de sa catégorie, même si la catégorie ne change pas.
+     */
     afterRank?: string;
+    /**
+     * Description de l’opportunité, en HTML. Le HTML non autorisé est retiré. Absent : la description actuelle est gardée.
+     */
     description?: string;
+    /**
+     * Échéance de l’opportunité, au format ISO 8601. Absent : l’échéance actuelle est gardée ; `null` : elle est retirée.
+     */
     dueDate?: Date;
 };
 
@@ -1711,7 +1801,7 @@ export type LinkDto = {
      */
     icon: string;
     /**
-     * L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension tout en lettres, suivi ou non d’un chemin (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.
+     * L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension d’au moins deux lettres, suivi ou non d’un chemin sans espace (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.
      */
     url: string;
 };
@@ -1838,6 +1928,9 @@ export type OpportunityCategoryDto = {
     showAmount: boolean;
     showCustomer: boolean;
     color: string;
+    /**
+     * Always 0 here: `GET /v2/opportunity/categories` returns the number of opportunities
+     */
     count: number;
 };
 
@@ -2039,6 +2132,9 @@ export type ProductUnit = 'unit' | 'gram' | 'hour' | 'day' | 'week' | 'fixed_rat
 
 export type ProviderSignUp = 'google.com' | 'facebook.com' | 'apple.com' | 'password' | 'custom';
 
+/**
+ * Événement envoyé à un webhook.
+ */
 export type PublicWebhookEvent = 'opportunity.created' | 'opportunity.updated' | 'opportunity.deleted' | 'task.created' | 'task.updated' | 'task.deleted' | 'invoice.paid' | 'advance.paid' | 'estimate.signed';
 
 export type PurchaseRegisterOrderBy = 'valueDate' | 'amount' | 'reference' | 'label';
@@ -2097,6 +2193,9 @@ export type QueryTransactionDto = {
     fileCount: number;
 };
 
+/**
+ * Rang d’une tâche : `rank` (général), `date` (jour d’échéance) ou `opportunity` (opportunité).
+ */
 export type RankTaskMode = 'opportunity' | 'date' | 'rank';
 
 export type RateLimitErrorDto = {
@@ -3212,9 +3311,15 @@ export type ReadBillingLineImageDto = {
 
 export type ReadBillingPaymentDto = {
     id: string;
+    /**
+     * Montant reçu, en centimes, sans la commission ni la perte de change.
+     */
     amount: number;
     paymentMethod: PaymentMethod;
     otherMethod?: string;
+    /**
+     * Date de réception du paiement, en secondes Unix.
+     */
     receivedAt: number;
     transactionId?: string;
     regulations: ReadRegulationsDto;
@@ -3738,6 +3843,41 @@ export type ReadContactsDto = {
     docs: Array<ReadContactListItemDto>;
 };
 
+export type ReadCreatedOrganizationDto = {
+    /**
+     * The client's preferred language for billing
+     */
+    language?: BillingLocale;
+    /**
+     * The client's preferred currency for transactions
+     */
+    currency?: CurrencyCode;
+    id: string;
+    name: string;
+    commercialName?: string;
+    emails: Array<string>;
+    siret?: string;
+    vatNumber?: string;
+    countContacts: number;
+    billingAddress?: ClientAddressDto;
+    deliveryAddress?: ClientAddressDto;
+    bankInformations?: BankInformationsDto;
+    /**
+     * Notes sur l’organisation. `null` : aucune note. `POST /organization` ne les enregistre pas.
+     */
+    notes: string | null;
+    /**
+     * Date de création de l’organisation (timestamp Unix, en secondes).
+     */
+    createdAt: number;
+    hasBillings: boolean;
+    test: boolean;
+    /**
+     * Modes de paiement de l’organisation, tels que la requête les envoie. `null` si elle envoie `null`.
+     */
+    paymentMethods?: Array<PaymentMethod> | null;
+};
+
 export type ReadCurrencyDto = {
     /**
      * Code de la devise.
@@ -4135,6 +4275,13 @@ export type ReadEstimateDto = {
     includeDiscountDisbursement: boolean;
 };
 
+export type ReadEstimateSignatureSimulationDto = {
+    /**
+     * Vaut `true` si un webhook actif de la société écoutait `estimate.signed` au moment de la signature. Ne dit pas si votre serveur l’a reçu.
+     */
+    hasWebhookSubscriber: boolean;
+};
+
 export type ReadFileDto = {
     /**
      * Identifiant du fichier.
@@ -4216,10 +4363,19 @@ export type ReadIncomeBookItemDto = {
         [key: string]: unknown;
     };
     paymentMethodUsed: ReadPaymentMethodUsed;
+    /**
+     * Montant TTC, en centimes.
+     */
     priceTotalTax: number;
+    /**
+     * Montant HT, en centimes.
+     */
     priceWithoutTax: number;
     productType: LegacyProductType;
     reference: string;
+    /**
+     * Montant de la TVA, en centimes.
+     */
     vatAmount: number;
     vatId?: number;
     vatMention?: AnyVatMention | null;
@@ -4232,8 +4388,17 @@ export type ReadIncomeBookListEntryDto = {
         [key: string]: unknown;
     };
     transactionIds?: Array<string>;
+    /**
+     * Montant TTC, en centimes.
+     */
     priceTotalTax: number;
+    /**
+     * Montant HT, en centimes.
+     */
     priceWithoutTax: number;
+    /**
+     * Montant de la TVA, en centimes.
+     */
     vatAmount: number;
     paidAt: Date;
     reference: string | null;
@@ -4488,6 +4653,13 @@ export type ReadInvoiceDto = {
      * Date d’annulation de la facture, en secondes Unix.
      */
     canceledAt?: number;
+};
+
+export type ReadInvoicePaymentSimulationDto = {
+    /**
+     * Vaut `true` si un webhook actif de la société écoutait `invoice.paid` au moment du paiement. Ne dit pas si votre serveur l’a reçu.
+     */
+    hasWebhookSubscriber: boolean;
 };
 
 export type ReadInvoiceTotalDto = {
@@ -4793,7 +4965,7 @@ export type ReadOpportunityListDto = {
      */
     docs: Array<ReadOpportunityListItemDto>;
     /**
-     * Total amount of all opportunities matching the filter criteria (not just the current page)
+     * Total amount of all opportunities matching the filter criteria (not just the current page), in cents
      */
     totalAmount: number;
 };
@@ -4801,7 +4973,13 @@ export type ReadOpportunityListDto = {
 export type ReadOpportunityListItemDto = {
     id: string;
     name: string;
+    /**
+     * The amount in cents
+     */
     amount: number;
+    /**
+     * The due date as Unix timestamp; absent without due date
+     */
     dueDate: number;
     customer: ReadCustomerDto;
     /**
@@ -4826,23 +5004,42 @@ export type ReadOrganizationDto = {
     paymentMethods?: Array<PaymentMethod>;
     id: string;
     name: string;
-    commercialName: string;
+    commercialName?: string;
     emails: Array<string>;
-    siret: string;
-    vatNumber: string;
+    siret?: string;
+    vatNumber?: string;
     countContacts: number;
-    billingAddress: ClientAddressDto;
-    deliveryAddress: ClientAddressDto;
-    bankInformations: BankInformationsDto;
-    notes: string;
+    billingAddress?: ClientAddressDto;
+    deliveryAddress?: ClientAddressDto;
+    bankInformations?: BankInformationsDto;
     /**
-     * Contact creation timestamp
+     * Notes sur l’organisation. `null` : aucune note. `POST /organization` ne les enregistre pas.
+     */
+    notes: string | null;
+    /**
+     * Date de création de l’organisation (timestamp Unix, en secondes).
      */
     createdAt: number;
     /**
-     * Contact archival timestamp
+     * Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.
      */
-    archivedAt: number;
+    archivedAt?: number;
+    hasBillings: boolean;
+    test: boolean;
+};
+
+export type ReadOrganizationListItemDto = {
+    id: string;
+    name: string;
+    countContacts: number;
+    /**
+     * Date de création de l’organisation (timestamp Unix, en secondes).
+     */
+    createdAt: number;
+    /**
+     * Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.
+     */
+    archivedAt?: number;
     hasBillings: boolean;
     test: boolean;
 };
@@ -4857,7 +5054,10 @@ export type ReadOrganizationsDto = {
     nextPage: number | null;
     page: number;
     prevPage: number | null;
-    docs: Array<ReadOrganizationDto>;
+    /**
+     * Organisations de la page. `GET /organization/{id}` renvoie les autres champs d’une organisation.
+     */
+    docs: Array<ReadOrganizationListItemDto>;
 };
 
 export type ReadParentActivityDto = {
@@ -5196,8 +5396,53 @@ export type ReadPurchaseRegisterLineDto = {
 };
 
 export type ReadRegulationsDto = {
+    /**
+     * Commission retenue par le prestataire de paiement, en centimes.
+     */
     commission: number;
+    /**
+     * Perte de change, en centimes.
+     */
     lossOfValueChangeRate: number;
+};
+
+export type ReadSavedOrganizationDto = {
+    /**
+     * The client's preferred language for billing
+     */
+    language?: BillingLocale;
+    /**
+     * The client's preferred currency for transactions
+     */
+    currency?: CurrencyCode;
+    id: string;
+    name: string;
+    commercialName?: string;
+    emails: Array<string>;
+    siret?: string;
+    vatNumber?: string;
+    countContacts: number;
+    billingAddress?: ClientAddressDto;
+    deliveryAddress?: ClientAddressDto;
+    bankInformations?: BankInformationsDto;
+    /**
+     * Notes sur l’organisation. `null` : aucune note. `POST /organization` ne les enregistre pas.
+     */
+    notes: string | null;
+    /**
+     * Date de création de l’organisation (timestamp Unix, en secondes).
+     */
+    createdAt: number;
+    /**
+     * Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.
+     */
+    archivedAt?: number;
+    hasBillings: boolean;
+    test: boolean;
+    /**
+     * Modes de paiement de l’organisation, tels que la requête les envoie. `null` si elle envoie `null`.
+     */
+    paymentMethods?: Array<PaymentMethod> | null;
 };
 
 export type ReadStripeProductDto = {
@@ -5263,6 +5508,9 @@ export type ReadTaskDto = {
     dueDate?: string | null;
     opportunityId?: string | null;
     opportunity?: ReadTaskListOpportunityDto | null;
+    /**
+     * Priorité : de `1` (la plus haute) à `4` dans l’application. `null` : aucune priorité.
+     */
     priority: number | null;
     doneAt?: Date | null;
     rank: string;
@@ -5323,6 +5571,9 @@ export type ReadTaskListItemDto = {
     opportunityRank: string | null;
     dateRank: string | null;
     description: string | null;
+    /**
+     * Priorité : de `1` (la plus haute) à `4` dans l’application. `null` : aucune priorité.
+     */
     priority: number | null;
     customer?: ReadTaskListCustomerDto | null;
     opportunity?: ReadTaskListOpportunityDto | null;
@@ -5343,6 +5594,9 @@ export type ReadTaskListLocationDto = {
 
 export type ReadTaskListOpportunityDto = {
     id: string;
+    /**
+     * Montant de l’opportunité, en centimes.
+     */
     amount: number;
     name: string | null;
     rank: string | null;
@@ -5364,6 +5618,9 @@ export type ReadTaskV2ListItemDto = {
     id: string;
     name: string | null;
     description: string | null;
+    /**
+     * From 1 (highest) to 4 in the application, a range that the API does not enforce; null without priority
+     */
     priority: number | null;
     /**
      * ISO-8601 date-time
@@ -5994,7 +6251,7 @@ export type UpdateBillingCurrencyDto = {
 
 export type UpdateBillingDeliveryAddressDto = {
     /**
-     * Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.
+     * Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. Le document l’affiche si `displayDeliveryAddress` vaut `true` et si `line1` n’est pas vide.
      */
     deliveryAddress: UpdateDeliveryAddressDto | null;
     /**
@@ -6100,7 +6357,7 @@ export type UpdateBillingSectionDto = {
 
 export type UpdateBillingThemeDecorationDto = {
     /**
-     * Image de fond du document, qui remplace l’image actuelle. `null` ou absente : elle est retirée. Un modèle de créateur, comme `cubi_1`, ne l’affiche pas.
+     * Image de fond du document, qui remplace l’image actuelle. `null` ou absente : elle est retirée. Un modèle de créateur, comme `cubi_1`, ne l’affiche pas. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés.
      */
     decoration: DecorationDto | null;
 };
@@ -6118,7 +6375,7 @@ export type UpdateBillingThemeDto = {
      */
     structure?: StructureDto;
     /**
-     * Logo du document. Absent : le logo actuel est gardé ; `null` : il est retiré.
+     * Logo du document. Absent : le logo actuel est gardé ; `null` : il est retiré. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés. Le retrait efface les couleurs suggérées ; un nouveau logo les fait recalculer, sans garantie de résultat, et la réponse contient encore les anciennes. Les couleurs choisies ne changent pas.
      */
     logo?: LogoDto | null;
     /**
@@ -6134,11 +6391,11 @@ export type UpdateBillingThemeDto = {
      */
     table?: TableDto;
     /**
-     * Image de fond du document. Absente : l’image actuelle est gardée ; `null` : elle est retirée. Un modèle de créateur ne l’affiche pas.
+     * Image de fond du document. Absente : l’image actuelle est gardée ; `null` : elle est retirée. Un modèle de créateur ne l’affiche pas. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés.
      */
     decoration?: DecorationDto | null;
     /**
-     * Logos du pied de page, qui remplacent les logos actuels. Absents : ils sont gardés ; `null` : ils sont retirés.
+     * Logos du pied de page, qui remplacent les logos actuels. Absents : ils sont gardés ; `null` : ils sont retirés. Chaque logo exige `presetId` ou `id` ; `presetId` l’emporte si les deux sont envoyés.
      */
     footer?: FooterDto | null;
     /**
@@ -6161,7 +6418,7 @@ export type UpdateBillingThemeDto = {
 
 export type UpdateBillingThemeFooterDto = {
     /**
-     * Logos du pied de page, qui remplacent les logos actuels. `null` ou absents : ils sont retirés.
+     * Logos du pied de page, qui remplacent les logos actuels. `null` ou absents : ils sont retirés. Chaque logo exige `presetId` ou `id` ; `presetId` l’emporte si les deux sont envoyés.
      */
     footer: FooterDto | null;
 };
@@ -6175,7 +6432,7 @@ export type UpdateBillingThemeLinksDto = {
 
 export type UpdateBillingThemeLogoDto = {
     /**
-     * Logo du document, qui remplace le logo actuel. `null` ou absent : il est retiré.
+     * Logo du document, qui remplace le logo actuel. `null` ou absent : il est retiré. `presetId` ou `id` est obligatoire ; `presetId` l’emporte si les deux sont envoyés. Le retrait efface les couleurs suggérées ; un nouveau logo les fait recalculer, sans garantie de résultat, et la réponse contient encore les anciennes. Les couleurs choisies ne changent pas.
      */
     logo: LogoDto | null;
 };
@@ -6350,7 +6607,7 @@ export type UpdateInvoiceBankInformationDto = {
 
 export type UpdateInvoiceDeliveryAddressDto = {
     /**
-     * Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. `displayDeliveryAddress` décide de son affichage.
+     * Adresse de livraison du brouillon, qui remplace l’adresse actuelle. `null` : elle est retirée, et le brouillon reprend à la lecture suivante l’adresse de livraison de la fiche client, si elle en a une. Le document l’affiche si `displayDeliveryAddress` vaut `true` et si `line1` n’est pas vide.
      */
     deliveryAddress: UpdateDeliveryAddressDto | null;
     /**
@@ -6652,30 +6909,57 @@ export type UpdateOrganizationDto = {
 };
 
 export type UpdateProductDto = {
+    /**
+     * Catégorie du produit. `purchasePrice` et `productMargin` différents de 0 sont refusés pour une autre catégorie que `sale_of_goods` ou `sale_of_manufactured_goods`.
+     */
     type: ProductType;
+    /**
+     * Unité de vente du produit.
+     */
     unit: ProductUnit;
+    /**
+     * Nom du produit, non vide, de 255 caractères au plus.
+     */
     designation: string;
     /**
      * The price of the product in cents
      */
     amountInCents?: number;
     /**
-     * The purchase price of the product in cents
+     * The purchase price of the product in cents, for goods only
      */
     purchasePrice?: number;
     /**
-     * The margin of the product in percentage
+     * The margin of the product in percentage, for goods only
      */
     productMargin?: number;
     /**
      * Whether the unit price is locked or not calculating from purchase price and product margin
      */
     lockUnitPrice?: boolean;
+    /**
+     * `true` : le prix de vente `amountInCents` est TTC. `false` ou absent : il est HT.
+     */
     taxesIncluded?: boolean;
+    /**
+     * Taux de TVA du produit, utilisé pour calculer les prix HT et TTC.
+     */
     vatCode: VatCode;
+    /**
+     * Indique si la vente est une livraison de biens. `true` est refusé pour une autre catégorie que `sale_of_goods` ou `sale_of_manufactured_goods`. Absent : `false`.
+     */
     isDeliveryOfGood?: boolean;
+    /**
+     * Description du produit, en HTML. Le HTML non autorisé et toutes les images sont retirés. Absent ou vide : la description actuelle est effacée.
+     */
     description?: string;
+    /**
+     * Référence libre du produit. Absent ou vide : la référence actuelle est effacée.
+     */
     reference?: string;
+    /**
+     * Quantité en stock, qui remplace la quantité actuelle. Absent : elle passe à `0`, sans mouvement de stock valide ; envoyer `0` pour vider le stock. Un service, ou un produit vendu dans une unité sans stock comme `hour`, garde toujours `0`, sans mouvement de stock. Sinon, une quantité envoyée différente de la précédente ajoute un mouvement de stock si la gestion des stocks est activée.
+     */
     stock?: number;
     /**
      * ID of a confirmed article image of the company (POST /v2/billing/article-images/:fileId/confirm). Refused (403) when article images are not enabled for the company; a new image also requires a plan, or an additional right granted to the company, that includes them, otherwise 403. Omitted: keeps the image. Null: removes it.
@@ -6705,7 +6989,7 @@ export type UpdatePurchaseRegisterDto = {
      */
     thirdPartyId: string;
     /**
-     * Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.
+     * Libellé de l’achat, repris sur ses écritures comptables. Si l’achat est lié à une transaction bancaire, `PUT /v3/purchaseRegister/{id}` garde le libellé bancaire des écritures. Les libellés de `entries` et de `lines` dans la réponse affichent alors le libellé bancaire complet, ou le nouveau libellé de l’achat si ce libellé complet manque.
      */
     label: string;
     /**
@@ -6723,14 +7007,41 @@ export type UpdatePurchaseRegisterDto = {
 };
 
 export type UpdateTaskDto = {
+    /**
+     * Nom de la tâche. Absent : le nom actuel est gardé.
+     */
     name?: string;
+    /**
+     * Description de la tâche, en HTML. Le HTML non autorisé est retiré. Absent : la description actuelle est gardée ; `null` : elle est vidée.
+     */
     description?: string | null;
+    /**
+     * Rang d’une tâche (`rank`, `dateRank` ou `opportunityRank`, selon `rankMode`). La tâche est placée juste avant la tâche qui porte ce rang. Absent : les rangs actuels sont gardés, même si `dueDate` ou `opportunityId` change.
+     */
     afterRank?: string;
+    /**
+     * Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : le client actuel est gardé ; `null` : il est retiré.
+     */
     customerId?: string | null;
+    /**
+     * Rang modifié par `afterRank` : `rank`, `date` ou `opportunity`. Absent : `rank`. Sans effet si `afterRank` est absent.
+     */
     rankMode?: RankTaskMode;
+    /**
+     * Identifiant (UUID) de l’opportunité. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404. Absent : l’opportunité actuelle est gardée ; `null` : elle est retirée.
+     */
     opportunityId?: string | null;
+    /**
+     * Priorité de la tâche. L’application propose `1` (la plus haute) à `4`, mais la route n’impose pas ces valeurs. Absent : la priorité actuelle est gardée ; `null` : elle est retirée.
+     */
     priority?: number | null;
+    /**
+     * Échéance de la tâche, au format ISO 8601. Absent : l’échéance actuelle est gardée ; `null` : elle est retirée.
+     */
     dueDate?: Date | null;
+    /**
+     * Date à laquelle la tâche a été terminée, au format ISO 8601. Une date marque la tâche comme terminée ; `null` la rouvre. Absent : l’état actuel est gardé.
+     */
     doneAt?: Date | null;
 };
 
@@ -6821,7 +7132,13 @@ export type UpdateWebhookV2Dto = {
      * `null` clears the description
      */
     description?: string | null;
+    /**
+     * Événements à recevoir, au moins un. Cette liste remplace la liste actuelle. Absent : la liste actuelle est gardée.
+     */
     events?: Array<PublicWebhookEvent>;
+    /**
+     * `false` : le webhook ne reçoit plus aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`). `true` : il les reçoit. Absent : la valeur actuelle est gardée.
+     */
     isActivated?: boolean;
 };
 
@@ -6994,7 +7311,7 @@ export type IncomeBookControllerGetIncomeBookData = {
          */
         range?: Array<string>;
         /**
-         * Texte recherché dans le client et la référence de la recette, et dans le numéro et le nom du client de la facture liée. Les majuscules sont ignorées. Sauf dans le numéro de facture, une voyelle sans accent trouve aussi la même voyelle avec un accent aigu, un accent grave ou un tréma, et `a` trouve `â`. Les autres accents, comme `ê` ou `ô`, ne sont pas trouvés. Une voyelle accentuée ne trouve pas la voyelle sans accent. Absent ou vide : pas de filtre.
+         * Texte recherché dans le client et la référence de la recette, et dans le numéro et le nom du client de la facture liée. Les majuscules sont ignorées. Sauf dans le numéro de facture, `a`, `e`, `i`, `o` et `u` sans accent trouvent aussi la même lettre avec un accent aigu, un accent grave ou un tréma, et `a` trouve `â`. Les autres accents, comme `ê` ou `ô`, ne sont pas trouvés, et `y` ne trouve pas `ÿ`. Une voyelle accentuée ne trouve pas la voyelle sans accent. Absent ou vide : pas de filtre.
          */
         search?: string;
         /**
@@ -7145,6 +7462,9 @@ export type OpportunityControllerGetCategoriesResponses = {
 export type OpportunityControllerDeleteOpportunityData = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) de l’opportunité à supprimer. Une opportunité inconnue renvoie une erreur 404 ; celle d’une autre entreprise, une erreur 403.
+         */
         id: string;
     };
     query?: never;
@@ -7171,6 +7491,9 @@ export type OpportunityControllerDeleteOpportunityResponses = {
 export type OpportunityControllerGetOpportunityData = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) de l’opportunité. Une opportunité inconnue renvoie une erreur 404 ; celle d’une autre entreprise, une erreur 403.
+         */
         id: string;
     };
     query?: never;
@@ -7199,6 +7522,9 @@ export type OpportunityControllerGetOpportunityResponse = OpportunityControllerG
 export type OpportunityControllerUpdateOpportunityData = {
     body: LegacyUpdateOpportunityDto;
     path: {
+        /**
+         * Identifiant (UUID) de l’opportunité à modifier. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -7539,6 +7865,9 @@ export type TaskControllerCreateTaskResponse = TaskControllerCreateTaskResponses
 export type TaskControllerDeleteTaskData = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) de la tâche à supprimer. Une tâche inconnue ou d’une autre entreprise n’est pas supprimée, mais la réponse renvoie quand même l’identifiant, sans erreur.
+         */
         id: string;
     };
     query?: never;
@@ -7565,6 +7894,9 @@ export type TaskControllerDeleteTaskResponses = {
 export type TaskControllerUpdateTaskData = {
     body: UpdateTaskDto;
     path: {
+        /**
+         * Identifiant (UUID) de la tâche à modifier. Une tâche inconnue, supprimée ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -7592,13 +7924,37 @@ export type TasksControllerGetTasksData = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Identifiant (UUID) de la dernière tâche de la page précédente : la page commence après elle, dans l’ordre demandé. Absent, inconnu ou d’une autre entreprise : la première page est renvoyée. Avec `rankMode` = `date` ou `opportunity`, la page est vide si cette tâche n’a pas ce rang, par exemple sans échéance ou sans opportunité à sa création.
+         */
         lastTask?: string;
+        /**
+         * Nombre de tâches par page. Aucun maximum n’est appliqué.
+         */
         limit: number;
+        /**
+         * Texte recherché dans le nom de la tâche. Les majuscules et les accents sont ignorés. Absent ou vide : pas de filtre.
+         */
         search?: string;
+        /**
+         * Rang utilisé pour trier les tâches par ordre croissant : `rank`, `date` ou `opportunity`. Le champ `rank` de la réponse contient alors ce rang. Absent : `rank`.
+         */
         rankMode?: RankTaskMode;
+        /**
+         * Identifiant du client (24 caractères hexadécimaux) : seules ses tâches sont gardées. Absent ou vide : pas de filtre.
+         */
         customerId?: string;
+        /**
+         * Période d’échéance `[début, fin]` : répéter le paramètre deux fois. Une date `YYYY-MM-DD` de début commence à minuit UTC ; le jour de fin est inclus en entier. Absent : pas de filtre.
+         */
         range?: Array<string>;
+        /**
+         * `true` : seulement les tâches terminées. `false` : seulement les tâches non terminées. Absent : toutes les tâches.
+         */
         isDone?: boolean;
+        /**
+         * Identifiant (UUID) de l’opportunité : seules ses tâches sont gardées. Absent : pas de filtre.
+         */
         opportunityId?: string;
     };
     url: '/tasks';
@@ -7652,6 +8008,9 @@ export type WebhookControllerPostWebhookCompanyResponse = WebhookControllerPostW
 export type WebhookControllerDeleteWebhookCompanyData = {
     body?: never;
     path: {
+        /**
+         * Identifiant du webhook à supprimer (24 caractères hexadécimaux). Un webhook d’une autre entreprise renvoie une erreur 403 ; un identifiant inconnu, une erreur 500.
+         */
         id: string;
     };
     query?: never;
@@ -8223,6 +8582,60 @@ export type EstimateControllerRevertToDraftV2Responses = {
 };
 
 export type EstimateControllerRevertToDraftV2Response = EstimateControllerRevertToDraftV2Responses[keyof EstimateControllerRevertToDraftV2Responses];
+
+export type SandboxEstimateControllerSimulateSignatureV2Data = {
+    body?: never;
+    path: {
+        /**
+         * Identifiant du devis ou du bon de commande.
+         */
+        estimateId: string;
+    };
+    query?: never;
+    url: '/v2/sandbox/estimates/{estimateId}/simulate-signature';
+};
+
+export type SandboxEstimateControllerSimulateSignatureV2Errors = {
+    /**
+     * Draft document
+     */
+    400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Not a sandbox
+     */
+    403: unknown;
+    /**
+     * Estimate or purchase order not found
+     */
+    404: unknown;
+    /**
+     * Document already signed or refused, or simulation in progress
+     */
+    409: unknown;
+    /**
+     * More than 30 simulated signatures in 60 seconds for the company; see `Retry-After`. Or: The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+    /**
+     * Simulation unavailable, document unchanged
+     */
+    503: unknown;
+};
+
+export type SandboxEstimateControllerSimulateSignatureV2Error = SandboxEstimateControllerSimulateSignatureV2Errors[keyof SandboxEstimateControllerSimulateSignatureV2Errors];
+
+export type SandboxEstimateControllerSimulateSignatureV2Responses = {
+    /**
+     * The document is signed
+     */
+    200: ReadEstimateSignatureSimulationDto;
+};
+
+export type SandboxEstimateControllerSimulateSignatureV2Response = SandboxEstimateControllerSimulateSignatureV2Responses[keyof SandboxEstimateControllerSimulateSignatureV2Responses];
 
 export type InvoiceControllerGetInvoiceV2Data = {
     body?: never;
@@ -8965,7 +9378,7 @@ export type BillingsControllerGetBillingsV2Data = {
          */
         page: number;
         /**
-         * Nombre de documents par page. Sans `orderBy`, aucun maximum n’est appliqué, et `0` ne limite pas la page, alors que les champs de pagination sont calculés pour 15 documents par page. Avec `orderBy`, la valeur doit être un entier compris entre -9007199254740991 et 9007199254740991, et `(page - 1) × limit` doit rester dans ces bornes, sinon la requête est refusée ; `0` donne 15 documents par page, et une valeur négative est lue sans son signe.
+         * Nombre de documents par page. Sans `orderBy`, aucun maximum n’est appliqué, et `0` ne limite pas la page, alors que les champs de pagination sont calculés pour 15 documents par page. Avec `orderBy`, la valeur doit être un entier compris entre -9007199254740991 et 9007199254740991, sinon la requête est refusée ; `0` donne 15 documents par page, et une valeur négative est lue sans son signe. `(page - 1) × taille réelle de la page` doit rester dans ces bornes.
          */
         limit: number;
         /**
@@ -8977,7 +9390,7 @@ export type BillingsControllerGetBillingsV2Data = {
          */
         state?: Array<BillingState>;
         /**
-         * `true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         * `true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Le retard commence le lendemain de l’échéance ou de la fin de validité, à minuit heure de Paris. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
          */
         late?: boolean;
         /**
@@ -9087,7 +9500,7 @@ export type BillingsControllerGetBillingStatisticsV2Data = {
          */
         state?: Array<BillingState>;
         /**
-         * `true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
+         * `true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Le retard commence le lendemain de l’échéance ou de la fin de validité, à minuit heure de Paris. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.
          */
         late?: boolean;
         /**
@@ -11726,6 +12139,9 @@ export type CatalogControllerPaginateV2Response = CatalogControllerPaginateV2Res
 export type CatalogControllerRemoveV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) du produit à supprimer. Un produit inconnu, supprimé ou d’une autre entreprise renvoie une erreur 404.
+         */
         productId: string;
     };
     query?: never;
@@ -11759,6 +12175,9 @@ export type CatalogControllerRemoveV2Responses = {
 export type CatalogControllerRetrieveV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) du produit. Un produit inconnu, supprimé ou d’une autre entreprise renvoie une erreur 404.
+         */
         productId: string;
     };
     query?: never;
@@ -11787,6 +12206,9 @@ export type CatalogControllerRetrieveV2Response = CatalogControllerRetrieveV2Res
 export type CatalogControllerUpdateV2Data = {
     body: UpdateProductDto;
     path: {
+        /**
+         * Identifiant (UUID) du produit à modifier. Un produit inconnu, supprimé ou d’une autre entreprise renvoie une erreur 404.
+         */
         productId: string;
     };
     query?: never;
@@ -12102,7 +12524,7 @@ export type OrganizationControllerCreateOrganizationErrors = {
 export type OrganizationControllerCreateOrganizationError = OrganizationControllerCreateOrganizationErrors[keyof OrganizationControllerCreateOrganizationErrors];
 
 export type OrganizationControllerCreateOrganizationResponses = {
-    201: ReadOrganizationDto;
+    201: ReadCreatedOrganizationDto;
 };
 
 export type OrganizationControllerCreateOrganizationResponse = OrganizationControllerCreateOrganizationResponses[keyof OrganizationControllerCreateOrganizationResponses];
@@ -12164,7 +12586,7 @@ export type OrganizationControllerUpdateOrganizationErrors = {
 export type OrganizationControllerUpdateOrganizationError = OrganizationControllerUpdateOrganizationErrors[keyof OrganizationControllerUpdateOrganizationErrors];
 
 export type OrganizationControllerUpdateOrganizationResponses = {
-    200: ReadOrganizationDto;
+    200: ReadSavedOrganizationDto;
 };
 
 export type OrganizationControllerUpdateOrganizationResponse = OrganizationControllerUpdateOrganizationResponses[keyof OrganizationControllerUpdateOrganizationResponses];
@@ -12429,6 +12851,9 @@ export type EInvoicingControllerGetIncomeFLowsV2Response = EInvoicingControllerG
 export type EInvoicingControllerGetFlowPfFileV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant de la facture reçue : champ `id` de `GET /v2/e-invoicing/income-flow`. Une facture inconnue ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -12461,6 +12886,9 @@ export type EInvoicingControllerGetFlowPfFileV2Response = EInvoicingControllerGe
 export type EInvoicingControllerGetFlowXmlFileV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant de la facture reçue : champ `id` de `GET /v2/e-invoicing/income-flow`. Une facture inconnue ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -12497,6 +12925,9 @@ export type EInvoicingControllerGetFlowXmlFileV2Response = EInvoicingControllerG
 export type TransactionsControllerRetrieveTransactionByIdV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) de la transaction bancaire. Un identifiant mal formé renvoie une erreur 400 ; une transaction inconnue ou d’une autre entreprise, une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -13080,6 +13511,60 @@ export type IncomeBookV2ControllerRetrieveEntryV2Responses = {
 
 export type IncomeBookV2ControllerRetrieveEntryV2Response = IncomeBookV2ControllerRetrieveEntryV2Responses[keyof IncomeBookV2ControllerRetrieveEntryV2Responses];
 
+export type SandboxInvoiceControllerSimulatePaymentV2Data = {
+    body?: never;
+    path: {
+        /**
+         * Identifiant de la facture.
+         */
+        invoiceId: string;
+    };
+    query?: never;
+    url: '/v2/sandbox/invoices/{invoiceId}/simulate-payment';
+};
+
+export type SandboxInvoiceControllerSimulatePaymentV2Errors = {
+    /**
+     * Draft invoice, or nothing left to pay
+     */
+    400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Not a sandbox
+     */
+    403: unknown;
+    /**
+     * Invoice not found
+     */
+    404: unknown;
+    /**
+     * Invoice already paid or canceled, or simulation in progress
+     */
+    409: unknown;
+    /**
+     * More than 30 simulations in 60 seconds for the company; see `Retry-After`. Or: The company exceeded its API rate limit, counted separately for reads and writes; wait `Retry-After` seconds, then retry.
+     */
+    429: RateLimitErrorDto;
+    /**
+     * Simulation unavailable, invoice unchanged
+     */
+    503: unknown;
+};
+
+export type SandboxInvoiceControllerSimulatePaymentV2Error = SandboxInvoiceControllerSimulatePaymentV2Errors[keyof SandboxInvoiceControllerSimulatePaymentV2Errors];
+
+export type SandboxInvoiceControllerSimulatePaymentV2Responses = {
+    /**
+     * The invoice is paid
+     */
+    200: ReadInvoicePaymentSimulationDto;
+};
+
+export type SandboxInvoiceControllerSimulatePaymentV2Response = SandboxInvoiceControllerSimulatePaymentV2Responses[keyof SandboxInvoiceControllerSimulatePaymentV2Responses];
+
 export type OpportunitiesControllerRetrieveOpportunitiesV2Data = {
     body?: never;
     path?: never;
@@ -13092,6 +13577,9 @@ export type OpportunitiesControllerRetrieveOpportunitiesV2Data = {
          * Nombre maximal d’éléments par page, 100 au plus.
          */
         limit: number;
+        /**
+         * Texte recherché dans le nom de l’opportunité. Les majuscules et les accents sont ignorés. Absent ou vide : pas de filtre.
+         */
         search?: string;
         /**
          * The field to order by
@@ -13101,6 +13589,9 @@ export type OpportunitiesControllerRetrieveOpportunitiesV2Data = {
          * The direction to order by
          */
         orderDirection?: OrderDirection;
+        /**
+         * Identifiant (UUID) du client de facturation : seules ses opportunités sont gardées. Un client inconnu ne donne aucune opportunité. Absent : pas de filtre.
+         */
         customerId?: string;
         /**
          * Filter by category ID
@@ -13195,6 +13686,9 @@ export type OpportunityControllerRetrieveCategoriesV2Response = OpportunityContr
 export type OpportunityControllerDeleteOpportunityV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) de l’opportunité à supprimer. Une opportunité inconnue renvoie une erreur 404 ; celle d’une autre entreprise, une erreur 403.
+         */
         id: string;
     };
     query?: never;
@@ -13221,6 +13715,9 @@ export type OpportunityControllerDeleteOpportunityV2Responses = {
 export type OpportunityControllerRetrieveOpportunityV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant (UUID) de l’opportunité. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -13249,6 +13746,9 @@ export type OpportunityControllerRetrieveOpportunityV2Response = OpportunityCont
 export type OpportunityControllerUpdateOpportunityV2Data = {
     body: UpdateOpportunityDto;
     path: {
+        /**
+         * Identifiant (UUID) de l’opportunité à modifier. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -13308,6 +13808,9 @@ export type TaskV2ControllerListV2Data = {
          * Page size, from 1 to 100
          */
         limit: number;
+        /**
+         * Texte recherché dans le nom de la tâche. Les majuscules sont ignorées. Écrire les accents comme dans le nom : sinon, la tâche peut ne pas être trouvée. Absent ou vide : pas de filtre.
+         */
         search?: string;
         /**
          * Id of the last task of the previous page: the page starts after it, in the requested order
@@ -13415,6 +13918,9 @@ export type WebhookV2ControllerCreateV2Response = WebhookV2ControllerCreateV2Res
 export type WebhookV2ControllerRemoveV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant du webhook à supprimer (24 caractères hexadécimaux). Un identifiant mal formé, un webhook inconnu ou d’une autre entreprise renvoient une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -13443,6 +13949,9 @@ export type WebhookV2ControllerRemoveV2Response = WebhookV2ControllerRemoveV2Res
 export type WebhookV2ControllerUpdateV2Data = {
     body: UpdateWebhookV2Dto;
     path: {
+        /**
+         * Identifiant du webhook à modifier (24 caractères hexadécimaux). Un identifiant mal formé, un webhook inconnu ou d’une autre entreprise renvoient une erreur 404.
+         */
         id: string;
     };
     query?: never;
@@ -13471,6 +13980,9 @@ export type WebhookV2ControllerUpdateV2Response = WebhookV2ControllerUpdateV2Res
 export type WebhookV2ControllerTestV2Data = {
     body?: never;
     path: {
+        /**
+         * Identifiant du webhook à tester (24 caractères hexadécimaux), même désactivé. Un identifiant mal formé, un webhook inconnu ou d’une autre entreprise renvoient une erreur 404.
+         */
         id: string;
     };
     query?: never;

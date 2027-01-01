@@ -164,7 +164,7 @@ export const zBankInformationDto = z.object({
         description: 'IBAN du compte, avec ou sans espaces. Une chaîne vide est acceptée : le document n’affiche pas d’IBAN. Si cet IBAN est celui du compte professionnel Abby de l’entreprise, Abby essaie ensuite de faire de ce compte (IBAN, BIC et nom de la banque) le compte par défaut des nouveaux documents. Ce changement est asynchrone : il peut avoir lieu après la réponse, ou échouer sans que la réponse le signale. Le brouillon reste modifié dans tous les cas.'
     }),
     holder: z.string().register(z.globalRegistry, {
-        description: 'Titulaire du compte, en texte libre. Le document l’affiche comme nom de la banque.'
+        description: 'Texte libre, avec deux usages. Le document l’affiche comme nom de la banque avec les coordonnées bancaires, sur la ligne « Banque » de la plupart des modèles, si le virement est un moyen de paiement. La facture électronique le transmet comme nom du compte à créditer.'
     })
 });
 
@@ -744,10 +744,18 @@ export const zCreateOrganizationContactDto = z.object({
 });
 
 export const zCreateWebhookDto = z.object({
-    description: z.string().optional(),
-    isActivated: z.boolean(),
-    url: z.string(),
-    events: z.array(z.string())
+    description: z.string().register(z.globalRegistry, {
+        description: 'Description libre du webhook. Absent : aucune description.'
+    }).optional(),
+    isActivated: z.boolean().register(z.globalRegistry, {
+        description: '`true` : le webhook reçoit les événements. `false` : il est enregistré mais ne reçoit aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`).'
+    }),
+    url: z.string().register(z.globalRegistry, {
+        description: 'Adresse `https://` publique qui reçoit les événements. Une adresse avec identifiants ou qui mène à un réseau interne renvoie une erreur 400.'
+    }),
+    events: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Événements à recevoir : `invoice.paid`, `advance.paid`, `estimate.signed`, `opportunity.created`, `opportunity.updated`, `opportunity.deleted`, `task.created`, `task.updated`, `task.deleted`. Un nom inconnu est accepté mais ne déclenche aucun envoi. Une liste vide abonne le webhook à tous les événements.'
+    })
 });
 
 export const zCreatedWebhookV2Dto = z.object({
@@ -1467,13 +1475,27 @@ export const zCreateThirdPartyDto = z.object({
 });
 
 export const zLegacyCreateOpportunityDto = z.object({
-    name: z.string(),
-    afterRank: z.string().optional(),
-    customerId: z.string(),
-    amount: z.number().optional(),
-    description: z.string().optional(),
-    categoryId: z.string(),
-    dueDate: z.iso.datetime({ offset: true }).optional()
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom de l’opportunité.'
+    }),
+    afterRank: z.string().register(z.globalRegistry, {
+        description: 'Rang (`rank`) d’une opportunité de la même catégorie : la nouvelle opportunité prend le rang juste supérieur. Absent : elle prend le rang le plus haut de la catégorie.'
+    }).optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404.'
+    }),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant de l’opportunité, en centimes. Absent : `0`.'
+    }).optional(),
+    description: z.string().register(z.globalRegistry, {
+        description: 'Description de l’opportunité, en HTML. Le HTML non autorisé est retiré. Absent : aucune description.'
+    }).optional(),
+    categoryId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de la catégorie, donné par `GET /opportunity/categories`. Une catégorie inconnue ou d’une autre entreprise renvoie une erreur 401.'
+    }),
+    dueDate: z.iso.datetime({ offset: true }).register(z.globalRegistry, {
+        description: 'Échéance de l’opportunité, au format ISO 8601. `null` ou absent : aucune échéance.'
+    }).optional()
 });
 
 export const zLegacyLegalStatus = z.union([
@@ -1567,7 +1589,7 @@ export const zCreateIncomeBookItemDto = z.object({
         description: 'Indique si les montants ont été saisis TTC. `POST /incomeBook` enregistre cette valeur sans recalculer les montants. Absent : `false`.'
     }).optional(),
     file: z.record(z.string(), z.unknown()).register(z.globalRegistry, {
-        description: 'Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif.'
+        description: 'Justificatif de la recette, sous la forme `{ "id": "<identifiant du fichier>", "url": "…", "relativeUrl": "…" }`. `id` désigne un fichier déjà envoyé à Abby. `url` et `relativeUrl` sont facultatifs et enregistrés tels quels. Absent : aucun justificatif. `POST /incomeBook` demande en arrière-plan un cachet électronique pour ce fichier, si l’offre le permet et hors sandbox. Un fichier qui a déjà un cachet n’en reçoit pas un second. La demande peut échouer sans changer la réponse : le cachet n’est pas garanti.'
     }).optional()
 });
 
@@ -1586,13 +1608,27 @@ export const zLegacyReadContactDto = z.object({
 });
 
 export const zLegacyUpdateOpportunityDto = z.object({
-    categoryId: z.string().optional(),
-    customerId: z.string().optional(),
-    name: z.string().optional(),
-    amount: z.number().optional(),
-    afterRank: z.string().optional(),
-    description: z.string().optional(),
-    dueDate: z.iso.datetime({ offset: true }).optional()
+    categoryId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de la catégorie, donné par `GET /opportunity/categories`. Une nouvelle catégorie inconnue, supprimée ou d’une autre entreprise renvoie une erreur 404. Absent : la catégorie actuelle est gardée.'
+    }).optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du client (24 caractères hexadécimaux). Un client inconnu ou d’une autre entreprise renvoie une erreur 404. Absent : le client actuel est gardé.'
+    }).optional(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom de l’opportunité. Absent : le nom actuel est gardé.'
+    }).optional(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant de l’opportunité, en centimes. `null` ou absent : le montant actuel est gardé.'
+    }).optional(),
+    afterRank: z.string().register(z.globalRegistry, {
+        description: 'Rang (`rank`) d’une opportunité de la même catégorie : l’opportunité modifiée prend le rang juste supérieur. Absent : elle prend le rang le plus haut de sa catégorie, même si la catégorie ne change pas.'
+    }).optional(),
+    description: z.string().register(z.globalRegistry, {
+        description: 'Description de l’opportunité, en HTML. Le HTML non autorisé est retiré. Absent : la description actuelle est gardée.'
+    }).optional(),
+    dueDate: z.iso.datetime({ offset: true }).register(z.globalRegistry, {
+        description: 'Échéance de l’opportunité, au format ISO 8601. Absent : l’échéance actuelle est gardée ; `null` : elle est retirée.'
+    }).optional()
 });
 
 /**
@@ -1628,7 +1664,7 @@ export const zLinkDto = z.object({
         description: 'Iconify icon identifier'
     }),
     url: z.string().register(z.globalRegistry, {
-        description: 'L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension tout en lettres, suivi ou non d’un chemin (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.'
+        description: 'L’icône ne s’affiche que si `url`, sans les espaces du début et de la fin, n’est pas vide et si `icon` est connue du moteur de rendu, comme `lucide:globe`. Elle ouvre la messagerie si `url` a la forme `x@y.z` sans espace, avec ou sans `mailto:` (y compris une adresse web comme `https://medium.com/@marie.dupont`) ; sinon une page web si `url` commence par `http://` ou `https://`, ou est un domaine sans accent ni port, à l’extension d’au moins deux lettres, suivi ou non d’un chemin sans espace (`mon-entreprise.fr/contact`) ; sinon elle s’affiche sans lien.'
     })
 });
 
@@ -1690,7 +1726,9 @@ export const zOpportunityCategoryDto = z.object({
     showAmount: z.boolean(),
     showCustomer: z.boolean(),
     color: z.string(),
-    count: z.number()
+    count: z.number().register(z.globalRegistry, {
+        description: 'Always 0 here: `GET /v2/opportunity/categories` returns the number of opportunities'
+    })
 });
 
 export const zOpportunityDto = z.object({
@@ -1940,7 +1978,7 @@ export const zCreatePurchaseRegisterDto = z.object({
         description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
     }),
     label: z.string().register(z.globalRegistry, {
-        description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
+        description: 'Libellé de l’achat, repris sur ses écritures comptables. Si l’achat est lié à une transaction bancaire, `PUT /v3/purchaseRegister/{id}` garde le libellé bancaire des écritures. Les libellés de `entries` et de `lines` dans la réponse affichent alors le libellé bancaire complet, ou le nouveau libellé de l’achat si ce libellé complet manque.'
     }),
     reference: z.string().register(z.globalRegistry, {
         description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.'
@@ -2199,6 +2237,9 @@ export const zProviderSignUp = z.enum([
     'custom'
 ]);
 
+/**
+ * Événement envoyé à un webhook.
+ */
 export const zPublicWebhookEvent = z.enum([
     'opportunity.created',
     'opportunity.updated',
@@ -2209,15 +2250,23 @@ export const zPublicWebhookEvent = z.enum([
     'invoice.paid',
     'advance.paid',
     'estimate.signed'
-]);
+]).register(z.globalRegistry, {
+    description: 'Événement envoyé à un webhook.'
+});
 
 export const zCreateWebhookV2Dto = z.object({
     url: z.string().register(z.globalRegistry, {
         description: 'Must use https://'
     }),
-    description: z.string().optional(),
-    events: z.array(zPublicWebhookEvent),
-    isActivated: z.boolean().optional().default(true)
+    description: z.string().register(z.globalRegistry, {
+        description: 'Description libre du webhook. Absent : aucune description.'
+    }).optional(),
+    events: z.array(zPublicWebhookEvent).register(z.globalRegistry, {
+        description: 'Événements à recevoir, au moins un.'
+    }),
+    isActivated: z.boolean().register(z.globalRegistry, {
+        description: '`false` : le webhook est enregistré mais ne reçoit aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`). Absent : `true`.'
+    }).optional().default(true)
 });
 
 export const zPurchaseRegisterOrderBy = z.enum([
@@ -2255,16 +2304,25 @@ export const zNotificationPreferencesDto = z.object({
     push: zPushNotificationPreferencesDto
 });
 
+/**
+ * Rang d’une tâche : `rank` (général), `date` (jour d’échéance) ou `opportunity` (opportunité).
+ */
 export const zRankTaskMode = z.enum([
     'opportunity',
     'date',
     'rank'
-]);
+]).register(z.globalRegistry, {
+    description: 'Rang d’une tâche : `rank` (général), `date` (jour d’échéance) ou `opportunity` (opportunité).'
+});
 
 export const zCreateTaskDto = z.object({
-    name: z.string(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom de la tâche.'
+    }),
     description: z.string().nullable(),
-    afterRank: z.string().optional(),
+    afterRank: z.string().register(z.globalRegistry, {
+        description: 'Rang d’une tâche (`rank`, `dateRank` ou `opportunityRank`, selon `rankMode`). La nouvelle tâche est placée juste avant la tâche qui porte ce rang. Absent : elle est placée à la fin. Sans effet si `rankMode` vaut `rank`.'
+    }).optional(),
     rankMode: zRankTaskMode.optional(),
     customerId: z.string().nullish(),
     opportunityId: z.string().nullish(),
@@ -2791,6 +2849,28 @@ export const zReadContactDto = z.object({
     }).optional()
 });
 
+export const zReadCreatedOrganizationDto = z.object({
+    language: zBillingLocale.optional(),
+    currency: zCurrencyCode.optional(),
+    id: z.string(),
+    name: z.string(),
+    commercialName: z.string().optional(),
+    emails: z.array(z.string()),
+    siret: z.string().optional(),
+    vatNumber: z.string().optional(),
+    countContacts: z.number(),
+    billingAddress: zClientAddressDto.optional(),
+    deliveryAddress: zClientAddressDto.optional(),
+    bankInformations: zBankInformationsDto.optional(),
+    notes: z.string().nullable(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création de l’organisation (timestamp Unix, en secondes).'
+    }),
+    hasBillings: z.boolean(),
+    test: z.boolean(),
+    paymentMethods: z.array(zPaymentMethod).nullish()
+});
+
 export const zReadCurrencyDto = z.object({
     currencyCode: zCurrencyCode,
     currencyDate: z.number().register(z.globalRegistry, {
@@ -2838,6 +2918,12 @@ export const zReadEstimateAdvanceLinesDto = z.object({
     }),
     totals: zReadAdvanceItemLineTotalsDto,
     convertedTotals: zReadAdvanceItemLineTotalsDto
+});
+
+export const zReadEstimateSignatureSimulationDto = z.object({
+    hasWebhookSubscriber: z.boolean().register(z.globalRegistry, {
+        description: 'Vaut `true` si un webhook actif de la société écoutait `estimate.signed` au moment de la signature. Ne dit pas si votre serveur l’a reçu.'
+    })
 });
 
 export const zReadFileDto = z.object({
@@ -2892,9 +2978,15 @@ export const zReadIncomeBookListEntryDto = z.object({
     _id: z.string(),
     billing: z.record(z.string(), z.unknown()).optional(),
     transactionIds: z.array(z.string()).optional(),
-    priceTotalTax: z.number(),
-    priceWithoutTax: z.number(),
-    vatAmount: z.number(),
+    priceTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC, en centimes.'
+    }),
+    priceWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Montant HT, en centimes.'
+    }),
+    vatAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant de la TVA, en centimes.'
+    }),
     paidAt: z.iso.datetime({ offset: true }),
     reference: z.string().nullable(),
     productType: zLegacyProductType.nullable(),
@@ -2918,6 +3010,12 @@ export const zReadIncomeBookCollectionDto = z.object({
     prevPage: z.number(),
     nextPage: z.number(),
     countWithoutFilters: z.number().optional()
+});
+
+export const zReadInvoicePaymentSimulationDto = z.object({
+    hasWebhookSubscriber: z.boolean().register(z.globalRegistry, {
+        description: 'Vaut `true` si un webhook actif de la société écoutait `invoice.paid` au moment du paiement. Ne dit pas si votre serveur l’a reçu.'
+    })
 });
 
 export const zReadLinkDto = z.object({
@@ -2954,7 +3052,9 @@ export const zLegacyReadOpportunityDto = z.object({
     categoryId: z.string(),
     customerId: z.string(),
     customer: zLegacyReadCustomerDto,
-    amount: z.number(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant de l’opportunité, en centimes.'
+    }),
     description: z.string().optional(),
     dueDate: z.iso.datetime({ offset: true }).optional(),
     createdAt: z.record(z.string(), z.unknown()),
@@ -2996,21 +3096,35 @@ export const zReadOrganizationDto = z.object({
     }).optional(),
     id: z.string(),
     name: z.string(),
-    commercialName: z.string(),
+    commercialName: z.string().optional(),
     emails: z.array(z.string()),
-    siret: z.string(),
-    vatNumber: z.string(),
+    siret: z.string().optional(),
+    vatNumber: z.string().optional(),
     countContacts: z.number(),
-    billingAddress: zClientAddressDto,
-    deliveryAddress: zClientAddressDto,
-    bankInformations: zBankInformationsDto,
-    notes: z.string(),
+    billingAddress: zClientAddressDto.optional(),
+    deliveryAddress: zClientAddressDto.optional(),
+    bankInformations: zBankInformationsDto.optional(),
+    notes: z.string().nullable(),
     createdAt: z.number().register(z.globalRegistry, {
-        description: 'Contact creation timestamp'
+        description: 'Date de création de l’organisation (timestamp Unix, en secondes).'
     }),
     archivedAt: z.number().register(z.globalRegistry, {
-        description: 'Contact archival timestamp'
+        description: 'Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.'
+    }).optional(),
+    hasBillings: z.boolean(),
+    test: z.boolean()
+});
+
+export const zReadOrganizationListItemDto = z.object({
+    id: z.string(),
+    name: z.string(),
+    countContacts: z.number(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création de l’organisation (timestamp Unix, en secondes).'
     }),
+    archivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.'
+    }).optional(),
     hasBillings: z.boolean(),
     test: z.boolean()
 });
@@ -3025,7 +3139,9 @@ export const zReadOrganizationsDto = z.object({
     nextPage: z.number().nullable(),
     page: z.number(),
     prevPage: z.number().nullable(),
-    docs: z.array(zReadOrganizationDto)
+    docs: z.array(zReadOrganizationListItemDto).register(z.globalRegistry, {
+        description: 'Organisations de la page. `GET /organization/{id}` renvoie les autres champs d’une organisation.'
+    })
 });
 
 export const zReadParentActivityDto = z.object({
@@ -3068,11 +3184,17 @@ export const zReadIncomeBookItemDto = z.object({
     transactionIds: z.array(z.string()).optional(),
     billingObject: z.record(z.string(), z.unknown()).optional(),
     paymentMethodUsed: zReadPaymentMethodUsed,
-    priceTotalTax: z.number(),
-    priceWithoutTax: z.number(),
+    priceTotalTax: z.number().register(z.globalRegistry, {
+        description: 'Montant TTC, en centimes.'
+    }),
+    priceWithoutTax: z.number().register(z.globalRegistry, {
+        description: 'Montant HT, en centimes.'
+    }),
     productType: zLegacyProductType,
     reference: z.string(),
-    vatAmount: z.number(),
+    vatAmount: z.number().register(z.globalRegistry, {
+        description: 'Montant de la TVA, en centimes.'
+    }),
     vatId: z.number().optional(),
     vatMention: zAnyVatMention.nullish(),
     isTaxIncluded: z.boolean().optional()
@@ -3128,18 +3250,51 @@ export const zReadProviderDto = z.object({
 });
 
 export const zReadRegulationsDto = z.object({
-    commission: z.number(),
-    lossOfValueChangeRate: z.number()
+    commission: z.number().register(z.globalRegistry, {
+        description: 'Commission retenue par le prestataire de paiement, en centimes.'
+    }),
+    lossOfValueChangeRate: z.number().register(z.globalRegistry, {
+        description: 'Perte de change, en centimes.'
+    })
 });
 
 export const zReadBillingPaymentDto = z.object({
     id: z.string(),
-    amount: z.number(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant reçu, en centimes, sans la commission ni la perte de change.'
+    }),
     paymentMethod: zPaymentMethod,
     otherMethod: z.string().optional(),
-    receivedAt: z.number(),
+    receivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date de réception du paiement, en secondes Unix.'
+    }),
     transactionId: z.string().optional(),
     regulations: zReadRegulationsDto
+});
+
+export const zReadSavedOrganizationDto = z.object({
+    language: zBillingLocale.optional(),
+    currency: zCurrencyCode.optional(),
+    id: z.string(),
+    name: z.string(),
+    commercialName: z.string().optional(),
+    emails: z.array(z.string()),
+    siret: z.string().optional(),
+    vatNumber: z.string().optional(),
+    countContacts: z.number(),
+    billingAddress: zClientAddressDto.optional(),
+    deliveryAddress: zClientAddressDto.optional(),
+    bankInformations: zBankInformationsDto.optional(),
+    notes: z.string().nullable(),
+    createdAt: z.number().register(z.globalRegistry, {
+        description: 'Date de création de l’organisation (timestamp Unix, en secondes).'
+    }),
+    archivedAt: z.number().register(z.globalRegistry, {
+        description: 'Date d’archivage de l’organisation (timestamp Unix, en secondes). Absent : l’organisation est active.'
+    }).optional(),
+    hasBillings: z.boolean(),
+    test: z.boolean(),
+    paymentMethods: z.array(zPaymentMethod).nullish()
 });
 
 export const zReadSuggestedAccountingAccountDto = z.object({
@@ -3202,7 +3357,9 @@ export const zReadTaskListCustomerDto = z.object({
 
 export const zReadTaskListOpportunityDto = z.object({
     id: z.string(),
-    amount: z.number(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'Montant de l’opportunité, en centimes.'
+    }),
     name: z.string().nullable(),
     rank: z.string().nullable(),
     customerId: z.string().nullable(),
@@ -3439,8 +3596,12 @@ export const zReadOpportunityDto = z.object({
 export const zReadOpportunityListItemDto = z.object({
     id: z.string(),
     name: z.string(),
-    amount: z.number(),
-    dueDate: z.number(),
+    amount: z.number().register(z.globalRegistry, {
+        description: 'The amount in cents'
+    }),
+    dueDate: z.number().register(z.globalRegistry, {
+        description: 'The due date as Unix timestamp; absent without due date'
+    }),
     customer: zReadCustomerDto,
     isCustomerDeleted: z.boolean().register(z.globalRegistry, {
         description: 'Whether the customer of the opportunity is deleted'
@@ -3462,7 +3623,7 @@ export const zReadOpportunityListDto = z.object({
         description: 'The list of opportunities'
     }),
     totalAmount: z.number().register(z.globalRegistry, {
-        description: 'Total amount of all opportunities matching the filter criteria (not just the current page)'
+        description: 'Total amount of all opportunities matching the filter criteria (not just the current page), in cents'
     })
 });
 
@@ -4614,7 +4775,7 @@ export const zUpdatePurchaseRegisterDto = z.object({
         description: 'Identifiant du fournisseur, donné par `GET /providers`. Un fournisseur inconnu ou d’une autre entreprise renvoie une erreur 404.'
     }),
     label: z.string().register(z.globalRegistry, {
-        description: 'Libellé de l’achat, repris sur ses écritures comptables. `PUT /v3/purchaseRegister/{id}` ne change pas le libellé des écritures quand l’achat est lié à une transaction bancaire.'
+        description: 'Libellé de l’achat, repris sur ses écritures comptables. Si l’achat est lié à une transaction bancaire, `PUT /v3/purchaseRegister/{id}` garde le libellé bancaire des écritures. Les libellés de `entries` et de `lines` dans la réponse affichent alors le libellé bancaire complet, ou le nouveau libellé de l’achat si ce libellé complet manque.'
     }),
     reference: z.string().register(z.globalRegistry, {
         description: 'Référence libre de l’achat, par exemple le numéro de la facture du fournisseur. Absent : aucune référence ; `PUT /v3/purchaseRegister/{id}` efface alors la référence enregistrée.'
@@ -4628,9 +4789,13 @@ export const zUpdatePurchaseRegisterDto = z.object({
 });
 
 export const zUpdateTaskDto = z.object({
-    name: z.string().optional(),
+    name: z.string().register(z.globalRegistry, {
+        description: 'Nom de la tâche. Absent : le nom actuel est gardé.'
+    }).optional(),
     description: z.string().nullish(),
-    afterRank: z.string().optional(),
+    afterRank: z.string().register(z.globalRegistry, {
+        description: 'Rang d’une tâche (`rank`, `dateRank` ou `opportunityRank`, selon `rankMode`). La tâche est placée juste avant la tâche qui porte ce rang. Absent : les rangs actuels sont gardés, même si `dueDate` ou `opportunityId` change.'
+    }).optional(),
     customerId: z.string().nullish(),
     rankMode: zRankTaskMode.optional(),
     opportunityId: z.string().nullish(),
@@ -4702,8 +4867,12 @@ export const zUpdateWebhookV2Dto = z.object({
         description: 'Must use https://'
     }).optional(),
     description: z.string().nullish(),
-    events: z.array(zPublicWebhookEvent).optional(),
-    isActivated: z.boolean().optional()
+    events: z.array(zPublicWebhookEvent).register(z.globalRegistry, {
+        description: 'Événements à recevoir, au moins un. Cette liste remplace la liste actuelle. Absent : la liste actuelle est gardée.'
+    }).optional(),
+    isActivated: z.boolean().register(z.globalRegistry, {
+        description: '`false` : le webhook ne reçoit plus aucun événement, sauf l’envoi de test (`POST /v2/webhooks/{id}/test`). `true` : il les reçoit. Absent : la valeur actuelle est gardée.'
+    }).optional()
 });
 
 export const zUploadThemeAssetDto = z.object({
@@ -4886,10 +5055,10 @@ export const zCreateProductDto = z.object({
         description: 'The price of the product in cents'
     }).optional(),
     purchasePrice: z.number().register(z.globalRegistry, {
-        description: 'The purchase price of the product in cents'
+        description: 'The purchase price of the product in cents, for goods only'
     }).optional(),
     productMargin: z.number().register(z.globalRegistry, {
-        description: 'The margin of the product in percentage'
+        description: 'The margin of the product in percentage, for goods only'
     }).optional(),
     lockUnitPrice: z.boolean().register(z.globalRegistry, {
         description: 'Whether the unit price is locked or not calculating from purchase price and product margin'
@@ -5240,25 +5409,37 @@ export const zUpdateBillingLinesDto = z.object({
 export const zUpdateProductDto = z.object({
     type: zProductType,
     unit: zProductUnit,
-    designation: z.string(),
+    designation: z.string().register(z.globalRegistry, {
+        description: 'Nom du produit, non vide, de 255 caractères au plus.'
+    }),
     amountInCents: z.number().register(z.globalRegistry, {
         description: 'The price of the product in cents'
     }).optional(),
     purchasePrice: z.number().register(z.globalRegistry, {
-        description: 'The purchase price of the product in cents'
+        description: 'The purchase price of the product in cents, for goods only'
     }).optional(),
     productMargin: z.number().register(z.globalRegistry, {
-        description: 'The margin of the product in percentage'
+        description: 'The margin of the product in percentage, for goods only'
     }).optional(),
     lockUnitPrice: z.boolean().register(z.globalRegistry, {
         description: 'Whether the unit price is locked or not calculating from purchase price and product margin'
     }).optional().default(false),
-    taxesIncluded: z.boolean().optional(),
+    taxesIncluded: z.boolean().register(z.globalRegistry, {
+        description: '`true` : le prix de vente `amountInCents` est TTC. `false` ou absent : il est HT.'
+    }).optional(),
     vatCode: zVatCode,
-    isDeliveryOfGood: z.boolean().optional(),
-    description: z.string().optional(),
-    reference: z.string().optional(),
-    stock: z.number().optional(),
+    isDeliveryOfGood: z.boolean().register(z.globalRegistry, {
+        description: 'Indique si la vente est une livraison de biens. `true` est refusé pour une autre catégorie que `sale_of_goods` ou `sale_of_manufactured_goods`. Absent : `false`.'
+    }).optional(),
+    description: z.string().register(z.globalRegistry, {
+        description: 'Description du produit, en HTML. Le HTML non autorisé et toutes les images sont retirés. Absent ou vide : la description actuelle est effacée.'
+    }).optional(),
+    reference: z.string().register(z.globalRegistry, {
+        description: 'Référence libre du produit. Absent ou vide : la référence actuelle est effacée.'
+    }).optional(),
+    stock: z.number().register(z.globalRegistry, {
+        description: 'Quantité en stock, qui remplace la quantité actuelle. Absent : elle passe à `0`, sans mouvement de stock valide ; envoyer `0` pour vider le stock. Un service, ou un produit vendu dans une unité sans stock comme `hour`, garde toujours `0`, sans mouvement de stock. Sinon, une quantité envoyée différente de la précédente ajoute un mouvement de stock si la gestion des stocks est activée.'
+    }).optional(),
     imageFileId: z.uuid().nullish()
 });
 
@@ -6230,7 +6411,7 @@ export const zIncomeBookControllerGetIncomeBookQuery = z.object({
         description: 'Période d’encaissement `[début, fin]` : répéter le paramètre deux fois, au format `YYYY-MM-DD`. Les deux jours sont inclus, à l’heure de Paris. Une seule borne vide ne limite pas la période de ce côté. Avec deux bornes vides, la liste est vide : pour obtenir toutes les dates, ne pas envoyer `range`.'
     }).optional(),
     search: z.string().register(z.globalRegistry, {
-        description: 'Texte recherché dans le client et la référence de la recette, et dans le numéro et le nom du client de la facture liée. Les majuscules sont ignorées. Sauf dans le numéro de facture, une voyelle sans accent trouve aussi la même voyelle avec un accent aigu, un accent grave ou un tréma, et `a` trouve `â`. Les autres accents, comme `ê` ou `ô`, ne sont pas trouvés. Une voyelle accentuée ne trouve pas la voyelle sans accent. Absent ou vide : pas de filtre.'
+        description: 'Texte recherché dans le client et la référence de la recette, et dans le numéro et le nom du client de la facture liée. Les majuscules sont ignorées. Sauf dans le numéro de facture, `a`, `e`, `i`, `o` et `u` sans accent trouvent aussi la même lettre avec un accent aigu, un accent grave ou un tréma, et `a` trouve `â`. Les autres accents, comme `ê` ou `ô`, ne sont pas trouvés, et `y` ne trouve pas `ÿ`. Une voyelle accentuée ne trouve pas la voyelle sans accent. Absent ou vide : pas de filtre.'
     }).optional(),
     sapActivity: z.boolean().register(z.globalRegistry, {
         description: '`true` : seulement les recettes de services à la personne. `false` : seulement les autres recettes. Absent : toutes les recettes.'
@@ -6248,17 +6429,23 @@ export const zIncomeBookControllerDeletePurchaseIncomeBookItemPath = z.object({
 export const zOpportunityControllerCreateOpportunityBody = zLegacyCreateOpportunityDto;
 
 export const zOpportunityControllerDeleteOpportunityPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité à supprimer. Une opportunité inconnue renvoie une erreur 404 ; celle d’une autre entreprise, une erreur 403.'
+    })
 });
 
 export const zOpportunityControllerGetOpportunityPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité. Une opportunité inconnue renvoie une erreur 404 ; celle d’une autre entreprise, une erreur 403.'
+    })
 });
 
 export const zOpportunityControllerUpdateOpportunityBody = zLegacyUpdateOpportunityDto;
 
 export const zOpportunityControllerUpdateOpportunityPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité à modifier. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zProviderControllerCreateProviderBody = zCreateThirdPartyDto;
@@ -6316,30 +6503,56 @@ export const zPurchaseRegisterLegacyControllerDeletePurchaseRegisterItemPath = z
 export const zTaskControllerCreateTaskBody = zCreateTaskDto;
 
 export const zTaskControllerDeleteTaskPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de la tâche à supprimer. Une tâche inconnue ou d’une autre entreprise n’est pas supprimée, mais la réponse renvoie quand même l’identifiant, sans erreur.'
+    })
 });
 
 export const zTaskControllerUpdateTaskBody = zUpdateTaskDto;
 
 export const zTaskControllerUpdateTaskPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de la tâche à modifier. Une tâche inconnue, supprimée ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zTasksControllerGetTasksQuery = z.object({
-    lastTask: z.string().optional(),
-    limit: z.number(),
-    search: z.string().optional(),
+    lastTask: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de la dernière tâche de la page précédente : la page commence après elle, dans l’ordre demandé. Absent, inconnu ou d’une autre entreprise : la première page est renvoyée. Avec `rankMode` = `date` ou `opportunity`, la page est vide si cette tâche n’a pas ce rang, par exemple sans échéance ou sans opportunité à sa création.'
+    }).optional(),
+    limit: z.number().register(z.globalRegistry, {
+        description: 'Nombre de tâches par page. Aucun maximum n’est appliqué.'
+    }),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le nom de la tâche. Les majuscules et les accents sont ignorés. Absent ou vide : pas de filtre.'
+    }).optional(),
     rankMode: zRankTaskMode.optional(),
-    customerId: z.string().optional(),
-    range: z.array(z.string()).optional(),
-    isDone: z.boolean().optional(),
-    opportunityId: z.string().optional()
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du client (24 caractères hexadécimaux) : seules ses tâches sont gardées. Absent ou vide : pas de filtre.'
+    }).optional(),
+    range: z.array(z.string()).register(z.globalRegistry, {
+        description: 'Période d’échéance `[début, fin]` : répéter le paramètre deux fois. Une date `YYYY-MM-DD` de début commence à minuit UTC ; le jour de fin est inclus en entier. Absent : pas de filtre.'
+    }).optional(),
+    isDone: z.boolean().register(z.globalRegistry, {
+        description: '`true` : seulement les tâches terminées. `false` : seulement les tâches non terminées. Absent : toutes les tâches.'
+    }).optional(),
+    opportunityId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité : seules ses tâches sont gardées. Absent : pas de filtre.'
+    }).optional()
 });
 
 export const zWebhookControllerPostWebhookCompanyBody = zCreateWebhookDto;
 
 export const zWebhookControllerDeleteWebhookCompanyPath = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du webhook à supprimer (24 caractères hexadécimaux). Un webhook d’une autre entreprise renvoie une erreur 403 ; un identifiant inconnu, une erreur 500.'
+    })
+});
+
+export const zSandboxEstimateControllerSimulateSignatureV2Path = z.object({
+    estimateId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du devis ou du bon de commande.'
+    })
 });
 
 export const zBillingsControllerGetBillingsV2Query = z.object({
@@ -6347,7 +6560,7 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
         description: 'Numéro de la page, à partir de 1. Après la dernière page, la réponse répète la dernière page, ou ne contient aucun document avec `orderBy`.'
     }),
     limit: z.number().register(z.globalRegistry, {
-        description: 'Nombre de documents par page. Sans `orderBy`, aucun maximum n’est appliqué, et `0` ne limite pas la page, alors que les champs de pagination sont calculés pour 15 documents par page. Avec `orderBy`, la valeur doit être un entier compris entre -9007199254740991 et 9007199254740991, et `(page - 1) × limit` doit rester dans ces bornes, sinon la requête est refusée ; `0` donne 15 documents par page, et une valeur négative est lue sans son signe.'
+        description: 'Nombre de documents par page. Sans `orderBy`, aucun maximum n’est appliqué, et `0` ne limite pas la page, alors que les champs de pagination sont calculés pour 15 documents par page. Avec `orderBy`, la valeur doit être un entier compris entre -9007199254740991 et 9007199254740991, sinon la requête est refusée ; `0` donne 15 documents par page, et une valeur négative est lue sans son signe. `(page - 1) × taille réelle de la page` doit rester dans ces bornes.'
     }),
     search: z.string().register(z.globalRegistry, {
         description: 'Texte recherché dans le titre, le numéro du document, le nom et le prénom du client, le nom et le nom commercial de l’organisation. Chaque mot doit être présent dans un de ces champs ; seuls les 8 premiers mots différents comptent. Les majuscules sont ignorées. Une lettre sans accent trouve aussi ses formes accentuées parmi `à`, `â`, `ç`, `é`, `è`, `ê`, `ë`, `î`, `ï`, `ô`, `ù`, `û` et `ü`, mais pas les autres. Une lettre accentuée ne trouve pas la lettre sans accent. Absent ou vide : pas de filtre.'
@@ -6356,7 +6569,7 @@ export const zBillingsControllerGetBillingsV2Query = z.object({
         description: 'États des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les états. Ce filtre est ignoré quand le filtre `late` est appliqué.'
     }).optional(),
     late: z.boolean().register(z.globalRegistry, {
-        description: '`true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+        description: '`true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Le retard commence le lendemain de l’échéance ou de la fin de validité, à minuit heure de Paris. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
     }).optional(),
     type: z.array(zBillingType).register(z.globalRegistry, {
         description: 'Types des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les types.'
@@ -6413,7 +6626,7 @@ export const zBillingsControllerGetBillingStatisticsV2Query = z.object({
         description: 'États des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les états. Ce filtre est ignoré quand le filtre `late` est appliqué.'
     }).optional(),
     late: z.boolean().register(z.globalRegistry, {
-        description: '`true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
+        description: '`true` : seulement les documents finalisés en retard, c’est-à-dire les factures et acomptes dont l’échéance est passée, et les devis et bons de commande dont la date de validité est passée. Le retard commence le lendemain de l’échéance ou de la fin de validité, à minuit heure de Paris. Une facture ou un acompte dont le montant dû enregistré est égal à 0 est exclu ; si ce montant est absent, le document est gardé. `false` : seulement les documents finalisés dont l’échéance ou la fin de validité n’est pas passée ou pas renseignée, et les avoirs finalisés. Les documents annulés sont exclus dans les deux cas. Ce filtre remplace `state`. Absent : pas de filtre. `GET /v2/billings/statistics` ignore ce filtre quand `dueBucket` est absent.'
     }).optional(),
     type: z.array(zBillingType).register(z.globalRegistry, {
         description: 'Types des documents à garder ; répéter le paramètre pour en choisir plusieurs. Absent ou vide : tous les types.'
@@ -6700,17 +6913,23 @@ export const zCatalogControllerPaginateV2Query = z.object({
 });
 
 export const zCatalogControllerRemoveV2Path = z.object({
-    productId: z.string()
+    productId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) du produit à supprimer. Un produit inconnu, supprimé ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zCatalogControllerRetrieveV2Path = z.object({
-    productId: z.string()
+    productId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) du produit. Un produit inconnu, supprimé ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zCatalogControllerUpdateV2Body = zUpdateProductDto;
 
 export const zCatalogControllerUpdateV2Path = z.object({
-    productId: z.string()
+    productId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) du produit à modifier. Un produit inconnu, supprimé ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zCatalogControllerCreateV2Body = zCreateProductDto;
@@ -6855,15 +7074,21 @@ export const zEInvoicingControllerGetIncomeFLowsV2Query = z.object({
 });
 
 export const zEInvoicingControllerGetFlowPfFileV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la facture reçue : champ `id` de `GET /v2/e-invoicing/income-flow`. Une facture inconnue ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zEInvoicingControllerGetFlowXmlFileV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la facture reçue : champ `id` de `GET /v2/e-invoicing/income-flow`. Une facture inconnue ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zTransactionsControllerRetrieveTransactionByIdV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de la transaction bancaire. Un identifiant mal formé renvoie une erreur 400 ; une transaction inconnue ou d’une autre entreprise, une erreur 404.'
+    })
 });
 
 export const zAccountingBillingControllerReconciliateInvoiceV2Body = zReconciliateInvoiceDto;
@@ -6951,6 +7176,12 @@ export const zIncomeBookV2ControllerRetrieveEntryV2Path = z.object({
     })
 });
 
+export const zSandboxInvoiceControllerSimulatePaymentV2Path = z.object({
+    invoiceId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant de la facture.'
+    })
+});
+
 export const zOpportunitiesControllerRetrieveOpportunitiesV2Query = z.object({
     page: z.number().register(z.globalRegistry, {
         description: 'Numéro de la page demandée. La première page est la page 1.'
@@ -6958,10 +7189,14 @@ export const zOpportunitiesControllerRetrieveOpportunitiesV2Query = z.object({
     limit: z.number().register(z.globalRegistry, {
         description: 'Nombre maximal d’éléments par page, 100 au plus.'
     }),
-    search: z.string().optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le nom de l’opportunité. Les majuscules et les accents sont ignorés. Absent ou vide : pas de filtre.'
+    }).optional(),
     orderBy: zOpportunityOrderBy.optional(),
     orderDirection: zOrderDirection.optional(),
-    customerId: z.string().optional(),
+    customerId: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) du client de facturation : seules ses opportunités sont gardées. Un client inconnu ne donne aucune opportunité. Absent : pas de filtre.'
+    }).optional(),
     categoryId: z.string().register(z.globalRegistry, {
         description: 'Filter by category ID'
     }).optional(),
@@ -6974,17 +7209,23 @@ export const zOpportunitiesControllerRetrieveOpportunitiesV2Query = z.object({
 });
 
 export const zOpportunityControllerDeleteOpportunityV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité à supprimer. Une opportunité inconnue renvoie une erreur 404 ; celle d’une autre entreprise, une erreur 403.'
+    })
 });
 
 export const zOpportunityControllerRetrieveOpportunityV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOpportunityControllerUpdateOpportunityV2Body = zUpdateOpportunityDto;
 
 export const zOpportunityControllerUpdateOpportunityV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant (UUID) de l’opportunité à modifier. Une opportunité inconnue ou d’une autre entreprise renvoie une erreur 404.'
+    })
 });
 
 export const zOpportunityControllerCreateOpportunityV2Body = zCreateOpportunityDto;
@@ -6993,7 +7234,9 @@ export const zTaskV2ControllerListV2Query = z.object({
     limit: z.number().gte(1).lte(100).register(z.globalRegistry, {
         description: 'Page size, from 1 to 100'
     }),
-    search: z.string().optional(),
+    search: z.string().register(z.globalRegistry, {
+        description: 'Texte recherché dans le nom de la tâche. Les majuscules sont ignorées. Écrire les accents comme dans le nom : sinon, la tâche peut ne pas être trouvée. Absent ou vide : pas de filtre.'
+    }).optional(),
     lastTask: z.string().register(z.globalRegistry, {
         description: 'Id of the last task of the previous page: the page starts after it, in the requested order'
     }).optional(),
@@ -7015,17 +7258,23 @@ export const zTaskV2ControllerListV2Query = z.object({
 export const zWebhookV2ControllerCreateV2Body = zCreateWebhookV2Dto;
 
 export const zWebhookV2ControllerRemoveV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du webhook à supprimer (24 caractères hexadécimaux). Un identifiant mal formé, un webhook inconnu ou d’une autre entreprise renvoient une erreur 404.'
+    })
 });
 
 export const zWebhookV2ControllerUpdateV2Body = zUpdateWebhookV2Dto;
 
 export const zWebhookV2ControllerUpdateV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du webhook à modifier (24 caractères hexadécimaux). Un identifiant mal formé, un webhook inconnu ou d’une autre entreprise renvoient une erreur 404.'
+    })
 });
 
 export const zWebhookV2ControllerTestV2Path = z.object({
-    id: z.string()
+    id: z.string().register(z.globalRegistry, {
+        description: 'Identifiant du webhook à tester (24 caractères hexadécimaux), même désactivé. Un identifiant mal formé, un webhook inconnu ou d’une autre entreprise renvoient une erreur 404.'
+    })
 });
 
 export const zPurchaseRegisterControllerCreatePurchaseRegisterItemV2Body = zCreateAccountingBookDto;
@@ -7821,6 +8070,18 @@ export const zEstimateControllerUpdateAdvanceLinesV2Data = z.object({
 export const zEstimateControllerRevertToDraftV2Data = z.object({
     body: z.never().optional(),
     path: zEstimateControllerRevertToDraftV2Path,
+    query: z.never().optional()
+});
+
+export const zSandboxEstimateControllerSimulateSignatureV2Data = z.object({
+    body: z.never().optional(),
+    path: zSandboxEstimateControllerSimulateSignatureV2Path,
+    query: z.never().optional()
+});
+
+export const zSandboxInvoiceControllerSimulatePaymentV2Data = z.object({
+    body: z.never().optional(),
+    path: zSandboxInvoiceControllerSimulatePaymentV2Path,
     query: z.never().optional()
 });
 
