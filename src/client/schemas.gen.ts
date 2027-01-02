@@ -358,17 +358,17 @@ export const BankInformationDtoSchema = {
     properties: {
         bic: {
             type: 'string',
-            example: '12345678901234567890',
+            example: 'XXXXFRXXXXX',
             description: 'Code BIC de la banque, de 8 ou 11 caractères. Une chaîne vide est acceptée : le document n’affiche pas de BIC.'
         },
         iban: {
             type: 'string',
-            example: 'FR76123456789012345678901234567890',
+            example: 'FR7630006000011234567890189',
             description: 'IBAN du compte, avec ou sans espaces. Une chaîne vide est acceptée : le document n’affiche pas d’IBAN. Si cet IBAN est celui du compte professionnel Abby de l’entreprise, Abby essaie ensuite de faire de ce compte (IBAN, BIC et nom de la banque) le compte par défaut des nouveaux documents. Ce changement est asynchrone : il peut avoir lieu après la réponse, ou échouer sans que la réponse le signale. Le brouillon reste modifié dans tous les cas.'
         },
         holder: {
             type: 'string',
-            example: 'John Doe',
+            example: 'Atelier Exemple',
             description: 'Texte libre, avec deux usages. Le document l’affiche comme nom de la banque avec les coordonnées bancaires, sur la ligne « Banque » de la plupart des modèles, si le virement est un moyen de paiement. La facture électronique le transmet comme nom du compte à créditer.'
         }
     },
